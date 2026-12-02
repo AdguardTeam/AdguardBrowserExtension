@@ -349,16 +349,16 @@ variants are noted.
   auto-creates the missing environment without approval gates.
 - **Auto-build workflow change must be back-ported to the stable branch.** The
   scheduled run takes `auto-build.yml` from `master` but every job checks out
-  `stable/v5.5`, so the Docker stages and scripts the workflow uses
+  `stable/v5.6`, so the Docker stages and scripts the workflow uses
   (`verify-cws`, `tools/ci/check-publish-state.sh`, `cws-publish.properties`)
-  must exist on `stable/v5.5` before or atomically with the workflow change.
+  must exist on `stable/v5.6` before or atomically with the workflow change.
   Otherwise every run commits the version bump and then fails on the missing
   properties file. The order is reversed for changes that alter the publish
   gating: a Docker stage that stops failing the build (for example the CWS scope
   check, which now only skips the CWS publish and records the outcome in
-  `cws-publish.properties`) must not reach `stable/v5.5` before the workflow
+  `cws-publish.properties`) must not reach `stable/v5.6` before the workflow
   that reads that outcome, or the old workflow publishes the ineligible build to
-  CWS. Land such changes on `master` first and sync `stable/v5.5` afterwards.
+  CWS. Land such changes on `master` first and sync `stable/v5.6` afterwards.
 - **Auto-build publish job failed, but the extension is in the store.** CWS
   occasionally answers HTTP 502 on the publish call after the upload already
   succeeded. The `verify-cws-*` job checks the store state right after such a
@@ -390,12 +390,12 @@ variants are noted.
   standard review), so the build is never published to the Chrome Web Store
   automatically: the auto-build skips the CWS publish jobs and still submits the
   build to Edge, which reviews every submission. Ship the change through the
-  regular release process, or revert the ruleset update on `stable/v5.5` before
+  regular release process, or revert the ruleset update on `stable/v5.6` before
   the next auto-build.
 - **Auto-build failed on the expedited scope check after an unpublished
   full-resources build.** A full-resources build commits `filters/` changes that
   only the standard review may ship, but when the CWS channel is unavailable the
-  publish job is skipped, so those changes sit on `stable/v5.5` without ever
+  publish job is skipped, so those changes sit on `stable/v5.6` without ever
   reaching the store. Every later expedited build then fails the scope check
   because the changes are not in `rule_resources` (the expedited error in
   `tools/skip-review/check-changes-for-cws.ts` points here): the auto-build
@@ -404,7 +404,7 @@ variants are noted.
   submission publishes the changes and later expedited checks pass again. To
   unblock sooner, revert only the generated `filters/` changes of that run's
   `[skip ci] Rulesets update & increment patch version (autobuild-v…)` commit
-  on `stable/v5.5` — they are recreated by the next full-resources run — and
+  on `stable/v5.6` — they are recreated by the next full-resources run — and
   keep its `package.json` version bump: reverting it too would make the next run
   rebuild a version that has already been submitted to Edge.
 - **Edge submission skipped (`InProgressSubmission`).** The product already has
