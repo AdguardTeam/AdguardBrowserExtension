@@ -1,0 +1,435 @@
+name: E2E nightly
+
+# Runs the nightly E2E suite (tests/e2e-nightly/) once a day and on demand.
+# For every branch of NIGHTLY_BRANCHES it builds the beta extension from the
+# HEAD of the branch, runs the suite on three targets in Docker, uploads the
+# results to TestOPS and sets the `e2e-nightly` commit status. With
+# notifications on, a red run and the first green run after it are reported to
+# Slack.
+#
+# A scheduled run takes this file from the default branch, so a change to the
+# schedule works only once it is in master. A manual run takes the file from
+# the branch it is started on ("Use workflow from", `gh workflow run --ref`);
+# the file only has to exist in master to be startable. The tests and the
+# Dockerfile always come from the checked branch.
+#
+# To change the branches of the scheduled run, edit NIGHTLY_BRANCHES below.
+#
+# Runs do not cancel each other: a new run waits for the one in progress.
+# GitHub keeps only one waiting run per concurrency group, so a third run
+# replaces the one that is waiting.
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch to check; empty checks the branches of the nightly list'
+        required: false
+        type: string
+        default: ''
+      target:
+        description: 'Target to run; the commit status is set only for all targets without a test filter'
+        required: false
+        type: choice
+        options:
+          - all
+          - chrome-mv3
+          - chrome-mv2
+          - firefox-mv2
+        default: all
+      test_filter:
+        description: 'Vitest test name filter, e.g. 12802; empty runs all tests'
+        required: false
+        type: string
+        default: ''
+      publish_allure:
+        description: 'Upload the results to TestOPS'
+        required: false
+        type: boolean
+        default: false
+
+# Every job states its own permissions.
+permissions: {}
+
+concurrency:
+  group: e2e-nightly-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  # Branches of the scheduled run, separated by spaces.
+  NIGHTLY_BRANCHES: master release-wip/v5.7
+  NIGHTLY_REF: ${{ inputs.ref }}
+  NIGHTLY_TARGET: ${{ inputs.target || 'all' }}
+  NIGHTLY_FILTER: ${{ inputs.test_filter }}
+  # Pinned together with the SHA-256 of allurectl_linux_amd64 of that release.
+  ALLURECTL_VERSION: 2.24.3
+  ALLURECTL_SHA256: 1e357ea587a0c51327eae6a15ba64be5a26eaaebbbae805a9158bf806ff86461
+
+jobs:
+  plan:
+    name: Plan
+    # The mirror publishes this file as well, and the suite runs in the
+    # working repository only. Every other job needs this one.
+    if: github.repository == 'AdGuardSoftwareLimited/browser-extension'
+    runs-on: team-extensions
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      branches: ${{ steps.plan.outputs.branches }}
+      full-run: ${{ steps.plan.outputs.full-run }}
+      has-work: ${{ steps.plan.outputs.has-work }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Skips a branch of the list that does not exist, has no
+      # tests/e2e-nightly/ or, in a full run, already has a green status on
+      # its HEAD. The reasons are in the run summary. A branch given in `ref`
+      # that cannot be checked fails the run.
+      - name: Pick the branches and the targets
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci/e2e-nightly/plan.mjs
+
+  test:
+    name: ${{ matrix.branch }}, ${{ matrix.target }}
+    needs: plan
+    if: needs.plan.outputs.has-work == 'true'
+    runs-on: team-extensions
+    # The suite itself is limited to 120 minutes inside the Docker stage, and
+    # the image and the extension build take up to 16 more. The job limit is
+    # above their sum on purpose: when the suite limit fires first, the stage
+    # still hands the reports over; a job timeout would leave none.
+    timeout-minutes: 150
+    # This job runs code of the checked branch outside Docker (the pin action,
+    # tools/ci/), and `ref` accepts any branch. So it does not get the TestOPS
+    # token: the upload lives in the `publish` job, which runs no code of the
+    # checked branch.
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # From here on the workspace holds the checked branch, not the branch of
+      # this file: the tests, the Dockerfile and tools/ci/ come from it.
+      - name: Checkout the checked commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.sha }}
+
+      - name: Pin tsurlfilter dev builds (if configured)
+        uses: ./.github/actions/pin-tsurlfilter-dev
+
+      # The stage always exits 0 and reports the result via exit-code.txt, so
+      # the reports are available even when tests fail. The test log exists
+      # only in the output of `docker build`, so it is kept next to them.
+      - name: Run the nightly suite via Docker
+        shell: bash
+        env:
+          SLUG: ${{ matrix.slug }}
+          TARGET: ${{ matrix.target }}
+          ALLURE_OWNER: ${{ vars.ALLURE_OWNER }}
+        run: |
+          set -o pipefail
+          mkdir -p output/e2e-nightly
+          secret_args=()
+          if [ -n "${ALLURE_OWNER}" ]; then
+            secret_args+=(--secret "id=ALLURE_OWNER,env=ALLURE_OWNER")
+          fi
+          DOCKER_BUILDKIT=1 docker build --progress plain \
+            --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SLUG}-${TARGET}" \
+            --build-arg E2E_NIGHTLY_TARGET="${TARGET}" \
+            --build-arg E2E_NIGHTLY_FILTER="${NIGHTLY_FILTER}" \
+            "${secret_args[@]}" \
+            --no-cache-filter=e2e-nightly-tests \
+            --target e2e-nightly-tests-output \
+            --output type=local,dest=output/e2e-nightly . \
+            2>&1 | tee output/e2e-nightly/docker-build.log
+
+      - name: Upload the reports and the Docker log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-nightly-${{ matrix.slug }}-${{ matrix.target }}
+          path: output/e2e-nightly/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # The report job sums the targets up from these files. The workspace
+      # holds the checked branch, which may not have the workflow scripts, so
+      # the file is written inline.
+      - name: Write the result of the target
+        if: always()
+        shell: bash
+        env:
+          BRANCH: ${{ matrix.branch }}
+          SHA: ${{ matrix.sha }}
+          SLUG: ${{ matrix.slug }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p output/e2e-nightly-result
+          node - <<'NODE'
+          const fs = require('node:fs');
+
+          const {
+              BRANCH,
+              SHA,
+              SLUG,
+              TARGET,
+          } = process.env;
+          const exitCodeFile = 'output/e2e-nightly/exit-code.txt';
+          const junitFile = `output/e2e-nightly/tests-reports/e2e-nightly/${TARGET}/junit.xml`;
+
+          fs.writeFileSync(`output/e2e-nightly-result/${SLUG}-${TARGET}.json`, JSON.stringify({
+              branch: BRANCH,
+              sha: SHA,
+              target: TARGET,
+              // No file means the stage did not get as far as recording a code.
+              exitCode: fs.existsSync(exitCodeFile) ? Number(fs.readFileSync(exitCodeFile, 'utf8').trim()) : null,
+              hasJunit: fs.existsSync(junitFile),
+          }));
+          NODE
+
+      # Kept as long as the reports: "Re-run failed jobs" reuses the results
+      # of the targets that passed, and without them the report would count
+      # those targets as having no result.
+      - name: Upload the result of the target
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-nightly-result-${{ matrix.slug }}-${{ matrix.target }}
+          path: output/e2e-nightly-result/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Check the exit code of the suite
+        shell: bash
+        run: bash tools/ci/check-exit-code.sh output/e2e-nightly/exit-code.txt "Nightly E2E tests"
+
+  # Uploads the results of every target to TestOPS. A scheduled run always
+  # uploads; a manual one only on request, so that debugging runs do not
+  # create launches there. The upload never makes the run red: its steps
+  # continue on error, and a failure becomes a warning.
+  publish:
+    name: TestOPS, ${{ matrix.branch }}, ${{ matrix.target }}
+    needs: [plan, test]
+    if: >-
+      ${{
+        !cancelled()
+        && needs.plan.outputs.has-work == 'true'
+        && (github.event_name == 'schedule' || inputs.publish_allure == true)
+      }}
+    runs-on: team-extensions
+    timeout-minutes: 15
+    # No checkout here: the only job with the TestOPS token runs no repository
+    # code.
+    permissions: {}
+    env:
+      # `secrets` cannot be read in a step condition, so the steps check this.
+      HAS_TESTOPS_TOKEN: ${{ secrets.TOKEN_TESTOPS != '' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # Without a checkout nothing cleans the workspace of the self-hosted
+      # runner, and results left by another run must not be uploaded.
+      - name: Clean the workspace
+        shell: bash
+        run: rm -rf e2e-nightly-publish
+
+      # A target whose job did not get as far as uploading its reports has
+      # nothing to publish. The warning step reports a failed download.
+      - name: Download the reports of the target
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-nightly-${{ matrix.slug }}-${{ matrix.target }}
+          path: e2e-nightly-publish/reports
+
+      # allurectl is pinned and verified against its SHA-256 before it runs, so
+      # the shared self-hosted runner never runs an unverified binary. The
+      # token is not in the job environment: only this step receives it.
+      - name: Upload the results to TestOPS
+        id: upload
+        if: >-
+          env.HAS_TESTOPS_TOKEN == 'true'
+          && hashFiles('e2e-nightly-publish/reports/tests-reports/**/allure-results/*') != ''
+        continue-on-error: true
+        shell: bash
+        env:
+          ALLURE_TOKEN: ${{ secrets.TOKEN_TESTOPS }}
+          ALLURE_ENDPOINT: ${{ vars.ALLURE_ENDPOINT }}
+          ALLURE_PROJECT_ID: ${{ vars.ALLURE_PROJECT_ID }}
+          BRANCH: ${{ matrix.branch }}
+          SHA: ${{ matrix.sha }}
+          TARGET: ${{ matrix.target }}
+          LAUNCH_KIND: ${{ github.event_name == 'schedule' && 'nightly' || 'manual' }}
+        run: |
+          set -euo pipefail
+          allurectl="${RUNNER_TEMP}/allurectl"
+          log="${RUNNER_TEMP}/allurectl.log"
+
+          curl -sSfL -o "${allurectl}" \
+            "https://github.com/allure-framework/allurectl/releases/download/${ALLURECTL_VERSION}/allurectl_linux_amd64"
+          actual="$(sha256sum "${allurectl}" | awk '{print $1}')"
+          if [ "${actual}" != "${ALLURECTL_SHA256}" ]; then
+            echo "allurectl checksum mismatch (expected ${ALLURECTL_SHA256}, got ${actual})" >&2
+            exit 1
+          fi
+          chmod +x "${allurectl}"
+
+          export ALLURE_LAUNCH_NAME="${TARGET}, ${BRANCH}, ${SHA:0:7}"
+          export ALLURE_LAUNCH_TAGS="${LAUNCH_KIND}, linux, ${TARGET}"
+          "${allurectl}" upload \
+            "e2e-nightly-publish/reports/tests-reports/e2e-nightly/${TARGET}/allure-results" \
+            2>&1 | tee "${log}"
+
+          # The launch address is taken from the upload output and, if it is
+          # not there, from the environment allurectl reports for the job run.
+          launch_url="$(grep -Eo 'https?://[^[:space:]]+/launch/[0-9]+' "${log}" | head -n 1 || true)"
+          if [ -z "${launch_url}" ]; then
+            launch_url="$("${allurectl}" job-run env 2>/dev/null \
+              | sed -n 's/^.*ALLURE_LAUNCH_URL=//p' | tr -d "\"'" | head -n 1 || true)"
+          fi
+          echo "launch-url=${launch_url}" >> "${GITHUB_OUTPUT}"
+
+      - name: Warn when the TestOPS upload did not work
+        if: always()
+        shell: bash
+        env:
+          BRANCH: ${{ matrix.branch }}
+          TARGET: ${{ matrix.target }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          HAS_RESULTS: ${{ hashFiles('e2e-nightly-publish/reports/tests-reports/**/allure-results/*') != '' }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          LAUNCH_URL: ${{ steps.upload.outputs.launch-url }}
+        run: |
+          reason=''
+          if [ "${DOWNLOAD_OUTCOME}" != 'success' ]; then
+            reason='the reports of the target could not be downloaded'
+          elif [ "${HAS_RESULTS}" != 'true' ]; then
+            # Nothing to upload: the suite did not get as far as writing results.
+            exit 0
+          elif [ "${HAS_TESTOPS_TOKEN}" != 'true' ]; then
+            reason='the upload is not set up: the TOKEN_TESTOPS repository secret is empty'
+          elif [ "${UPLOAD_OUTCOME}" != 'success' ]; then
+            reason='allurectl failed to upload the results'
+          elif [ -z "${LAUNCH_URL}" ]; then
+            reason='the results are uploaded, but the launch address was not found in the allurectl output'
+          fi
+
+          if [ -n "${reason}" ]; then
+            echo "::warning::TestOPS, ${TARGET}: ${reason}"
+            echo "- ⚠️ TestOPS, \`${BRANCH}\`, ${TARGET}: ${reason}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      # The report job links the launch in the run summary and in the message.
+      - name: Write the launch of the target
+        if: steps.upload.outputs.launch-url != ''
+        shell: bash
+        env:
+          BRANCH: ${{ matrix.branch }}
+          SHA: ${{ matrix.sha }}
+          SLUG: ${{ matrix.slug }}
+          TARGET: ${{ matrix.target }}
+          LAUNCH_URL: ${{ steps.upload.outputs.launch-url }}
+        run: |
+          mkdir -p e2e-nightly-publish/launch
+          node - <<'NODE'
+          const fs = require('node:fs');
+
+          const {
+              BRANCH,
+              SHA,
+              SLUG,
+              TARGET,
+              LAUNCH_URL,
+          } = process.env;
+
+          fs.writeFileSync(`e2e-nightly-publish/launch/${SLUG}-${TARGET}.json`, JSON.stringify({
+              branch: BRANCH,
+              sha: SHA,
+              target: TARGET,
+              launchUrl: LAUNCH_URL,
+          }));
+          NODE
+
+      - name: Upload the launch of the target
+        if: steps.upload.outputs.launch-url != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-nightly-launch-${{ matrix.slug }}-${{ matrix.target }}
+          path: e2e-nightly-publish/launch/
+          if-no-files-found: error
+          retention-days: 7
+
+  report:
+    name: Report
+    needs: [plan, test, publish]
+    # A manually cancelled run sets no status and sends nothing.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.has-work == 'true' }}
+    runs-on: team-extensions
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # A target whose job did not get as far as uploading its result counts
+      # as failed, so a failed download must not stop the report either.
+      - name: Download the results of the targets
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-nightly-result-*
+          merge-multiple: true
+          path: results
+
+      - name: Download the TestOPS launches of the targets
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-nightly-launch-*
+          merge-multiple: true
+          path: launches
+
+      # Sets the commit status of a full run and prepares the Slack message.
+      # The step fails when a branch is red; the failure is raised by the last
+      # step, so that the notification leaves first.
+      - name: Sum the run up
+        id: report
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCHES: ${{ needs.plan.outputs.branches }}
+          FULL_RUN: ${{ needs.plan.outputs.full-run }}
+          RESULTS_DIR: results
+          LAUNCHES_DIR: launches
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/ci/e2e-nightly/report.mjs
+
+      - name: Send Slack notification
+        if: steps.report.outputs.notify == 'true' && vars.E2E_NIGHTLY_NOTIFY == 'true'
+        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+        with:
+          channel: '#adguard-extension-vcs'
+          message: ${{ steps.report.outputs.message }}
+          color: ${{ steps.report.outputs.color }}
+
+      - name: Fail the run when a branch is red
+        if: steps.report.outcome == 'failure'
+        run: exit 1

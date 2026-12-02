@@ -117,6 +117,9 @@ mid-release runtime failures, so configure them before the first run.
 | `EDGE_ADDONS_PRODUCT_ID` | Edge Add-ons publish |
 | `RELEASE_BOT_NAME` / `RELEASE_BOT_EMAIL` / `RELEASE_BOT_USER_ID` | release bot identity (defaults to `adguard-octobuddy[bot]` / `285975488`) |
 
+The nightly E2E workflow has its own variables and a secret, listed in
+[Nightly runs on CI](DEVELOPMENT.md#nightly-runs-on-ci).
+
 **Vault roles** (`secret/data/ci-secrets/<role>`, via OIDC:
 
 - `extensions-private-browser-extension` — `UNTRUSTED_certificate` (CRX signing),

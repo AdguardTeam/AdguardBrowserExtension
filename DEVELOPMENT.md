@@ -7,6 +7,7 @@
   - [Available Scripts](#available-scripts)
   - [Edge MV3 resources](#edge-mv3-resources)
   - [Running Tests](#running-tests)
+  - [Nightly E2E tests](#nightly-e2e-tests)
   - [Linting and Type Checking](#linting-and-type-checking)
   - [Building](#building)
   - [Watch Mode](#watch-mode)
@@ -124,6 +125,7 @@ Ensure that the following software is installed on your computer:
 | `pnpm test:mv3` | Run MV3 unit tests only |
 | `pnpm test:integration <target>` | Run integration tests |
 | `pnpm test:e2e <env>` | Run extension browser E2E tests for a build env |
+| `pnpm test:e2e:nightly <env> --target <target>` | Run the nightly E2E suite for one target |
 | `pnpm lint` | Run all linters (ESLint + TypeScript) |
 | `pnpm lint:code` | Run ESLint only |
 | `pnpm lint:types` | Run TypeScript type checking (MV2 + MV3) |
@@ -281,6 +283,253 @@ use a specific driver locally.
 
 Browser E2E tests are wired to a separate workflow (`e2e.yml`) because they
 run slower than unit and integration tests.
+
+### Nightly E2E tests
+
+The nightly suite in `tests/e2e-nightly/` runs the QA scenarios against a built
+extension in a real browser: installation, thank-you page, popup, settings,
+filters, core filter engine, user rules, allowlist, filtering log, statistics,
+tracking protection, and UI. Each section has its own file in `specs/`. The
+tests open live websites, so they need network access, and a full run takes
+much longer than the browser E2E tests above. The suite is not part of the pull
+request checks.
+
+One suite covers three targets:
+
+| Target | Build | Browser |
+| --- | --- | --- |
+| `chrome-mv3` | `build/<env>/chrome-mv3/` | Playwright Chromium |
+| `chrome-mv2` | `build/<env>/chrome-mv2/` | Playwright Chromium |
+| `firefox-mv2` | `build/<env>/firefox-amo/` | Playwright Firefox |
+
+Build the targets you need and install the browsers:
+
+```shell
+pnpm dev chrome-mv3
+pnpm dev chrome-mv2
+pnpm dev firefox-amo
+pnpm exec playwright install chromium firefox
+```
+
+Run the suite for one target:
+
+```shell
+pnpm test:e2e:nightly dev --target chrome-mv3
+```
+
+The suite runs through Vitest, so native Vitest filters work. Every test title
+ends with its `@allure.id`:
+
+```shell
+pnpm test:e2e:nightly dev --target firefox-mv2 -t "9319"
+pnpm test:e2e:nightly dev --target chrome-mv2 tests/e2e-nightly/specs/popup.vitest.ts
+```
+
+The Core Filter Engine cases of test `9318` are the exception: each case takes
+its own Allure ID at run time and has only its name in the title. Select one by
+name, or all of them by `9318`:
+
+```shell
+pnpm test:e2e:nightly dev --target chrome-mv3 -t "Filter: Element hiding rules"
+pnpm test:e2e:nightly dev --target chrome-mv3 -t "9318"
+```
+
+Tests run headless by default. Use `E2E_HEADLESS=false` to watch a run in the
+browser window.
+
+A failed test runs once more. A test that passes on the second attempt does
+not fail the run. The end of the output lists every retried test under
+`retried tests`, whatever the result of its second attempt.
+
+The Core Filter Engine cases have one more repeat inside the test: when the
+QUnit results do not match the expected ones, the case runs again before the
+test fails. This repeat is not listed under `retried tests`; the Allure result
+of the case shows it as `Attempts: 2`.
+
+Playwright Firefox does not open extension pages on its own. The first
+`firefox-mv2` run patches the installed Playwright Firefox build in place. To
+keep the shared Playwright cache untouched, install a separate copy and point
+the run at it:
+
+```shell
+PLAYWRIGHT_BROWSERS_PATH=$PWD/.cache/pw-browsers pnpm exec playwright install firefox
+PLAYWRIGHT_BROWSERS_PATH=$PWD/.cache/pw-browsers pnpm test:e2e:nightly dev --target firefox-mv2
+```
+
+Each run replaces the reports of its target in
+`tests-reports/e2e-nightly/<target>/`:
+
+- `junit.xml` and `allure-results/` — the test results;
+- `screenshots/` — screenshots of every open page for a failed test;
+- `downloads/` — files the tests export from the extension.
+
+Set `ALLURE_OWNER` to put an owner on the tests that declare one in Allure.
+Without it the owner is not set.
+
+#### Running the nightly suite in Docker
+
+The `e2e-nightly-tests` stage of the `Dockerfile` builds the beta extension of
+one target and runs the suite against it in the image CI uses, so it needs no
+build or browsers on the host:
+
+```shell
+DOCKER_BUILDKIT=1 docker build --progress plain \
+  --build-arg TEST_RUN_ID="local-$(date +%s)" \
+  --build-arg E2E_NIGHTLY_TARGET=chrome-mv3 \
+  --target e2e-nightly-tests-output \
+  --output type=local,dest=output/e2e-nightly/chrome-mv3 .
+```
+
+On an ARM host, such as a Mac with Apple silicon, add
+`--platform linux/amd64`: the image installs an x86-64 Firefox build. The
+Chromium targets pass under this emulation. Playwright Firefox does not load
+the pages the extension opens in a new tab, so run `firefox-mv2` on an x86-64
+host.
+
+Build arguments:
+
+| Argument | Value |
+| --- | --- |
+| `E2E_NIGHTLY_TARGET` | `chrome-mv3`, `chrome-mv2` or `firefox-mv2`; required |
+| `E2E_NIGHTLY_FILTER` | Vitest test name filter, e.g. `9319`; empty runs all tests |
+| `TEST_RUN_ID` | Any new value, so Docker does not reuse the previous run |
+
+The Allure owner is passed as a BuildKit secret, because a build argument
+stays in the image history. Add the flag to the command above and set the
+variable for it; without the flag the owner is not set:
+
+```shell
+ALLURE_OWNER=<owner> DOCKER_BUILDKIT=1 docker build \
+  --secret id=ALLURE_OWNER,env=ALLURE_OWNER \
+  ...
+```
+
+The stage writes its results to the `--output` directory:
+
+- `tests-reports/e2e-nightly/<target>/` — the same reports as a local run;
+- `exit-code.txt` — the exit code of the build or of the test run; `124`
+  means the suite did not finish within its two-hour limit.
+
+`docker build` itself succeeds even when tests fail. Check the recorded code:
+
+```shell
+bash tools/ci/check-exit-code.sh output/e2e-nightly/chrome-mv3/exit-code.txt "Nightly E2E tests"
+```
+
+#### Nightly runs on CI
+
+The `E2E nightly` workflow (`.github/workflows/e2e-nightly.yml`) runs the
+suite every day at 00:00 UTC. For each branch listed in `NIGHTLY_BRANCHES` at
+the top of the workflow file, it builds the beta extension from the HEAD of
+the branch and runs the three targets through the Docker stage above. A
+scheduled run takes the workflow file from `master`. A manual run takes it
+from the branch it is started on, `master` unless another one is chosen. The
+tests and the `Dockerfile` always come from the checked branch.
+
+A scheduled run skips a branch when:
+
+- the branch does not exist or has no `tests/e2e-nightly/` — the run shows a
+  warning;
+- the HEAD of the branch already has a green `e2e-nightly` status;
+- the branch points at the same commit as a branch earlier in the list.
+
+A branch with a red HEAD runs again the next night. A branch that has
+`tsurlfilter-dev-pr.txt` is skipped on a green HEAD like any other, so a
+tsurlfilter dev build published after the green run is checked only with the
+next commit to the branch.
+
+A full run — all three targets, no test filter — sets the `e2e-nightly` commit
+status on the checked commit. The status is green only when all three targets
+passed, and it links to the run. The run summary lists the branches with the
+reason for every skipped one, the result of every target and the links to the
+TestOPS launches. The results are:
+
+- `passed`;
+- `tests failed`;
+- `timeout` — the suite did not finish within its two-hour limit;
+- `failed before the tests` — the suite left no JUnit report: the target is
+  unknown, the extension build failed or the suite could not start;
+- `no result` — the job did not get as far as recording an exit code.
+
+A passed target still has the known failures of the Core Filter Engine cases,
+listed per target in `tests/e2e-nightly/data/filter-test-cases.ts`. A case
+passes only when exactly its listed QUnit tests fail; an entry with
+`optionalFailures` lets them pass too.
+
+To run the suite by hand, start the workflow on the Actions tab or with `gh`:
+
+```shell
+gh workflow run e2e-nightly.yml -f ref=my-branch -f target=chrome-mv3 -f test_filter=9319
+```
+
+| Input | Value |
+| --- | --- |
+| `ref` | Branch to check, even when its HEAD is green; empty checks the branches of `NIGHTLY_BRANCHES`. A branch that does not exist or has no `tests/e2e-nightly/` fails the run |
+| `target` | `all` (default), `chrome-mv3`, `chrome-mv2` or `firefox-mv2` |
+| `test_filter` | Vitest test name filter, e.g. `9319`; empty runs all tests |
+| `publish_allure` | Upload the results to TestOPS; off by default, a scheduled run always uploads |
+
+A run with one target or with a test filter sets no commit status and sends no
+notification.
+
+Every target job keeps the artifact `e2e-nightly-<branch>-<target>` for 7
+days; a `/` in the branch name is replaced with `-`. It holds:
+
+- `tests-reports/e2e-nightly/<target>/` — the same reports as a local run;
+- `docker-build.log` — the output of the Docker build, the only place with the
+  log of the tests;
+- `exit-code.txt` — the exit code of the build or of the test run.
+
+The workflow runs in `AdGuardSoftwareLimited/browser-extension` only: in the
+public mirror its jobs are skipped.
+
+It reads the TestOPS token from the `TOKEN_TESTOPS` repository secret. While
+the secret is empty, nothing is uploaded and the run shows a warning.
+
+The workflow reads these variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `ALLURE_ENDPOINT` | TestOPS address |
+| `ALLURE_PROJECT_ID` | TestOPS project |
+| `ALLURE_OWNER` | Owner the tests put into their Allure results |
+| `E2E_NIGHTLY_NOTIFY` | `true` turns the Slack notifications on |
+
+A failed upload to TestOPS shows a warning and does not make the run red.
+
+With `E2E_NIGHTLY_NOTIFY` set to `true`, a full run of a branch from
+`NIGHTLY_BRANCHES` posts to `#adguard-extension-vcs` when the branch is red,
+and once more when the branch is green again.
+
+#### Writing nightly tests
+
+- One test per `@allure.id`, in the file of its section under `specs/`. Test
+  files end with `.vitest.ts`; unit tests of the suite's own helpers end with
+  `.test.ts` and run with `pnpm test`.
+- One test serves all targets. Where a target needs different steps, branch
+  on `isFirefoxTarget()` or `isMv3Target()` from `targets.ts`. Do not create
+  per-browser copies of tests, page objects, or helpers.
+- A test that does not apply to a target is declared with
+  `testForTargets([...], 'reason')` from `helpers/test-for-targets.ts`, so the
+  report shows it as skipped on that target.
+- A filter test case of the `Testcases work correctly` block needs its name
+  and Allure id in `data/filter-test-cases.ts` and its own `test` block in
+  `specs/core-filter-engine.vitest.ts`.
+- Work with pages through the page objects in `pages/`. Open extension pages
+  with `buildExtensionUrl()`, and click with `clickForTarget()` where Firefox
+  needs the fallback click.
+- Check the blocker status on the AdGuard test page with
+  `waitForBlockerStatus()` of `AdguardTestPage`. A single read right after the
+  page loads can run before the extension applies its rules.
+- Text-based locators always pass `exact: true`.
+- Use the wait constants from `utils/time-utils.ts` instead of numbers, and
+  close the pages a test opens.
+- The pages and the filter list written for the suite are served from
+  `https://testcases.agrd.dev/E2E/`; their addresses are the `FIXTURE_*`
+  constants in `data/constants.ts`. Files a test uploads live in
+  `attachments/` and are resolved with `getAttachmentPath()`.
+- Do not put e-mail addresses, personal or internal hosts, or credentials
+  into the suite.
 
 <a name="dev-linter"></a>
 

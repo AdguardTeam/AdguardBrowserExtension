@@ -177,6 +177,9 @@ importers:
       '@csstools/postcss-global-data':
         specifier: 4.0.0
         version: 4.0.0(postcss@8.4.49)
+      '@playwright/test':
+        specifier: 1.55.1
+        version: 1.55.1
       '@rspack/cli':
         specifier: 1.6.6
         version: 1.6.6(@rspack/core@1.6.6)(@types/express@4.17.25)(webpack@5.97.1(@swc/core@1.11.21))
@@ -258,6 +261,12 @@ importers:
       '@typescript-eslint/parser':
         specifier: 7.18.0
         version: 7.18.0(eslint@8.57.1)(typescript@5.6.3)
+      allure-js-commons:
+        specifier: 3.4.5
+        version: 3.4.5
+      allure-vitest:
+        specifier: 3.4.5
+        version: 3.4.5(@vitest/runner@4.0.15)(vitest@4.0.15(@types/node@22.14.1)(jiti@1.21.7)(jsdom@25.0.1)(terser@5.37.0)(tsx@4.19.2)(yaml@2.7.1))
       archiver:
         specifier: 7.0.1
         version: 7.0.1
@@ -342,6 +351,9 @@ importers:
       jsdom:
         specifier: 25.0.1
         version: 25.0.1
+      jszip:
+        specifier: 3.10.2
+        version: 3.10.2
       junit-report-builder:
         specifier: 5.1.1
         version: 5.1.1
@@ -361,8 +373,11 @@ importers:
         specifier: 7.0.4
         version: 7.0.4
       playwright:
-        specifier: 1.53.2
-        version: 1.53.2
+        specifier: 1.55.1
+        version: 1.55.1
+      playwright-webextext:
+        specifier: 0.0.5
+        version: 0.0.5(@playwright/test@1.55.1)(playwright@1.55.1)
       postcss:
         specifier: 8.4.49
         version: 8.4.49
@@ -1317,6 +1332,11 @@ packages:
     resolution: {integrity: sha512-fdDH1LSGfZdTH2sxdpVMw31BanV28K/Gry0cVFxaNP77neJSkd82mM8ErPNYs9e+0O7SdHBLTDzDgwUuy18RnQ==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
+  '@playwright/test@1.55.1':
+    resolution: {integrity: sha512-IVAh/nOJaw6W9g+RJVlIQJ6gSiER+ae6mKQ5CX1bERzQgbC1VSeBlwdvczT7pxb0GWiyrxH4TGKbMfDb4Sq/ig==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
@@ -2155,6 +2175,20 @@ packages:
 
   ajv@8.17.1:
     resolution: {integrity: sha512-B/gBuNg5SiMTrPkC+A2+cW0RszwxYmn6VYxB/inlBStS5nx6xHIt/ehKRhIMhqusl7a8LjQoZnjCs5vhwxOQ1g==}
+
+  allure-js-commons@3.4.5:
+    resolution: {integrity: sha512-mzAppLFva9PJqWvdI/aXn8jqr+5Am67JITdthMfEk8En6AhsrvRWZAjHZ1yUMDGEbxmivCni3lppvitJGStxFQ==}
+    peerDependencies:
+      allure-playwright: 3.4.5
+    peerDependenciesMeta:
+      allure-playwright:
+        optional: true
+
+  allure-vitest@3.4.5:
+    resolution: {integrity: sha512-HdimbVVdqCZaMVXd9YDu25cBkj9hbl20JlhuXjzGE8TfCfD1MBVtKrsog6e4YJXQ1ZbX3qVpYhuHWHSDn6x4WQ==}
+    peerDependencies:
+      '@vitest/runner': '>=1.3.0'
+      vitest: '>=1.3.0'
 
   ansi-escapes@4.3.2:
     resolution: {integrity: sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ==}
@@ -3961,8 +3995,8 @@ packages:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
 
-  jszip@3.10.1:
-    resolution: {integrity: sha512-xXDvecyTpGLrqFrvkrUSoxxfJI5AH7U8zxxtVclpsUtMCq4JQ290LY8AW5c7Ggnr/Y/oK+bQMbqK2qmtk3pN4g==}
+  jszip@3.10.2:
+    resolution: {integrity: sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==}
 
   junit-report-builder@5.1.1:
     resolution: {integrity: sha512-ZNOIIGMzqCGcHQEA2Q4rIQQ3Df6gSIfne+X9Rly9Bc2y55KxAZu8iGv+n2pP0bLf0XAOctJZgeloC54hWzCahQ==}
@@ -4543,13 +4577,25 @@ packages:
     engines: {node: '>=0.10'}
     hasBin: true
 
-  playwright-core@1.53.2:
-    resolution: {integrity: sha512-ox/OytMy+2w1jcYEYlOo1Hhp8hZkLCximMTUTMBXjGUA1KoFfiSZ+DU+3a739jsPY0yoKH2TFy9S2fsJas8yAw==}
+  playwright-core@1.55.1:
+    resolution: {integrity: sha512-Z6Mh9mkwX+zxSlHqdr5AOcJnfp+xUWLCt9uKV18fhzA8eyxUd8NUWzAjxUh55RZKSYwDGX0cfaySdhZJGMoJ+w==}
     engines: {node: '>=18'}
     hasBin: true
 
-  playwright@1.53.2:
-    resolution: {integrity: sha512-6K/qQxVFuVQhRQhFsVZ9fGeatxirtrpPgxzBYWyZLEXJzqYwuL4fuNmfOfD5et1tJE4GScKyPNeLhZeRwuTU3A==}
+  playwright-webextext@0.0.5:
+    resolution: {integrity: sha512-PhlMiWOfP8UmYTAbzR7uv09Twz+bkLqsgz/8EVcZROq7C6hgepJFYHD+pw4qFLK8mVGNv88N82yTdRdJDDgtdw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@playwright/test': '>=1.0.0'
+      playwright: '>=1.0.0'
+    peerDependenciesMeta:
+      '@playwright/test':
+        optional: true
+      playwright:
+        optional: true
+
+  playwright@1.55.1:
+    resolution: {integrity: sha512-cJW4Xd/G3v5ovXtJJ52MAOclqeac9S/aGGgRzLabuF8TnIb6xHvMzKIa6JmrRzUkeXJgfL1MhukP0NK6l39h3A==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -6846,6 +6892,10 @@ snapshots:
 
   '@pkgr/core@0.1.2': {}
 
+  '@playwright/test@1.55.1':
+    dependencies:
+      playwright: 1.55.1
+
   '@polka/url@1.0.0-next.29': {}
 
   '@remix-run/router@1.21.0': {}
@@ -7743,6 +7793,18 @@ snapshots:
       fast-uri: 3.0.6
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
+
+  allure-js-commons@3.4.5:
+    dependencies:
+      md5: 2.3.0
+
+  allure-vitest@3.4.5(@vitest/runner@4.0.15)(vitest@4.0.15(@types/node@22.14.1)(jiti@1.21.7)(jsdom@25.0.1)(terser@5.37.0)(tsx@4.19.2)(yaml@2.7.1)):
+    dependencies:
+      '@vitest/runner': 4.0.15
+      allure-js-commons: 3.4.5
+      vitest: 4.0.15(@types/node@22.14.1)(jiti@1.21.7)(jsdom@25.0.1)(terser@5.37.0)(tsx@4.19.2)(yaml@2.7.1)
+    transitivePeerDependencies:
+      - allure-playwright
 
   ansi-escapes@4.3.2:
     dependencies:
@@ -9877,7 +9939,7 @@ snapshots:
       object.assign: 4.1.7
       object.values: 1.2.1
 
-  jszip@3.10.1:
+  jszip@3.10.2:
     dependencies:
       lie: 3.3.0
       pako: 1.0.11
@@ -10437,11 +10499,16 @@ snapshots:
 
   pidtree@0.6.0: {}
 
-  playwright-core@1.53.2: {}
+  playwright-core@1.55.1: {}
 
-  playwright@1.53.2:
+  playwright-webextext@0.0.5(@playwright/test@1.55.1)(playwright@1.55.1):
+    optionalDependencies:
+      '@playwright/test': 1.55.1
+      playwright: 1.55.1
+
+  playwright@1.55.1:
     dependencies:
-      playwright-core: 1.53.2
+      playwright-core: 1.55.1
     optionalDependencies:
       fsevents: 2.3.2
 
@@ -11074,7 +11141,7 @@ snapshots:
   selenium-webdriver@4.43.0:
     dependencies:
       '@bazel/runfiles': 6.5.0
-      jszip: 3.10.1
+      jszip: 3.10.2
       tmp: 0.2.5
       ws: 8.20.0
     transitivePeerDependencies:

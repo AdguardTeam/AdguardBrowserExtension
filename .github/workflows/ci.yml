@@ -94,11 +94,15 @@ jobs:
 
       # actionlint cannot parse action.yml files (it treats them as workflows
       # and errors), so the pin action keeps its logic in a plain Node script
-      # (pin.mjs) which we syntax-check here.
-      - name: Syntax check composite action scripts
+      # (pin.mjs) which we syntax-check here. The scripts of e2e-nightly.yml
+      # run on the runner's own Node.js as well, so they are checked with it.
+      - name: Syntax check standalone Node scripts
         run: |
           set -euo pipefail
           node --check .github/actions/pin-tsurlfilter-dev/pin.mjs
+          for script in tools/ci/e2e-nightly/*.mjs; do
+            node --check "${script}"
+          done
 
   unit-tests:
     name: Unit tests

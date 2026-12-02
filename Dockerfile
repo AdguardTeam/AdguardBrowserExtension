@@ -1,5 +1,5 @@
 # ENV NODE_VERSION=22.17.0
-FROM mcr.microsoft.com/playwright:v1.53.2-noble AS base
+FROM mcr.microsoft.com/playwright:v1.55.1-noble AS base
 SHELL ["/bin/bash", "-lc"]
 
 # Install dependencies
@@ -372,6 +372,76 @@ RUN --mount=type=cache,target=/pnpm-store,id=browser-extension-pnpm \
 
 FROM scratch AS e2e-tests-standalone-output
 COPY --from=e2e-tests-standalone /out/ /
+
+# ============================================================================
+# Stage: e2e-nightly-tests
+# Builds the beta extension for one target of the nightly E2E suite and runs
+# the suite against it, without requiring artifacts from another job.
+# E2E_NIGHTLY_TARGET is chrome-mv3, chrome-mv2 or firefox-mv2.
+# E2E_NIGHTLY_FILTER is a Vitest test name filter; empty runs the whole suite.
+# The optional ALLURE_OWNER BuildKit secret is the owner the tests put into
+# their Allure results; it is a secret so that it stays out of the image
+# history, where a build argument would remain.
+# ============================================================================
+FROM linked-deps-playwright AS e2e-nightly-tests
+
+ARG E2E_NIGHTLY_TARGET
+ARG E2E_NIGHTLY_FILTER=""
+ARG TEST_RUN_ID
+
+RUN --mount=type=cache,target=/pnpm-store,id=browser-extension-pnpm \
+    --mount=type=secret,id=ALLURE_OWNER \
+    # Disable errexit first so failures below are recorded in exit-code.txt
+    # instead of aborting the RUN before /out is created (which would surface
+    # as a misleading "COPY /out: not found" in the output stage).
+    set +e; \
+    # Bust build cache so test stages always rerun.
+    echo "${TEST_RUN_ID}" > /tmp/.test-run-id; \
+    # Create the reports directory unconditionally before the build so the
+    # output stage can always copy it, even when the build fails. If it cannot
+    # be created, fail the RUN so the real error is not masked by
+    # "COPY /out: not found".
+    mkdir -p /out/tests-reports || { echo "Failed to create /out/tests-reports" >&2; exit 1; }; \
+    # Map the suite target to the extension build it runs against.
+    case "${E2E_NIGHTLY_TARGET}" in \
+      chrome-mv3) BUILD_BROWSER=chrome-mv3 ;; \
+      chrome-mv2) BUILD_BROWSER=chrome-mv2 ;; \
+      firefox-mv2) BUILD_BROWSER=firefox-amo ;; \
+      *) \
+        echo "Unknown E2E_NIGHTLY_TARGET '${E2E_NIGHTLY_TARGET}'; expected chrome-mv3, chrome-mv2 or firefox-mv2." >&2; \
+        echo 2 > /out/exit-code.txt; \
+        exit 0 ;; \
+    esac; \
+    # Build only the beta extension of the target.
+    pnpm beta "${BUILD_BROWSER}"; \
+    BUILD_EXIT_CODE=$?; \
+    if [ "${BUILD_EXIT_CODE}" -ne 0 ]; then \
+      echo "Build failed with exit code ${BUILD_EXIT_CODE}; skipping tests." >&2; \
+      echo "${BUILD_EXIT_CODE}" > /out/exit-code.txt; \
+      exit 0; \
+    fi; \
+    # Run the nightly suite with timeout; the filter is passed only when set.
+    set -- beta --target "${E2E_NIGHTLY_TARGET}"; \
+    if [ -n "${E2E_NIGHTLY_FILTER}" ]; then \
+      set -- "$@" -t "${E2E_NIGHTLY_FILTER}"; \
+    fi; \
+    # Pass the Allure owner to the suite when the secret is mounted and not empty.
+    if [ -s /run/secrets/ALLURE_OWNER ]; then \
+      ALLURE_OWNER="$(cat /run/secrets/ALLURE_OWNER)"; \
+      export ALLURE_OWNER; \
+    fi; \
+    # The tests alone take 60-73 minutes, and one hung test with its retry adds
+    # up to 40 more.
+    E2E_HEADLESS=true ./tools/ci/timeout-wrapper.sh 7200s pnpm test:e2e:nightly "$@"; \
+    EXIT_CODE=$?; \
+    if [ -d tests-reports ]; then \
+        cp -R tests-reports/. /out/tests-reports/; \
+    fi; \
+    echo ${EXIT_CODE} > /out/exit-code.txt; \
+    exit 0
+
+FROM scratch AS e2e-nightly-tests-output
+COPY --from=e2e-nightly-tests /out/ /
 
 # ============================================================================
 # Stage: beta-build
