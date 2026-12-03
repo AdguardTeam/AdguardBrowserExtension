@@ -1,5 +1,5 @@
-# ENV NODE_VERSION=22.17.0
-FROM mcr.microsoft.com/playwright:v1.53.2-noble AS base
+# ENV NODE_VERSION=22.23.5
+FROM adguard/playwright-runner-mv2:22.23--1.53.2--0 AS base
 SHELL ["/bin/bash", "-lc"]
 
 # Install dependencies
@@ -511,7 +511,7 @@ COPY --from=firefox-beta-build /out/ /
 # Expects artifacts via named build context: --build-context firefox-artifacts=artifacts
 # Uses adguard/extension-builder image which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.22--0.4.1--0 AS firefox-beta-sign
+FROM adguard/extension-builder:22.23--0.4.1--0 AS firefox-beta-sign
 
 WORKDIR /sign
 
@@ -614,7 +614,7 @@ COPY --from=release-build /out/ /
 # Checks Chrome Web Store availability for beta and release channels
 # Uses adguard/extension-builder which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.22--0.4.1--0 AS check-cws
+FROM adguard/extension-builder:22.23--0.4.1--0 AS check-cws
 
 WORKDIR /check
 
@@ -682,7 +682,7 @@ COPY --from=check-cws /out/ /
 # auto-build workflow can tell a benign publish failure from a real one.
 # Uses adguard/extension-builder which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.22--0.4.1--0 AS verify-cws
+FROM adguard/extension-builder:22.23--0.4.1--0 AS verify-cws
 
 WORKDIR /verify
 

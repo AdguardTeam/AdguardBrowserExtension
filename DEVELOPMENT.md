@@ -515,14 +515,19 @@ You can run the same CI tests locally using Docker:
 
 ```shell
 # Run unit tests
-docker build -f Dockerfile --target unit-tests-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target unit-tests-output --output type=local,dest=output .
 
 # Run linter
-docker build -f Dockerfile --target lint-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target lint-output --output type=local,dest=output .
 
 # Build dev artifacts
-docker build -f Dockerfile --target dev-build-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target dev-build-output --output type=local,dest=output .
 ```
+
+> [!NOTE]
+> The runner image currently supports only `linux/amd64`. The `--platform`
+> flag keeps these commands working on ARM hosts through emulation, and
+> emulated builds can be slower.
 
 > [!TIP]
 > Pass `--build-arg TEST_RUN_ID=$(date +%s)` to bust the cache and force a fresh run.
@@ -636,7 +641,7 @@ pnpm crx keygen ./private/AdguardBrowserExtension
     docker run --rm -it \
         -v "$(pwd)":/workspace \
         -w /workspace \
-        adguard/extension-builder:22.22--0.4.1--0 \
+        adguard/extension-builder:22.23--0.4.1--0 \
         /bin/bash
     ```
 
