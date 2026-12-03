@@ -764,14 +764,19 @@ You can run the same CI tests locally using Docker:
 
 ```shell
 # Run unit tests
-docker build -f Dockerfile --target unit-tests-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target unit-tests-output --output type=local,dest=output .
 
 # Run linter
-docker build -f Dockerfile --target lint-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target lint-output --output type=local,dest=output .
 
 # Build dev artifacts
-docker build -f Dockerfile --target dev-build-output --output type=local,dest=output .
+docker build --platform linux/amd64 -f Dockerfile --target dev-build-output --output type=local,dest=output .
 ```
+
+> [!NOTE]
+> The `base` image is built for `linux/amd64` only. The `--platform linux/amd64`
+> flag keeps these commands working on ARM hosts such as Apple Silicon through
+> emulation. Emulated builds can be slower than native builds.
 
 > [!TIP]
 > Pass `--build-arg TEST_RUN_ID=$(date +%s)` to bust the cache and force a fresh run.

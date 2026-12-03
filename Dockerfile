@@ -1,5 +1,5 @@
-# ENV NODE_VERSION=22.17.0
-FROM mcr.microsoft.com/playwright:v1.55.1-noble AS base
+# ENV NODE_VERSION=22.23.5
+FROM docker.io/adguard/playwright-runner-1.55.1:22.23--1.55.1--0 AS base
 SHELL ["/bin/bash", "-lc"]
 
 # Install dependencies
