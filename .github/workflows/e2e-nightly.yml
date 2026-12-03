@@ -274,6 +274,7 @@ jobs:
           ALLURE_PROJECT_ID: ${{ vars.ALLURE_PROJECT_ID }}
           BRANCH: ${{ matrix.branch }}
           SHA: ${{ matrix.sha }}
+          SLUG: ${{ matrix.slug }}
           TARGET: ${{ matrix.target }}
           LAUNCH_KIND: ${{ github.event_name == 'schedule' && 'nightly' || 'manual' }}
         run: |
@@ -290,6 +291,10 @@ jobs:
           fi
           chmod +x "${allurectl}"
 
+          # allurectl ties a launch to the job run, which it takes from the id of
+          # the workflow run. That id is the same for every branch and target,
+          # so without an own id all uploads of a run join the first launch.
+          export ALLURE_JOB_RUN_UID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SLUG}-${TARGET}"
           export ALLURE_LAUNCH_NAME="${TARGET}, ${BRANCH}, ${SHA:0:7}"
           export ALLURE_LAUNCH_TAGS="${LAUNCH_KIND}, linux, ${TARGET}"
           "${allurectl}" upload \
