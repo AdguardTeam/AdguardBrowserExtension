@@ -205,7 +205,7 @@ export type TelemetryBaseData = {
     app_type: string;
 
     /**
-     * Short version of application, e.g. "5.2.300.4".
+     * Short version of the application, without the build number, e.g. "5.6.2".
      */
     version: string;
 

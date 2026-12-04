@@ -76,7 +76,7 @@ export interface SessionStartRequest {
     app_type: 'EXTENSION';
 
     /**
-     * Extension version string.
+     * Short extension version, without the build number, e.g. "5.6.2".
      */
     version: string;
 

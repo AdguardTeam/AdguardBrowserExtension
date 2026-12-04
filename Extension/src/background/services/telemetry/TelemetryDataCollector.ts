@@ -35,6 +35,7 @@ import {
 } from './types';
 import { SyntheticIdGenerator } from './SyntheticIdGenerator';
 import { getRetentionCohort } from './retention-cohort';
+import { getShortVersion } from './short-version';
 
 /**
  * Collects and manages telemetry data including synthetic ID, user agent, and application props.
@@ -148,7 +149,10 @@ export class TelemetryDataCollector {
     }
 
     /**
-     * Gets base telemetry data (synthetic ID, app type, version, user agent, props).
+     * Gets base telemetry data (synthetic ID, app type, short version, user agent, props).
+     *
+     * The version is sent without the build number: telemetry groups one value
+     * per release, so `5.6.2.9` is reported as `5.6.2`.
      *
      * @returns Base telemetry data.
      *
@@ -165,7 +169,7 @@ export class TelemetryDataCollector {
         return {
             synthetic_id: TelemetryDataCollector.syntheticId,
             app_type: TelemetryDataCollector.APP_TYPE,
-            version: Prefs.version,
+            version: getShortVersion(Prefs.version),
             user_agent: TelemetryDataCollector.userAgent,
             props: TelemetryDataCollector.getProps(),
         };
