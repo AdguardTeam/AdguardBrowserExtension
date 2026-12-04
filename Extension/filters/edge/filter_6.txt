@@ -1,9 +1,9 @@
-! Checksum: YVHxNPiNxES3VllPCSYE0A
-! Diff-Path: ../patches/6/6-s-1795760134-3600.patch
+! Checksum: 7yTgml7uaWe/21/mTfVgwg
+! Diff-Path: ../patches/6/6-s-1796329088-3600.patch
 ! Title: AdGuard German filter
 ! Description: EasyList Germany + AdGuard German filter. Filter list that specifically removes ads on websites in German language.
-! Version: 2.0.54.95
-! TimeUpdated: 2026-11-27T06:13:06+00:00
+! Version: 2.0.55.6
+! TimeUpdated: 2026-12-03T20:10:20+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -43,7 +43,6 @@
 ||cockpit.symplr.de^$third-party
 ||afl-static-cdn.newbiz-prod.stroeerws.de^$third-party
 ||embed.contentverticals.de^$third-party
-||tikibihu.com^$third-party
 ||partners2.das-onlinespiel.de^$third-party
 ||intextlinks.idg.zone^$third-party
 ||megadeliveryn.com^$third-party
@@ -53,7 +52,6 @@
 ||partner.shop.vorwerk.de^$third-party
 ||orbidder.otto.de^
 ||nur.gratis^$third-party
-||ikjnbvf.de^
 ||emmi-findet.de^
 ||widgets.tracdelight.io^$third-party
 ||trbo.com^$third-party
@@ -1627,6 +1625,11 @@ it-administrator.de,formel1.de,krautundrueben.de,motorsport-total.com,traktorpoo
 !
 ! NOTE: Specific rules
 !
+rosenheim24.de###id-Container-458253
+||story.ovb24-dev2.de/SingleWidget/
+windowspower.de##.lepopup-popup-container
+windowspower.de##.lepopup-popup-overlay
+windowspower.de##.a-wrap:has(> .vgt)
 moinvolkspark.de##.shop-box
 moinvolkspark.de##.bw-strip
 nordbayern.de##.modul:has(> .row:only-child > div:only-child > div[id^="traffective-ad"])
@@ -1773,8 +1776,6 @@ nzz.ch##div[data-source-element-widget]:has(> div[id^="adnz_native"]:only-child)
 t-online.de##aside[aria-label="Anzeige"]
 mopo.de##article:has(> a[href*="/advertorial/"])
 tarnkappe.info##div.is-multiline > div.is-one-third:has(> div.banner-post)
-i-loadzone.com##.asioppsd
-i-loadzone.com##.galaksion-ad
 der-postillon.com###HTML9
 schwaebische.de##.alternative-container
 nordbayern.de##a[href^="/schnaeppchen/"]
@@ -2942,7 +2943,7 @@ lvz.de###piano-sticky-template-article-lvz
 spiegel.de##div[data-area="vouchers"]
 mactechnews.de###googlenewsindex
 gamestar.de##.wp-block-wbd-affiliate-widget
-teneriffa-news.com##div[style^="min-height: 250px;"]
+waidler.com,teneriffa-news.com##div[style^="min-height: 250px;"]
 teneriffa-news.com##.categoryad-top
 teneriffa-news.com##.contentad-reco
 teneriffa-news.com##.qm-bs
@@ -3644,7 +3645,7 @@ radfahren.de##.wide-banner
 radfahren.de##.in-article-ad-wrapper
 xnxx-porno.com##div[data-ga_category="WhatsApp Widget"]
 ekiwi-blog.de##.widget_aawp_widget_bestseller
-drwindows.de,tkp.at,ekiwi-blog.de##.aawp
+windowspower.de,drwindows.de,tkp.at,ekiwi-blog.de##.aawp
 praxisvita.de##.aside > .box > a[href$="&utm_campaign=PraxisVita_Bild_Textanzeige"]
 gut-erklaert.de##.noContentBannerWb
 praxistipps.focus.de,chip.de##aside.FC > .FC__Item
@@ -3881,7 +3882,7 @@ windows-faq.de##.theiaStickySidebar > #custom_html-4
 finanzen.net##body .ad-hint
 finanzen.net##div[id^="fin-ob-box-ar_"]
 finanzen.net###fragSharesHotStocks > img[src^="data:image"]
-autobild.de,halle365.de###skyscraper
+waidler.com,autobild.de,halle365.de###skyscraper
 halle365.de##p > a[href^="https://www.eventim.de/"] > img
 halle365.de##a[href="http://www.euroakademie.de/halle"]
 halle365.de##.view-events > div.view-content > div.views-row:not([class*="views-row-odd"]):not([class*="views-row-even"]) > [about*="banner"]
@@ -4618,7 +4619,7 @@ chip.de##.l-Downloads__Sidebar--TopShifter > .fb-cell-footer + div:not([class]):
 frauenzimmer.de##.adcontrol__overline
 diesparratgeber.de###detailviewadvert
 diesparratgeber.de###bigbanneradvertisment
-freiercafe.net,macuser.de,digital-eliteboard.com##.samCodeUnit
+vielfliegertreff.de,freiercafe.net,macuser.de,digital-eliteboard.com##.samCodeUnit
 freiercafe.net,digital-eliteboard.com##.samBannerUnit
 tagesspiegel.de##div[id^="iqadtile"]
 handelsblatt.com##div[data-teasertracking*="Advertisement"]
@@ -6180,9 +6181,6 @@ amateurbusters.com#?#.sb_area > .sb_area_headline:contains(Urlaub)
 ! Bad:  @@||example.org^$stealth (should be in AdGuard Base - allowlist_stealth.txt)
 !
 !
-! temporary until it's solved in the next version
-! https://github.com/AdguardTeam/AdguardForMac/issues/1752
-!
 !
 ! infranken.de - allowing to show deals on deals page
 [$path=/ratgeber/verbraucher/]infranken.de#@?#.listing > .listing-item:has(> article > div[class] > div[class] > .post-location > span:contains(ANZEIGE))
@@ -7152,7 +7150,6 @@ wetter.com#@#div[id^="div-gpt-"]
 ||affiliates.de^$third-party
 ||affilimatch.de^$third-party
 ||affiliwelt.net^$third-party
-||affilixxl.de^$third-party
 ||agaso.de^$third-party
 ||alphaads.de^$third-party
 ||amunx.de^$third-party
@@ -10018,7 +10015,6 @@ fitbook.de,myhomebook.de,stylebook.de,techbook.de,travelbook.de##.affiliate-tink
 pcgames.de##.affiliateBelowArticle
 hd-source.to##.afl
 achgut.com##.ag-wrapper
-radiodeutsch.com##.ai-placement
 nachbelichtet.com##.ai-track
 genialetricks.de,leckerschmecker.me,veggieboom.com##.ai-viewport-1
 blitzrechner.de##.ai_widget
@@ -11260,7 +11256,6 @@ regensburg-digital.de##.wk-slideshow
 ariva.de##.woBannerHeader
 ariva.de##.wo_news_top_banner
 hoga.careers##.wpadverts-widget-recent
-xvideos-deutsch.com##.wps-player__happy-inside
 technic3d.com##.wrap > footer[style="bottom: -260px;"]:last-child > div:first-child
 fkk24.de##.wrapper-banner
 come-on.de,fnp.de,fr.de,merkur.de,soester-anzeiger.de,tz.de,wa.de##.wv_story_el_billboard
@@ -11487,6 +11482,7 @@ windowspro.de##div[class*="sponsored"]
 biancazapatka.com##div[class="app-banner"]
 preispirat.ch##div[class="vc_row wpb_row vc_inner vc_row-fluid"]:has(img[src*="/partner-promo/"])
 blick.de,gut-erklaert.de,hifi-forum.de,kino.de,meinestadt.de,news.de,nordbayern.de,t-online.de,teltarif.de##div[class] > img[referrerpolicy="unsafe-url"]
+blick.ch##div[class^="AdContextual_"]
 homegate.ch##div[class^="AdSlotContainer_"]
 stol.it##div[class^="AdSuperBanner_"]
 stol.it##div[class^="AdUnit_"]
@@ -11532,7 +11528,7 @@ pcspezialist.de##div[data-ad-type]
 kurier.at,welt.de##div[data-ad]
 rtl.de,vox.de##div[data-adformat="halfpage"]
 rtl.de,vox.de##div[data-adformat="rectangle"]
-unnuetzes.com,unsere-helden.com##div[data-ads-provider="sdg"]
+tierfans.net,unnuetzes.com,unsere-helden.com##div[data-ads-provider="sdg"]
 gmx.net,web.de##div[data-adservice-slot]
 studysmarter.de##div[data-adv-location]
 berliner-zeitung.de##div[data-component-type="ad-slot"]
@@ -12045,6 +12041,7 @@ golem.de##.go-info-box-container:has(.go-info-box__ad-label)
 golem.de##.go-ticker-teaser:has(.go-label--sponsored)
 allround-pc.com##.grid-full-width:has(iframe[src^="https://www.allround-pc.com/wp-json/"])
 fressnapf.de##.grid-item--product:has(> [data-qa-id="sponsored"])
+computerbild.de##.gridArea__teaserM:has(.mrecBtfContainer)
 mobiflip.de##.infinite-post:has(.adsbygoogle)
 onmeda.de##.inlinemod-item:has(.on-ad)
 aktiengram.de##.inside-right-sidebar > .gb-container:has(a[href^="https://aktiengram.de/out/"]:not(a[href="https://aktiengram.de/out/buch/"]))
@@ -12175,6 +12172,7 @@ nydus.org##div.ui-tabs:has(#nydus_org_300x600_desktop_1)
 nydus.org##div:has(> #nydus_org_970x300_billboard_responsive)
 bauernzeitung.ch##div:has(> .advert)
 der-farang.com##div:has(> a[rel~="nofollow"][target="_blank"]:not([href*="der-farang.com"]) img)
+onvista.de##div:has(> div > div.flex > div.shrink-0 > a[href="/ratgeber/broker-vergleich"])
 onvista.de##div:has(> div.bg-neutral-3 a[href="/ratgeber/broker-vergleich"] > div[title$=" Prozent"])
 froheweihnachten.info,weihnachten.me,weihnachts-bilder.org,weihnachts-filme.com##div:has(> img[referrerpolicy="unsafe-url"])
 mobile.de##div[class*="KnOLI W0RYj"]:has(#SRP_BILLBOARD-container)
@@ -12224,10 +12222,14 @@ radiowaf.de#?#.csc-frame.csc-frame-default:contains(Anzeige)
 mein-mmo.de##section.post:has([data-type="sponsored"])
 onvista.de##section.w-full:has(> div > div > :is(h2#partner-etfs, h3#top-broker-fuer-etfs, h2#ausgewaehlte-alternativen))
 onvista.de##section:has(> div > div > #aktuelle-news) div.rounded-2xl:has(span[class^="wl-"] > bdi[aria-hidden])
+onvista.de##section:has(> div > div > :is(#top-broker-fuer-etfs, #ausgewaehlte-alternativen, #partner-etfs, [id^="passende-anlageprodukte-zu-"], [id^="passende-produkte-auf-"], [id^="chartsignale-zur-"], [id^="community-highlights-zu-"], [id^="weitere-derivate-auf-"]))
+onvista.de##section:has(> div > div > div > h2#top-etfs) tr:has(> td.subline[colspan]:only-child), section:has(> div > div > div > h2#top-etfs) tr:has(> td.subline[colspan]:only-child) + tr
 onvista.de##section:is(:has(#top-broker-fuer-etfs),:has(#ausgewaehlte-alternativen)):has(> div.mb-2 span[class^="wl-"] > bdi[aria-hidden])
 breuninger.com##suchen-produkt:has(.suchen-produkt--gesponsert)
 onvista.de##table.ov-table tr.bg-primary-detail:has(> td[colspan])
 onvista.de##table.ov-table:has(thead td:nth-child(2) > div.bg-accent-2) tr > td:nth-child(2)
+onvista.de##tr:has(> td[colspan]:only-child > a[href="/info/premium/pur"])
+onvista.de##tr:has(a[href^="https://portfolio.onvista.de/handeln/"]), tr:has(> td[colspan]:only-child):has(+ tr a[href^="https://portfolio.onvista.de/handeln/"])
 finanznachrichten.de##tr:has(span.sprite.h-w-c)
 wallstreet-online.de##tr:has(td > .float-end > span[title="Anzeige"])
 wallstreet-online.de##tr:has(td.right:has(img[alt="Anzeige"]))

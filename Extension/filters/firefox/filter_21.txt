@@ -1,9 +1,9 @@
-! Checksum: EHuwuxBR04JR1NSXNmBIyw
-! Diff-Path: ../patches/21/21-s-1795705844-3600.patch
+! Checksum: 7/OWQb5FpVRg663CxK6IlQ
+! Diff-Path: ../patches/21/21-s-1796386495-3600.patch
 ! Title: AdGuard Other Annoyances filter
 ! Description: Blocks irritating elements that do not fall under popular categories of annoyances, such as website promotional offers and restrictions on copying and text selection.
-! Version: 2.0.50.65
-! TimeUpdated: 2026-11-26T15:08:35+00:00
+! Version: 2.0.50.97
+! TimeUpdated: 2026-12-04T12:11:59+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -43,6 +43,9 @@ instagram.com##._aagw:empty
 !
 !
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/248301
+onedio.com##article > div:has(> div.my-4 > section > nav[aria-label="İlgili yayın akışı bağlantıları"])
+onedio.com##article > a.kesfet_promotion ~ section.entry--oio-embed
 ! https://github.com/AdguardTeam/AdguardFilters/issues/247222
 kompas.com##iframe[data-src^="https://widget.kompas.com/survey"]
 ! https://github.com/AdguardTeam/AdguardFilters/issues/247587
@@ -749,11 +752,6 @@ fanyi.youdao.com##.banner
 dailyknicks.com##.fs-daily
 ! https://github.com/AdguardTeam/AdguardFilters/issues/162169
 jewishboston.com##.newsletter-article-wrap
-! https://github.com/AdguardTeam/AdguardFilters/issues/161509
-! https://github.com/AdguardTeam/AdguardFilters/issues/161508
-! https://github.com/AdguardTeam/AdguardFilters/issues/161507
-! https://github.com/AdguardTeam/AdguardFilters/issues/161506
-gidahatti.com,kanalben.com,kibrispostasi.com,patronlardunyasi.com##a[href^="https://news.google.com/publications/"]
 ! https://github.com/AdguardTeam/AdguardFilters/issues/161252
 usatoday.com##.static_email_sign_up
 ! https://github.com/AdguardTeam/AdguardFilters/issues/161226
@@ -1611,8 +1609,6 @@ kavkaz-uzel.eu#?#.articles-body_contents > p:contains(ИНОСТРАННЫМ А�
 thebell.io#?#.post_content > p:contains(ПРОИЗВЕДЕН И РАСПРОСТРАНЕН ИНОСТРАННЫМ АГЕНТОМ)
 netprizyvu.ru#?#.currentnews__subtitle > noindex:has(> span:contains(РАСПРОСТРАНЕН ИНОСТРАННЫМ АГЕНТОМ))
 novayagazeta.ru#?##article-body #materialBlock_0 > div:has(> div > p:contains(НАПРАВЛЕН ИНОСТРАННЫМ АГЕНТОМ))
-!+ NOT_OPTIMIZED
-platinonline.com,sensatsiya.com##a[href^="https://news.google.com/publications/"]
 !+ NOT_OPTIMIZED
 glasnaya.media##.wp-block-glasnaya-help
 !+ NOT_OPTIMIZED
@@ -3211,8 +3207,8 @@ animaunt.tv##.icon-bar > .fl-fl
 techsini.com##.onp-sl-overlap-box
 psdfreebies.com#$#.onp-locker-call { display: block!important; }
 rbc.ua##.telegram-link
-hackstore.net,bicfic.com,boxcracked.com,androidride.com,cracksmod.com,creativefabrica.com,downloadmockup.com,f4freesoftware.com,freeappstorepc.com,fullpcsoftz.com,latestcracked.com,megawarez.org,procrackerz.org,profullcrack.com,psdfreebies.com,shehrozpc.com,warezcrack.net#$#.onp-sl-content { display: block !important; }
-hackstore.net,bicfic.com,boxcracked.com,androidride.com,cracksmod.com,creativefabrica.com,downloadmockup.com,f4freesoftware.com,freeappstorepc.com,fullpcsoftz.com,latestcracked.com,megawarez.org,procrackerz.org,profullcrack.com,psdfreebies.com,shehrozpc.com,warezcrack.net#$#.onp-sl-social-locker { display: none !important; }
+hackstore.net,bicfic.com,boxcracked.com,androidride.com,cracksmod.com,creativefabrica.com,downloadmockup.com,f4freesoftware.com,freeappstorepc.com,latestcracked.com,megawarez.org,procrackerz.org,profullcrack.com,psdfreebies.com,shehrozpc.com,warezcrack.net#$#.onp-sl-content { display: block !important; }
+hackstore.net,bicfic.com,boxcracked.com,androidride.com,cracksmod.com,creativefabrica.com,downloadmockup.com,f4freesoftware.com,freeappstorepc.com,latestcracked.com,megawarez.org,procrackerz.org,profullcrack.com,psdfreebies.com,shehrozpc.com,warezcrack.net#$#.onp-sl-social-locker { display: none !important; }
 latestcracked.com#$#.onp-sl-signin-locker { display: none!important; }
 warezcrack.net#$#.onp-sl-content > [data-lock-id^="onpLock"] { display: block!important; }
 !
@@ -3232,6 +3228,8 @@ yasir252.com#%#document.addEventListener('DOMContentLoaded', function(){setTimeo
 ||trimay.ru/?
 !
 !
+dailykos.com##.dk-community-cta
+dailykos.com##.wp-block-column > div.wp-block-group:has(> div.wp-block-buttons > div > a[href^="https://www.dailykos.com/wp-admin/post-new.php"])
 vodafone.co.uk###addline-toast-vx77
 codeberg.org###tou-announcement
 tv100.com##.widget-partnership
@@ -3811,6 +3809,37 @@ www.kinopoisk.ru##footer > div:has(> div > div[data-testid="kp-ui.amediateka-foo
 !
 ! SECTION: Self-promo - Regular rules
 !
+pcmod.pl##p > a[href^="https://forum.pcmod.pl/"]:has(> img)
+prom.ua##a[data-qaid="create_company_banner"]
+prom.ua###spa-root > div[style]:has(> div[data-qaid="promo_panel"])
+o5e86k2upc.execute-api.eu-central-1.amazonaws.com##.footer__donation
+financialjuice.com###mainFeed > .headline-item[data-headlineid="0"]
+adbypass.org,bypass.city##a[href^="https://discord.gg/"]
+kinguin.net##a[href^="https://campaigns.kinguin.net/"]
+gamebiz.jp###my-random-image-box
+lohnsteuer-kompakt.de###ouibounce-modal
+monetka.ru##.novice-offer-container
+prom.ua#%#//scriptlet('set-local-storage-item', 'zirka_mrii', 'emptyObj')
+oregonlive.com##.deal-box
+donemax.com##.campaign_entrance
+gmx.net##a[type="teaser"][href="https://gmx.1und1.de/"]
+rosenheim24.de##.id-SiteBEEPWrap ~ div:not([id], [class])
+windowspower.de##.cnb-header-banner
+singletrackworld.com##.sticky-sidebar > .widget_block:has(> style:only-child)
+singletrackworld.com##.sticky-sidebar > .widget_block:has(> .stw-merch)
+singletrackworld.com##.sticky-sidebar > .widget_block:has(> .stw-mdw)
+funox.com##div[aria-label="Advertisement"]
+parallels.com##.promoBanner
+parallels.com##.promobanner-placeholder
+expressvpn.com##div[aria-label="Promotion"]
+www.youtube.com##yt-lockup-view-model.ytLockupViewModelWrapper:has(> div.ytLockupViewModelHost > a.ytLockupViewModelContentImage[href^="/premium?"])
+amj30.com#%#//scriptlet('abort-on-property-read', 'HTMLDialogElement.prototype.showModal')
+otakuma.net###otkm-anchor
+backpacker.com##.piano-in-article-cta-anchor
+x.com##div[class*="@container/post-actions"] > div.relative:has(> div.flex > a[href="/i/account_analytics"])
+city.fukuoka.lg.jp##.promotion
+famitsu.com##section[class$="_section"]:has(> div[class$="_headline"] > div[class$="_headlineWrapper"] > h2 > a[class$="_titleLink"][href="/ranking/amazon"])
+||middleware-prod.dailywire.com/middleware/v*/getGlobalBanner
 faselhd.cc###fp-pop
 rutube.ru##.header-module__mainHeader div[class^="promocode-"]
 bloomberg.com##div[data-testid="dismissible-banner"]
@@ -3874,9 +3903,12 @@ oppaiman.com##div.bg-nautral-base > div.border-jacarta-500
 tomshardware.com##.flcw-skinnybanner-header-bg
 top.gg##div.w-full > div.flex:has(> a[href="/subscribe"])
 top.gg##body > div.fixed:has(> div.max-w-full > a[href="/subscribe"])
+speedof.me#@#.api-ad-footer
+speedof.me#%#//scriptlet('set-constant', 'PerformanceObserver', 'undefined')
+speedof.me#$#.api-ad-footer ins.adsbygoogle { width: 100% !important; height: 100% !important; display: block !important; }
+speedof.me#%#(()=>{try{Object.defineProperty(window,'somS90wpw6',{value:true,writable:true,configurable:true});setInterval(()=>{try{if(window.somS90wpw6!==true)window.somS90wpw6=true}catch(e){}},50)}catch(e){}})();
+speedof.me#%#(()=>{try{const m=()=>{for(const s of document.querySelectorAll('ins.adsbygoogle')){const p=s.parentElement;if(!p)continue;const c=typeof p.className==='string'?p.className:'';if(!c.includes('api-ad-footer')&&!c.includes('web-ad-footer')&&!c.includes('intro-ad-footer')&&!c.includes('ad-rail')&&!c.includes('example-ad-sidebar'))continue;s.removeAttribute('data-ad-status');s.removeAttribute('data-adsbygoogle-status');const pr=p.getBoundingClientRect();s.style.setProperty('width',pr.width+'px','important');s.style.setProperty('height',pr.height+'px','important');s.style.setProperty('display','block','important');if(s.querySelector('[data-som-marker]'))continue;const cv=document.createElement('canvas');cv.setAttribute('data-som-marker','1');cv.style.cssText='width:10px;height:10px;display:block';s.appendChild(cv)}};m();document.addEventListener('DOMContentLoaded',m,{once:true});setInterval(m,500)}catch(e){}})();
 speedof.me#%#//scriptlet('prevent-fetch', 'speedof.me/api/userdata.php')
-speedof.me#%#(()=>{try{const m=()=>{const l=document.querySelectorAll('ins.adsbygoogle');for(let i=0;i<l.length;i++){const s=l[i],p=s.parentElement;if(!p)continue;const c=typeof p.className==='string'?p.className:'';if(c.indexOf('api-ad-footer')<0&&c.indexOf('web-ad-footer')<0&&c.indexOf('intro-ad-footer')<0&&c.indexOf('ad-rail')<0&&c.indexOf('example-ad-sidebar')<0)continue;if(s.querySelector('[data-som-marker]'))continue;const cv=document.createElement('canvas');cv.setAttribute('data-som-marker','1');cv.style.cssText='width:1px;height:1px;display:block';s.appendChild(cv)}};m();document.addEventListener('DOMContentLoaded',m,{once:true});setInterval(m,500)}catch(e){}})();
-speedof.me#%#(()=>{try{const hide=()=>{try{if(!document.body)return;const d=Object.getOwnPropertyDescriptor(document.body,'yk7xw7x-stage');const s=d&&typeof d.value==='function'?d.value():null;if(!s)return;for(const el of s.querySelectorAll('section,div,span')){const r=el.getBoundingClientRect();if(r.width>=80&&r.height>=100&&getComputedStyle(el).position==='fixed')el.style.setProperty('display','none','important')}}catch(e){}};const start=()=>{try{if(!document.body){setTimeout(start,100);return}const d=Object.getOwnPropertyDescriptor(document.body,'yk7xw7x-stage');const s=d&&typeof d.value==='function'?d.value():null;if(!s){setTimeout(start,100);return}hide();new MutationObserver(hide).observe(s,{childList:true,subtree:true})}catch(e){setTimeout(start,100)}};hide();start();setInterval(hide,500)}catch(e){}})();
 linuxcommunity.io##aside#lcio-tee
 finanzen.net##div[data-page-header-slot="dynamic-content-boxes"]
 seriesmp4.club###vip-popup-overlay
@@ -3889,7 +3921,7 @@ jollytur.com#$#.modal-backdrop { display: none !important; }
 jollytur.com#$##couponWinModal { display: none !important; }
 goal.com##.fco-slider__container
 vejasp.abril.com.br##.sidebar-above-footer
-author.today##.col-xs-9 > noindex:has(> div.panel > div.panel-body > div#placementWorks)
+author.today##.page-content > noindex:has(> #workPlacementSlider)
 mobileorigin.com##div[id^="shopify-section-sections--"][id*="__tk_announcement_"]
 3eyedraven.watch##.deal-banner
 gofile-douga.com##.flex-nowrap > a[target="_blank"]:has(> span.myfans-nav-signal-badge)
@@ -6577,8 +6609,6 @@ mangahub.io##.alert.alert-warning
 androidpolice.com##.w-affiliate
 ||keisan.casio.jp/keisan/image/contents_pc.jpg
 ||keisan.casio.jp/keisan/image/classpad_
-kinzhal.media##.bblock
-kinzhal.media##.wp-block-group.has-purple-background-color
 amater.as##.FixedSocialButton-sp-end
 amater.as##.js-FixedBanner-pc-start
 xistore.by##img[width="360"][height="284"][alt*="товар недели"]
@@ -8878,15 +8908,15 @@ icy-veins.com##div[class^="premium_banners"]
 ||gomovies-online.cam/addons/*.gif
 gomovies-online.cam##body > div[class^="_"] > div[id^="_"]:only-child > style + div[id^="_"]
 ! https://github.com/AdguardTeam/AdguardFilters/issues/88710
-! Do not search for the word "Deal"
-winfuture.de#?#.topnews > div:has(span:contains(/(Anzeige)|Schnäppchen|sale|(?<!-)Angebot(?!s)|für nur [0-9]{1,} Euro|nur bis[\s\S]*Euro|günstig/))
-winfuture.de#?#.topnews > div:has(a:contains(/(Anzeige)|Schnäppchen|sale|(?<!-)Angebot(?!s)|für nur [0-9]{1,} Euro/))
+! Do not search for the word "Deal" or "für nur [0-9]{1,} Euro"
+winfuture.de#?#.topnews > div:has(span:contains(/(Anzeige)|Schnäppchen|sale|(?<!-)Angebot(?!s)|nur bis[\s\S]*Euro|günstig/))
+winfuture.de#?#.topnews > div:has(a:contains(/(Anzeige)|Schnäppchen|sale|(?<!-)Angebot(?!s)/))
 winfuture.de##.topnews > .clearfix
 winfuture.de#?#div[class^="hp_"] div:has(> .topteaser:contains(/(Anzeige)|wieder lieferbar|Schnäppchen|sale|An(?<!-)Angebot(?!s)gebot|Rabatt|nur bis[\s\S]*Euro/))
 winfuture.de##div[class^="hp_"] > div > div[style="display: none !important;"] + .clearfix
 winfuture.de#?#.newsTicker > li:has(> a:contains(/(Anzeige)|Schnäppchen|sale|(?<!-)Angebot(?!s)/))
 winfuture.de#?#.topnews > div[class]:has(> h2 > a[href*="/special/"][href*="/angebote/"])
-winfuture.de#?##main > h2:has(> a:contains(/(Anzeige)|wieder erhältlich:|Schnäppchen|sale|(?<!-)Angebot(?!s)|für nur [0-9]{1,} Euro|Chance!|günstig/))
+winfuture.de#?##main > h2:has(> a:contains(/(Anzeige)|wieder erhältlich:|Schnäppchen|sale|(?<!-)Angebot(?!s)|Chance!|günstig/))
 ! https://github.com/AdguardTeam/AdguardFilters/issues/88649
 netdoktor.de##.ndcustom_ml-teaser_mylife
 ! https://github.com/AdguardTeam/AdguardFilters/issues/88474
@@ -10283,6 +10313,10 @@ newsweek.com##iframe[src="http://sns.europe.newsweek.com/newsletter?popup=1"]
 !##############################
 ! SECTION: Tweaks - JS
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/248505
+frdl.by#%#//scriptlet('adjust-setTimeout', 'seconds', '*', '0.02')
+! https://github.com/AdguardTeam/AdguardFilters/issues/248393
+appdoze.net#%#//scriptlet('adjust-setInterval', 'show_download_links', '*', '0.001')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/247440
 dlink10.com#%#//scriptlet('set-constant', 'seconde', '-1')
 retrovault.ch#%#//scriptlet('adjust-setTimeout', 'startDownload', '*', '0.001')
@@ -11675,7 +11709,7 @@ vtuber-world.jp,tv-tokyo.co.jp,streamm4u.page,m4uhdtv.tv,m4ufree.page,m4uhd.*,do
 ! #%#//scriptlet('prevent-addEventListener', 'contextmenu')
 kazansanatv3.com,pasgoliptv44.site,zenox.lol,hivex.stream,jmagazine.myjcom.jp,flystream.net,cinemove.cc,ibizatv1.com,animedex.fun,aniwaves.ru,onisaga.com,sportsonline.*,sportsonlinee.click,dollardescent.net,sportsbite.*,animextv.tech,xullys.xyz,opstream.fun,anisnatch.to,livosports30.live,bingr.one,basementx.xyz,basementx.pro,topvid.tv,porndude.tv,deluxtube.com,pornlore.com,xoxocomic.com,movish.to,lilymanga.net,mkissa.to,anisnatch.top,roxiestreams.*,flickermini.pages.dev,paradoxscans.com,onionplay.ae,player.videasy.*,miixdrop.net,claireguessthousand.com,rebeccasciencestreet.com,nicholasbreakplan.com,benjaminreducecommunity.com,animesaturn.cx,maryspecialwatch.com,brittanyaheadnew.com,charlessheimprove.com,richardquestionbuilding.com,timmaybealready.com,charlestoughrace.com,ianrequireadult.com,marissasharecareer.com,jessicaclearout.com,tpead.net,erosxsun.xyz,hivetoons.org,rokaricomics.com,galaxymanga.io,kagane.org,manta.net,rawinu.com,silentquill.net,reader.mangaplaza.com,weloma.*,klz9.com,godamh.org,manhuascans.org,mangakawaii.io,nihonkuni.com,spoilerplus.tv,nicomanga.com,lancewhosedifficult.com,lauradaydo.com,leakedzone.com,crystaltreatmenteast.com,streamtape.*,megacloud.blogulugogu.ro,p1y.top,anime.nexus,aether.mom,myvidplay.com,advertape.net,walterprettytheir.com,murciatoday.com,tmovie.tv,bookwalker.jp,m-zone.org,christopheruntilpoint.com,mangagojo.com,bzmh.org,g-mh.org,baozimh.org,dramacool.asia,mapple.fun,cinemaos.*,mangafox.la,watch.autoembed.cc,manhwabtt.cc,mangakakalot.to,mangareader.to,desenefaine.net,lunaranime.ru,1flex.ru,ask4movie.app,flixvo.live,hexawatch.cc,alienflix.net,1shows.ru,mikaylaarealike.com,lukesitturn.com,dsvplay.com,rivestream.*,kazanabilirsin.com,pantieshub.net,vide0.net,jilliandescribecompany.com,kellywhatcould.com,johnalwayssame.com,mariatheserepublican.com,jonathansociallike.com,diananatureforeign.com,sarahnewspaperbeat.com,richardsignfish.com,jennifercertaindevelopment.com,novelpia.com,nathanfromsubject.com,adrianmissionminute.com,kristiesoundsimply.com,do7go.com,heatherwholeinvolve.com,alejandrocenturyoil.com,maxfinishseveral.com,robertordercharacter.com,dooodster.com,sandratableother.com,brittneystandardwestern.com,jamessoundcost.com,toddpartneranimal.com,kimberlyonlocal.com,richardstorehalf.com,zacharycollectionmight.com,thomasalthoughhear.com,susanhavekeep.com,mbs.jp,lorimuchbenefit.com,ntv.co.jp,evelynthankregion.com,jessicaglassauthor.com,lisatrialidea.com,bethshouldercan.com,donaldlineelse.com,josephseveralconcern.com,alleneconomicmatter.com,robertplacespace.com,heatherdiscussionwhen.com,nikkatsu.com,jayservicestuff.com,d0000d.com,morganoperationface.com,johntryopen.com,do0od.com,edwardarriveoften.com,paulkitchendark.com,ds2play.com,doods.pro,dooood.com,dood.yt,dood.re,dood.wf,dood.la,dood.pm,dood.so,dood.to,dood.watch,dood.ws,guiasaude.info,gaz.com.br,relevantmagazine.com,camcaps.*,fakazaduo.com,gimy.app,ruyashoujo.com,nhk.or.jp,mangabtt.com,careet.net,contents.premium.naver.com,r114.com,app.kartra.com,leouve.com.br,comico.jp,tappytoon.com,toonnbook.nate.com,tapas.io,kakaowebtoon.com,lapandilladelarejilla.es,lezhinus.com,lezhin.com,grafolio.naver.com,webtoon.kakao.com,page.kakao.com#%#//scriptlet('prevent-addEventListener', 'contextmenu')
 ! #%#//scriptlet('set-constant', 'document.oncontextmenu', 'null')
-catchsecu.com,joqr.co.jp,rawotaku.com,jmanga.coach,hqq.to,hentaitk.net,dinvemitoloji.com,teachios.com,hulu.jp,filmzone.com,interface31.ru,ktv.jp,releasewitch.com,news.ntv.co.jp,novatoscans.top,flying-lines.com,fssp.gov.ru,ilife97.com,rdsong.com,lubedk.com,itempage3.auction.co.kr,cdramalove.com,10000recipe.com,nike.com,a2zapk.dev,fully-fundedscholarships.com,shoneekapoor.com,cda-hd.cc,bufftoon.plaync.com,studyguideindia.com,codedosa.com,newslibrary.naver.com,insight.co.kr,gamefinity.id,cafe.naver.com#%#//scriptlet('set-constant', 'document.oncontextmenu', 'null')
+catchsecu.com,joqr.co.jp,rawotaku.com,jmanga.gripe,hqq.to,hentaitk.net,dinvemitoloji.com,teachios.com,hulu.jp,filmzone.com,interface31.ru,ktv.jp,releasewitch.com,news.ntv.co.jp,novatoscans.top,flying-lines.com,fssp.gov.ru,ilife97.com,rdsong.com,lubedk.com,itempage3.auction.co.kr,cdramalove.com,10000recipe.com,nike.com,a2zapk.dev,fully-fundedscholarships.com,shoneekapoor.com,cda-hd.cc,bufftoon.plaync.com,studyguideindia.com,codedosa.com,newslibrary.naver.com,insight.co.kr,gamefinity.id,cafe.naver.com#%#//scriptlet('set-constant', 'document.oncontextmenu', 'null')
 ! #%#//scriptlet('set-constant', 'document.onselectstart', 'null')
 tv-tokyo.co.jp,hqq.to,hentaitk.net,novelpia.com,dinvemitoloji.com,teachios.com,filmzone.com,interface31.ru,flying-lines.com,fssp.gov.ru,half-musiq.blogspot.com,rdsong.com,lubedk.com,nike.com,cda-hd.cc,tistory.com,insight.co.kr,cafe.naver.com#%#//scriptlet('set-constant', 'document.onselectstart', 'null')
 ! #%#//scriptlet('set-constant', 'document.ondragstart', 'null')
