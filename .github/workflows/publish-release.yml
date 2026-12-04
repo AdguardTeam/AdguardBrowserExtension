@@ -9,6 +9,8 @@ name: Publish release
 # Beta tags (v5.6.0-beta.7) deploy only to beta channels; plain tags
 # (v5.6.0) only to release channels. The 4-component build number
 # (e.g. 5.6.0.7) lives in the manifest and the CHANGELOG heading only.
+# The private GitHub Release of record is published after the QA/team-lead
+# approval (approve-release); the public draft waits for neither approval.
 #
 # Replaces Bamboo plans: build-beta, build-release,
 # build-firefox-standalone-beta, build-firefox-amo-beta, deploy-beta,
@@ -668,6 +670,24 @@ jobs:
   # assets and as the opera-<channel> workflow artifacts (same as Bamboo; store
   # submission stays manual).
 
+  gh-release:
+    # Creates the GitHub Release in this private repository (the release of
+    # record) with the same tag, notes, and channel assets as the public
+    # mirror draft. Published (not a draft) but gated by the same
+    # approve-release job as the deploys: no release of record exists for a
+    # build QA rejected. Forward-only: enabled from the next release on.
+    name: Create GitHub Release (private repo)
+    needs: [resolve-version, tag, build, approve-release]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: extensions
+      tag_name: ${{ needs.resolve-version.outputs.tag }}
+      body: ${{ needs.resolve-version.outputs.notes }}
+      artifact_name: gh-assets-${{ needs.build.outputs.channel }}
+      prerelease: ${{ needs.build.outputs.channel == 'beta' }}
+    permissions:
+      contents: write
+
   create-release:
     name: Create GitHub Release draft (public repo)
     needs: [resolve-version, tag, build]
@@ -703,9 +723,25 @@ jobs:
       contents: read
       id-token: write
 
+  gh-release-firefox-beta:
+    # Attaches the signed Firefox beta assets to the private release (same
+    # tag), mirroring attach-firefox-assets-beta for the public draft.
+    name: Attach Firefox assets to the private GitHub Release (beta)
+    needs: [resolve-version, gh-release, build-firefox-standalone]
+    if: needs.resolve-version.outputs.channel == 'beta'
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: extensions
+      tag_name: ${{ needs.resolve-version.outputs.tag }}
+      body: ${{ needs.resolve-version.outputs.notes }}
+      artifact_name: gh-assets-firefox-beta
+      prerelease: true
+    permissions:
+      contents: write
+
   notify-success:
     name: Notify (success)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, create-release, attach-firefox-assets-beta]
+    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
     # Skipped channel-specific jobs count as success; any failure or
     # cancellation switches to the failure notification.
     if: >-
@@ -723,12 +759,12 @@ jobs:
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ":white_check_mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* (${{ needs.resolve-version.outputs.channel }}) deployed to static.adtidy.org + stores; ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}; GitHub Release draft ready for manual publication — <${{ needs.create-release.outputs.release-url }}|draft> | <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>"
+          message: ":white_check_mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* (${{ needs.resolve-version.outputs.channel }}) deployed to static.adtidy.org + stores; ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}; GitHub Releases ready — <${{ needs.gh-release.outputs.release-url }}|private release> | <${{ needs.create-release.outputs.release-url }}|public draft> | <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>"
           color: good
 
   notify-failure:
     name: Notify (failure)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, create-release, attach-firefox-assets-beta]
+    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
     # resolve-version must succeed so we have a tag to report; build jobs are
     # included so a build failure is never hidden behind "deploy: skipped".
     # Cancellation (manual cancel or a lost runner) is reported too so a
@@ -746,7 +782,7 @@ jobs:
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* deploy failed (preflight: ${{ needs.preflight.result }}, tag: ${{ needs.tag.result }}, build: ${{ needs.build.result }}, build-ff: ${{ needs.build-firefox-standalone.result }}, build-ff-amo: ${{ needs.build-firefox-amo-beta.result }}, approval: ${{ needs.approve-release.result }}, static-chrome: ${{ needs.deploy-static-chrome.result }}, static-edge: ${{ needs.deploy-static-edge.result }}, static-ff-beta: ${{ needs.deploy-static-firefox-beta.result }}, static-ff-release: ${{ needs.deploy-static-firefox-release.result }}, cws-mv3-beta: ${{ needs.publish-cws-mv3-beta.result }}, cws-mv3-release: ${{ needs.publish-cws-mv3-release.result }}, amo-release: ${{ needs.publish-amo-release.result }}, amo-beta: ${{ needs.publish-amo-beta.result }}, edge: ${{ needs.publish-edge-release.result }}, gh-release: ${{ needs.create-release.result }}, ff-assets: ${{ needs.attach-firefox-assets-beta.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
+          message: ':cross-mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* deploy failed (preflight: ${{ needs.preflight.result }}, tag: ${{ needs.tag.result }}, build: ${{ needs.build.result }}, build-ff: ${{ needs.build-firefox-standalone.result }}, build-ff-amo: ${{ needs.build-firefox-amo-beta.result }}, approval: ${{ needs.approve-release.result }}, static-chrome: ${{ needs.deploy-static-chrome.result }}, static-edge: ${{ needs.deploy-static-edge.result }}, static-ff-beta: ${{ needs.deploy-static-firefox-beta.result }}, static-ff-release: ${{ needs.deploy-static-firefox-release.result }}, cws-mv3-beta: ${{ needs.publish-cws-mv3-beta.result }}, cws-mv3-release: ${{ needs.publish-cws-mv3-release.result }}, amo-release: ${{ needs.publish-amo-release.result }}, amo-beta: ${{ needs.publish-amo-beta.result }}, edge: ${{ needs.publish-edge-release.result }}, gh-release-private: ${{ needs.gh-release.result }}, gh-release-public: ${{ needs.create-release.result }}, ff-assets: ${{ needs.attach-firefox-assets-beta.result }}, ff-assets-private: ${{ needs.gh-release-firefox-beta.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
           color: danger
 
   notify-resolve-failure:

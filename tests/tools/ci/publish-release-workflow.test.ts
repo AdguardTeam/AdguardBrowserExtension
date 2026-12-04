@@ -739,6 +739,13 @@ describe('Release approval gate', () => {
         }
     });
 
+    it('the private GitHub Release waits for the release approval', () => {
+        const workflow = getWorkflow('publish-release.yml');
+
+        // The release of record must not exist for a build QA rejected.
+        expect(parseJobNeeds(workflow, 'gh-release')).toContain(RELEASE_APPROVAL_JOB_ID);
+    });
+
     it('no other job uses the release approval environment', () => {
         const workflow = getWorkflow('publish-release.yml');
 
@@ -894,6 +901,8 @@ const ARTIFACT_CONSUMERS: Record<string, ArtifactConsumer> = {
     'publish-amo-release': { producerJobId: 'build', inputName: 'artifact-name' },
     'publish-amo-beta': { producerJobId: 'build-firefox-amo-beta', inputName: 'artifact-name' },
     'publish-edge-release': { producerJobId: 'build', inputName: 'artifact-name' },
+    'gh-release': { producerJobId: 'build', inputName: 'artifact_name' },
+    'gh-release-firefox-beta': { producerJobId: 'build-firefox-standalone', inputName: 'artifact_name' },
     'create-release': { producerJobId: 'build', inputName: 'artifact_name' },
     'attach-firefox-assets-beta': { producerJobId: 'build-firefox-standalone', inputName: 'artifact_name' },
 };

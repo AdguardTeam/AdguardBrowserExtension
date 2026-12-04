@@ -51,15 +51,16 @@ Release flow:
    rollout: an integer from 1 to 100, 1 by default.
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
    `Chrome Web Store rollout: N%` line in the PR body before merging.
-3. `publish-release.yml` builds the main artifacts, creates the tag, and,
-   after the two approvals described below, deploys:
+3. `publish-release.yml` builds the main artifacts, creates the tag, and
+   creates the private GitHub Release after the QA/team-lead approval. The
+   deploy jobs run after the two approvals described below:
    - beta: static.adtidy.org (chromium CRX/ZIP + Edge MV3 + Firefox
      XPI/update.json), Chrome Web Store MV3, Firefox AMO beta, Firefox
-     standalone signing, GitHub Release draft (public repo, marked as
+     standalone signing, and the GitHub Release draft (public repo, marked as
      prerelease)
    - release: static.adtidy.org (chromium + Edge MV3 + Firefox), Chrome Web
      Store MV3, Firefox AMO, Edge Add-ons (draft upload; submission is manual),
-     GitHub Release draft (public repo)
+     and the GitHub Release draft (public repo)
    - Opera zips ship as GitHub Release assets and as the `opera-<channel>`
      workflow artifacts only (store submission is manual).
    - Chrome Web Store versions are staged on both channels: after review,
@@ -78,7 +79,10 @@ Release flow:
 5. After the workflow completes, review the notes and assets in the
    `AdguardTeam/AdguardBrowserExtension` GitHub Release draft and publish it
    manually. Both channels stay in draft until this step; attaching signed
-   Firefox beta assets also preserves the draft state.
+   Firefox beta assets also preserves the draft state. The private GitHub
+   Release in this repository is already published at that point (it is the
+   release of record) and needs no manual action; forward-only, so older
+   versions are not backfilled.
 
 Deploy takes two decisions by two people. Both are made in the workflow run
 (`Review deployments`) and are backed by GitHub environments with approval
@@ -92,14 +96,17 @@ rules:
    and to which targets. Each browser's static deploy has its own environment,
    so static files of one browser are deployed without the others.
 
-The GitHub Release draft waits for neither step. The complete list of
-environments is in
+The GitHub Release draft waits for neither step. The private GitHub Release
+never exists without the `release-approval` approval (it depends on the
+`approve-release` job). The complete list of environments is in
 [Required repository configuration](#required-repository-configuration).
 
 Workflow files:
 
 - `prepare-release.yml` — opens the `release-bump/*` PR (package.json + CHANGELOG)
-- `publish-release.yml` — build, tag, deploy to static/stores, prepare GitHub Release draft, notify
+- `publish-release.yml` — build, tag, publish the private GitHub Release after
+  the release approval, deploy to static/stores, prepare the public GitHub
+  Release draft, notify
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
 
 ## Required repository configuration
@@ -211,7 +218,7 @@ artifacts are `edge-standalone-<channel>` for the Edge static deploy,
 `firefox-<channel>` for AMO, `firefox-standalone-<channel>` for the Firefox
 static deploy, `opera-<channel>` with `opera-mv2.zip` and `opera-mv3.zip` for
 manual Opera submission, and `gh-assets-<channel>` / `gh-assets-firefox-beta`
-for the GitHub Release draft.
+for the private GitHub Release and the public draft.
 
 `tools/ci/stage-deploy-artifacts.sh` copies the Docker outputs into separate
 deployment directories without repacking them. Static filenames are permanent
@@ -253,8 +260,9 @@ Job `build-firefox-standalone` in `publish-release.yml` (beta channel only):
 2. Signs with `go-webext`, producing `firefox.xpi` and `update.json` via
    Docker target `firefox-beta-sign-output` (AMO credentials from Vault).
 3. Uploads the artifact to static.adtidy.org (`firefox-standalone-beta`) and
-   as a GitHub Release asset (`gh-assets-firefox-beta`, attached after the
-   release exists so the two never race).
+   as a GitHub Release asset (`gh-assets-firefox-beta`, attached to the
+   private release and the public draft after the releases exist so the jobs
+   never race).
 
 Signing may hit the job's 15-minute timeout while waiting for Mozilla. If so,
 re-run the **same** `publish-release.yml` run after Mozilla finishes signing to
