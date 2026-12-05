@@ -5113,128 +5113,6 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "f5e04b1e897644b8741f5724e8210233" due to: ' + e);
         }
     },
-    '(()=>{const t={apply:(t,e,o)=>{try{o[0]?.toString().includes("detected:")&&(o[0]=()=>{})}catch(t){}return Reflect.apply(t,e,o)}};window.Promise.prototype.then=new Proxy(window.Promise.prototype.then,t)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString.ac9f18746f9845e03b66324b7876d5d0 === e) return;
-            (() => {
-                const e = {
-                    apply: (e, t, o) => {
-                        try {
-                            o[0]?.toString().includes("detected:") && (o[0] = () => {});
-                        } catch (e) {}
-                        return Reflect.apply(e, t, o);
-                    }
-                };
-                window.Promise.prototype.then = new Proxy(window.Promise.prototype.then, e);
-            })();
-            Object.defineProperty(Window.prototype.toString, "ac9f18746f9845e03b66324b7876d5d0", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "ac9f18746f9845e03b66324b7876d5d0" due to: ' + e);
-        }
-    },
-    '(()=>{const t={apply:(t,p,e)=>{try{e.length>0&&("visibility"===e[0]||e[0]?.startsWith?.("shim:"))&&1===e[1]&&(e[1]=0)}catch(t){}return Reflect.apply(t,p,e)}};window.Map.prototype.set=new Proxy(window.Map.prototype.set,t)})();': () => {
-        try {
-            const t = "done";
-            if (Window.prototype.toString["9a27a7df929713b79f8cf294289dcc27"] === t) return;
-            (() => {
-                const t = {
-                    apply: (t, e, r) => {
-                        try {
-                            r.length > 0 && ("visibility" === r[0] || r[0]?.startsWith?.("shim:")) && 1 === r[1] && (r[1] = 0);
-                        } catch (t) {}
-                        return Reflect.apply(t, e, r);
-                    }
-                };
-                window.Map.prototype.set = new Proxy(window.Map.prototype.set, t);
-            })();
-            Object.defineProperty(Window.prototype.toString, "9a27a7df929713b79f8cf294289dcc27", {
-                value: t,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (t) {
-            console.error('Error executing AG js rule with uniqueId "9a27a7df929713b79f8cf294289dcc27" due to: ' + t);
-        }
-    },
-    '(()=>{const t={apply:(t,r,e)=>{let o=r;try{const t=o?.length;t&&t>10&&t<30&&(n=o,Array.isArray(n)&&0!==n.length&&n.some((t=>"function"==typeof t&&!!t.toString().includes("ABDetector"))))&&(o=[])}catch(t){}var n;return Reflect.apply(t,o,e)}};window.Array.prototype.map=new Proxy(window.Array.prototype.map,t)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString["6ec2adf2cbc34cfc38ddca7a4f5a95ee"] === e) return;
-            (() => {
-                const e = {
-                    apply: (e, t, r) => {
-                        let c = t;
-                        try {
-                            const e = c?.length;
-                            e && e > 10 && e < 30 && (o = c, Array.isArray(o) && 0 !== o.length && o.some((e => "function" == typeof e && !!e.toString().includes("ABDetector")))) && (c = []);
-                        } catch (e) {}
-                        var o;
-                        return Reflect.apply(e, c, r);
-                    }
-                };
-                window.Array.prototype.map = new Proxy(window.Array.prototype.map, e);
-            })();
-            Object.defineProperty(Window.prototype.toString, "6ec2adf2cbc34cfc38ddca7a4f5a95ee", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "6ec2adf2cbc34cfc38ddca7a4f5a95ee" due to: ' + e);
-        }
-    },
-    '(()=>{const t=new Set(["VP","w3","JW"]),e=/\\{return\\(.{1,5}\\)\\(\\)===.\\..\\}/,n={apply:(t,n,r)=>{if("function"!=typeof t)return Reflect.apply(t,n,r);const p=t.toString();return e.test(p)&&(t=function(){return!1}),Reflect.apply(t,n,r)}},r={apply:(t,e,r)=>{let p=Reflect.apply(t,e,r);return"function"==typeof p&&(p=new Proxy(p,n)),p}},p={apply:(e,n,p)=>{try{const o=p[1],c=p[2]?.get;if(!o||"function"!=typeof c)return Reflect.apply(e,n,p);t.has(o)&&/^\\(\\)=>.$/.test(c.toString())?p[2].get=function(){return function(){return!1}}:"A"===o&&c.toString().includes("()=>i")&&(p[2].get=new Proxy(p[2].get,r))}catch(t){}return Reflect.apply(e,n,p)}};Object.defineProperty=new Proxy(Object.defineProperty,p)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString["419ecd20b58c82c1446f3eefaac9ae3b"] === e) return;
-            (() => {
-                const e = new Set([ "VP", "w3", "JW" ]), t = /\{return\(.{1,5}\)\(\)===.\..\}/, r = {
-                    apply: (e, r, n) => {
-                        if ("function" != typeof e) return Reflect.apply(e, r, n);
-                        const c = e.toString();
-                        return t.test(c) && (e = function() {
-                            return !1;
-                        }), Reflect.apply(e, r, n);
-                    }
-                }, n = {
-                    apply: (e, t, n) => {
-                        let c = Reflect.apply(e, t, n);
-                        return "function" == typeof c && (c = new Proxy(c, r)), c;
-                    }
-                }, c = {
-                    apply: (t, r, c) => {
-                        try {
-                            const o = c[1], f = c[2]?.get;
-                            if (!o || "function" != typeof f) return Reflect.apply(t, r, c);
-                            e.has(o) && /^\(\)=>.$/.test(f.toString()) ? c[2].get = function() {
-                                return function() {
-                                    return !1;
-                                };
-                            } : "A" === o && f.toString().includes("()=>i") && (c[2].get = new Proxy(c[2].get, n));
-                        } catch (e) {}
-                        return Reflect.apply(t, r, c);
-                    }
-                };
-                Object.defineProperty = new Proxy(Object.defineProperty, c);
-            })();
-            Object.defineProperty(Window.prototype.toString, "419ecd20b58c82c1446f3eefaac9ae3b", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "419ecd20b58c82c1446f3eefaac9ae3b" due to: ' + e);
-        }
-    },
     "window.uabpInject = function() {};": () => {
         try {
             const e = "done";
@@ -12821,6 +12699,182 @@ export const localScriptRules = {
             });
         } catch (t) {
             console.error('Error executing AG js rule with uniqueId "b359064aecc5f72fc55faa29f80a5052" due to: ' + t);
+        }
+    },
+    '(()=>{const e=Function.prototype.toString,t=Object.getOwnPropertyDescriptor,n=/^([\\w$]+)=>[\\w$]+\\(([\\w$]+),\\1\\)\\?\\2\\[\\1\\]:""$/,r=/^([\\w$]+)=>[\\w$]+\\([\\w$]+,\\1\\)$/,o=["get","set","value","writable","enumerable","configurable"],c=(e,n)=>Reflect.apply(t,Object,[e,n]),a={apply:(t,a,l)=>{try{const[t,a,p]=l;if(("H2"===a||"rm"===a)&&p&&"object"==typeof p){const u=(e=>{const t={};for(const n of o){const r=c(e,n);if(r){if(!("value"in r))return;t[n]=r.value}else if(n in e)return}return t})(p),i="H2"===a?n:r;if(u&&"function"==typeof u.value&&i.test(Reflect.apply(e,u.value,[]))){const e=(e,n,r)=>{try{const e=c(t,"Nm")?.value;if(("H2"===a&&("noadv"===r[0]||"testMess"===r[0])||"rm"===a&&"unhashstyle"===r[0])&&Array.isArray(e)&&["wpmods","wppbjs","unhashstyle","prebidConfig"].every(t=>e.includes(t))&&"function"==typeof c(t,"K6")?.value&&"function"==typeof c(t,"Xb")?.value)return"rm"===a||("noadv"===r[0]?"1":"no")}catch{}return Reflect.apply(e,n,r)};l[2]={...u,value:new Proxy(u.value,{apply:e})}}}}catch{}return Reflect.apply(t,a,l)}};window.Object.defineProperty=new Proxy(window.Object.defineProperty,a)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString["021784ef6764d9ad4ea3e16d935fce70"] === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = Object.getOwnPropertyDescriptor, r = /^([\w$]+)=>[\w$]+\(([\w$]+),\1\)\?\2\[\1\]:""$/, n = /^([\w$]+)=>[\w$]+\([\w$]+,\1\)$/, o = [ "get", "set", "value", "writable", "enumerable", "configurable" ], a = (e, r) => Reflect.apply(t, Object, [ e, r ]), c = {
+                    apply: (t, c, i) => {
+                        try {
+                            const [t, c, u] = i;
+                            if (("H2" === c || "rm" === c) && u && "object" == typeof u) {
+                                const l = (e => {
+                                    const t = {};
+                                    for (const r of o) {
+                                        const n = a(e, r);
+                                        if (n) {
+                                            if (!("value" in n)) return;
+                                            t[r] = n.value;
+                                        } else if (r in e) return;
+                                    }
+                                    return t;
+                                })(u), f = "H2" === c ? r : n;
+                                if (l && "function" == typeof l.value && f.test(Reflect.apply(e, l.value, []))) {
+                                    const e = (e, r, n) => {
+                                        try {
+                                            const e = a(t, "Nm")?.value;
+                                            if (("H2" === c && ("noadv" === n[0] || "testMess" === n[0]) || "rm" === c && "unhashstyle" === n[0]) && Array.isArray(e) && [ "wpmods", "wppbjs", "unhashstyle", "prebidConfig" ].every((t => e.includes(t))) && "function" == typeof a(t, "K6")?.value && "function" == typeof a(t, "Xb")?.value) return "rm" === c || ("noadv" === n[0] ? "1" : "no");
+                                        } catch {}
+                                        return Reflect.apply(e, r, n);
+                                    };
+                                    i[2] = {
+                                        ...l,
+                                        value: new Proxy(l.value, {
+                                            apply: e
+                                        })
+                                    };
+                                }
+                            }
+                        } catch {}
+                        return Reflect.apply(t, c, i);
+                    }
+                };
+                window.Object.defineProperty = new Proxy(window.Object.defineProperty, c);
+            })();
+            Object.defineProperty(Window.prototype.toString, "021784ef6764d9ad4ea3e16d935fce70", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "021784ef6764d9ad4ea3e16d935fce70" due to: ' + e);
+        }
+    },
+    '(()=>{const t=Function.prototype.toString,e={apply:(e,o,n)=>{try{const e=n[0];"function"==typeof e&&Reflect.apply(t,e,[]).includes("detected:")&&(n[0]=()=>{})}catch{}return Reflect.apply(e,o,n)}};window.Promise.prototype.then=new Proxy(window.Promise.prototype.then,e)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString.e156f86d52578dc755a18fbbeb4300cb === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = {
+                    apply: (t, o, r) => {
+                        try {
+                            const t = r[0];
+                            "function" == typeof t && Reflect.apply(e, t, []).includes("detected:") && (r[0] = () => {});
+                        } catch {}
+                        return Reflect.apply(t, o, r);
+                    }
+                };
+                window.Promise.prototype.then = new Proxy(window.Promise.prototype.then, t);
+            })();
+            Object.defineProperty(Window.prototype.toString, "e156f86d52578dc755a18fbbeb4300cb", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "e156f86d52578dc755a18fbbeb4300cb" due to: ' + e);
+        }
+    },
+    '(()=>{const t=Function.prototype.toString,e={apply:(e,r,o)=>{let p=r;try{Array.isArray(p)&&p.length>10&&p.length<30&&p.some(e=>"function"==typeof e&&Reflect.apply(t,e,[]).includes("ABDetector"))&&(p=[])}catch{}return Reflect.apply(e,p,o)}};window.Array.prototype.map=new Proxy(window.Array.prototype.map,e)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString["69dda5469d8e1df0b5d8bf3e5a5dee10"] === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = {
+                    apply: (t, r, o) => {
+                        let d = r;
+                        try {
+                            Array.isArray(d) && d.length > 10 && d.length < 30 && d.some((t => "function" == typeof t && Reflect.apply(e, t, []).includes("ABDetector"))) && (d = []);
+                        } catch {}
+                        return Reflect.apply(t, d, o);
+                    }
+                };
+                window.Array.prototype.map = new Proxy(window.Array.prototype.map, t);
+            })();
+            Object.defineProperty(Window.prototype.toString, "69dda5469d8e1df0b5d8bf3e5a5dee10", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "69dda5469d8e1df0b5d8bf3e5a5dee10" due to: ' + e);
+        }
+    },
+    '(()=>{const e=Function.prototype.toString,t=Object.getOwnPropertyDescriptor,n=new Set(["VP","w3","JW"]),o=/\\{return\\(.{1,5}\\)\\(\\)===.\\..\\}/,r=["get","set","value","writable","enumerable","configurable"],c=(e,n)=>Reflect.apply(t,Object,[e,n]),a=t=>Reflect.apply(e,t,[]),l=e=>void 0!==c(e,"toString"),i=e=>{try{window.localStorage.removeItem("WPadbd"),window.localStorage.removeItem("WPsad")}catch{}e(!1)},f={apply:(e,t,n)=>{try{if(!l(e)&&o.test(a(e)))return!1}catch{}return Reflect.apply(e,t,n)}},p={apply:(e,t,n)=>{const o=Reflect.apply(e,t,n);return"function"==typeof o?new Proxy(o,f):o}},u={apply:(e,t,o)=>{try{const e=o[1],t=o[2];if(("A"===e||n.has(e))&&t&&"object"==typeof t){const f=(e=>{const t={};for(const n of r){const o=c(e,n);if(o){if(!("value"in o))return;t[n]=o.value}else if(n in e)return}return t})(t);if(f&&"A"===e&&"function"==typeof f.value){const e=a(f.value);e.includes("WPadbd")&&e.includes("WPsad")&&e.includes("atfd_abd")&&(o[2]={...f,value:i})}else if(f&&"function"==typeof f.get&&!0===f.enumerable&&!0!==f.configurable&&!l(f.get)){const t=a(f.get);n.has(e)&&/^\\(\\)=>.$/.test(t)?o[2]={...f,get:()=>()=>!1}:"A"===e&&t.includes("()=>i")&&(o[2]={...f,get:new Proxy(f.get,p)})}}}catch{}return Reflect.apply(e,t,o)}};window.Object.defineProperty=new Proxy(window.Object.defineProperty,u)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString.be5e87ae32fe00affdffd8c8466b87b2 === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = Object.getOwnPropertyDescriptor, r = new Set([ "VP", "w3", "JW" ]), n = /\{return\(.{1,5}\)\(\)===.\..\}/, o = [ "get", "set", "value", "writable", "enumerable", "configurable" ], c = (e, r) => Reflect.apply(t, Object, [ e, r ]), a = t => Reflect.apply(e, t, []), f = e => void 0 !== c(e, "toString"), i = e => {
+                    try {
+                        window.localStorage.removeItem("WPadbd"), window.localStorage.removeItem("WPsad");
+                    } catch {}
+                    e(!1);
+                }, l = {
+                    apply: (e, t, r) => {
+                        try {
+                            if (!f(e) && n.test(a(e))) return !1;
+                        } catch {}
+                        return Reflect.apply(e, t, r);
+                    }
+                }, u = {
+                    apply: (e, t, r) => {
+                        const n = Reflect.apply(e, t, r);
+                        return "function" == typeof n ? new Proxy(n, l) : n;
+                    }
+                }, d = {
+                    apply: (e, t, n) => {
+                        try {
+                            const e = n[1], t = n[2];
+                            if (("A" === e || r.has(e)) && t && "object" == typeof t) {
+                                const l = (e => {
+                                    const t = {};
+                                    for (const r of o) {
+                                        const n = c(e, r);
+                                        if (n) {
+                                            if (!("value" in n)) return;
+                                            t[r] = n.value;
+                                        } else if (r in e) return;
+                                    }
+                                    return t;
+                                })(t);
+                                if (l && "A" === e && "function" == typeof l.value) {
+                                    const e = a(l.value);
+                                    e.includes("WPadbd") && e.includes("WPsad") && e.includes("atfd_abd") && (n[2] = {
+                                        ...l,
+                                        value: i
+                                    });
+                                } else if (l && "function" == typeof l.get && !0 === l.enumerable && !0 !== l.configurable && !f(l.get)) {
+                                    const t = a(l.get);
+                                    r.has(e) && /^\(\)=>.$/.test(t) ? n[2] = {
+                                        ...l,
+                                        get: () => () => !1
+                                    } : "A" === e && t.includes("()=>i") && (n[2] = {
+                                        ...l,
+                                        get: new Proxy(l.get, u)
+                                    });
+                                }
+                            }
+                        } catch {}
+                        return Reflect.apply(e, t, n);
+                    }
+                };
+                window.Object.defineProperty = new Proxy(window.Object.defineProperty, d);
+            })();
+            Object.defineProperty(Window.prototype.toString, "be5e87ae32fe00affdffd8c8466b87b2", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "be5e87ae32fe00affdffd8c8466b87b2" due to: ' + e);
         }
     },
     '(()=>{const e=Promise.resolve({code:200}),t=()=>{},s=()=>({promise:e}),n=["init","add","remove","track","logEvent","identify","groupIdentify","setGroup","revenue","flush"],r=["getDeviceId","setDeviceId","getSessionId","setSessionId","getUserId","setUserId","setOptOut","setTransport","reset","extendSession"],o=()=>{const e={};return n.forEach(t=>{e[t]=s}),r.forEach(s=>{e[s]=t}),e},i=function(){},c=function(){return this};["add","append","clearAll","prepend","set","setOnce","unset","preInsert","postInsert","remove","setProductId","setQuantity","setPrice","setRevenue","setRevenueType","setEventProperties"].forEach(e=>{i.prototype[e]=c}),i.prototype.getUserProperties=()=>({}),i.prototype.getEventProperties=()=>({});const d=(t,s=[])=>{s.forEach(t=>{t.resolve?.(e)})},p=window.amplitude||{};Object.assign(p,o(),{createInstance:e=>{const t=o();return e&&p._iq&&(p._iq[e]=t),t},runQueuedFunctions:d,Identify:i,Revenue:i}),window.amplitude=p,p.invoked&&(d(0,p._q),p._q=[],Object.keys(p._iq||{}).forEach(e=>{const t=Object.assign(p._iq[e],o());d(0,t._q),t._q=[]}))})();': () => {
