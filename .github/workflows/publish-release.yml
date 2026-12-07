@@ -687,6 +687,7 @@ jobs:
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
     permissions:
       contents: write
+      id-token: write
 
   create-release:
     name: Create GitHub Release draft (public repo)
@@ -700,8 +701,10 @@ jobs:
       artifact_name: gh-assets-${{ needs.build.outputs.channel }}
       draft: true
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
+    # `contents: write` — the called create-gh-release.yml declares it, so the
+    # caller must grant it even when the release goes to the public mirror
     permissions:
-      contents: read
+      contents: write
       id-token: write   # Octopass OIDC for the cross-repo token
 
   attach-firefox-assets-beta:
@@ -719,8 +722,9 @@ jobs:
       artifact_name: gh-assets-firefox-beta
       draft: true
       prerelease: true
+    # `contents: write` — the called create-gh-release.yml declares it
     permissions:
-      contents: read
+      contents: write
       id-token: write
 
   gh-release-firefox-beta:
@@ -738,6 +742,7 @@ jobs:
       prerelease: true
     permissions:
       contents: write
+      id-token: write
 
   notify-success:
     name: Notify (success)
