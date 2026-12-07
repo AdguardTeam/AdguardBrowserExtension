@@ -681,7 +681,7 @@ jobs:
       draft: true
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
     permissions:
-      contents: read
+      contents: write
       id-token: write   # Octopass OIDC for the cross-repo token
 
   attach-firefox-assets-beta:
@@ -700,7 +700,7 @@ jobs:
       draft: true
       prerelease: true
     permissions:
-      contents: read
+      contents: write
       id-token: write
 
   notify-success:
