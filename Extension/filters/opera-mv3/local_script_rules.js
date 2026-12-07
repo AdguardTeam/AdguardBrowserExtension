@@ -5113,128 +5113,6 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "f5e04b1e897644b8741f5724e8210233" due to: ' + e);
         }
     },
-    '(()=>{const t={apply:(t,e,o)=>{try{o[0]?.toString().includes("detected:")&&(o[0]=()=>{})}catch(t){}return Reflect.apply(t,e,o)}};window.Promise.prototype.then=new Proxy(window.Promise.prototype.then,t)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString.ac9f18746f9845e03b66324b7876d5d0 === e) return;
-            (() => {
-                const e = {
-                    apply: (e, t, o) => {
-                        try {
-                            o[0]?.toString().includes("detected:") && (o[0] = () => {});
-                        } catch (e) {}
-                        return Reflect.apply(e, t, o);
-                    }
-                };
-                window.Promise.prototype.then = new Proxy(window.Promise.prototype.then, e);
-            })();
-            Object.defineProperty(Window.prototype.toString, "ac9f18746f9845e03b66324b7876d5d0", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "ac9f18746f9845e03b66324b7876d5d0" due to: ' + e);
-        }
-    },
-    '(()=>{const t={apply:(t,p,e)=>{try{e.length>0&&("visibility"===e[0]||e[0]?.startsWith?.("shim:"))&&1===e[1]&&(e[1]=0)}catch(t){}return Reflect.apply(t,p,e)}};window.Map.prototype.set=new Proxy(window.Map.prototype.set,t)})();': () => {
-        try {
-            const t = "done";
-            if (Window.prototype.toString["9a27a7df929713b79f8cf294289dcc27"] === t) return;
-            (() => {
-                const t = {
-                    apply: (t, e, r) => {
-                        try {
-                            r.length > 0 && ("visibility" === r[0] || r[0]?.startsWith?.("shim:")) && 1 === r[1] && (r[1] = 0);
-                        } catch (t) {}
-                        return Reflect.apply(t, e, r);
-                    }
-                };
-                window.Map.prototype.set = new Proxy(window.Map.prototype.set, t);
-            })();
-            Object.defineProperty(Window.prototype.toString, "9a27a7df929713b79f8cf294289dcc27", {
-                value: t,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (t) {
-            console.error('Error executing AG js rule with uniqueId "9a27a7df929713b79f8cf294289dcc27" due to: ' + t);
-        }
-    },
-    '(()=>{const t={apply:(t,r,e)=>{let o=r;try{const t=o?.length;t&&t>10&&t<30&&(n=o,Array.isArray(n)&&0!==n.length&&n.some((t=>"function"==typeof t&&!!t.toString().includes("ABDetector"))))&&(o=[])}catch(t){}var n;return Reflect.apply(t,o,e)}};window.Array.prototype.map=new Proxy(window.Array.prototype.map,t)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString["6ec2adf2cbc34cfc38ddca7a4f5a95ee"] === e) return;
-            (() => {
-                const e = {
-                    apply: (e, t, r) => {
-                        let c = t;
-                        try {
-                            const e = c?.length;
-                            e && e > 10 && e < 30 && (o = c, Array.isArray(o) && 0 !== o.length && o.some((e => "function" == typeof e && !!e.toString().includes("ABDetector")))) && (c = []);
-                        } catch (e) {}
-                        var o;
-                        return Reflect.apply(e, c, r);
-                    }
-                };
-                window.Array.prototype.map = new Proxy(window.Array.prototype.map, e);
-            })();
-            Object.defineProperty(Window.prototype.toString, "6ec2adf2cbc34cfc38ddca7a4f5a95ee", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "6ec2adf2cbc34cfc38ddca7a4f5a95ee" due to: ' + e);
-        }
-    },
-    '(()=>{const t=new Set(["VP","w3","JW"]),e=/\\{return\\(.{1,5}\\)\\(\\)===.\\..\\}/,n={apply:(t,n,r)=>{if("function"!=typeof t)return Reflect.apply(t,n,r);const p=t.toString();return e.test(p)&&(t=function(){return!1}),Reflect.apply(t,n,r)}},r={apply:(t,e,r)=>{let p=Reflect.apply(t,e,r);return"function"==typeof p&&(p=new Proxy(p,n)),p}},p={apply:(e,n,p)=>{try{const o=p[1],c=p[2]?.get;if(!o||"function"!=typeof c)return Reflect.apply(e,n,p);t.has(o)&&/^\\(\\)=>.$/.test(c.toString())?p[2].get=function(){return function(){return!1}}:"A"===o&&c.toString().includes("()=>i")&&(p[2].get=new Proxy(p[2].get,r))}catch(t){}return Reflect.apply(e,n,p)}};Object.defineProperty=new Proxy(Object.defineProperty,p)})();': () => {
-        try {
-            const e = "done";
-            if (Window.prototype.toString["419ecd20b58c82c1446f3eefaac9ae3b"] === e) return;
-            (() => {
-                const e = new Set([ "VP", "w3", "JW" ]), t = /\{return\(.{1,5}\)\(\)===.\..\}/, r = {
-                    apply: (e, r, n) => {
-                        if ("function" != typeof e) return Reflect.apply(e, r, n);
-                        const c = e.toString();
-                        return t.test(c) && (e = function() {
-                            return !1;
-                        }), Reflect.apply(e, r, n);
-                    }
-                }, n = {
-                    apply: (e, t, n) => {
-                        let c = Reflect.apply(e, t, n);
-                        return "function" == typeof c && (c = new Proxy(c, r)), c;
-                    }
-                }, c = {
-                    apply: (t, r, c) => {
-                        try {
-                            const o = c[1], f = c[2]?.get;
-                            if (!o || "function" != typeof f) return Reflect.apply(t, r, c);
-                            e.has(o) && /^\(\)=>.$/.test(f.toString()) ? c[2].get = function() {
-                                return function() {
-                                    return !1;
-                                };
-                            } : "A" === o && f.toString().includes("()=>i") && (c[2].get = new Proxy(c[2].get, n));
-                        } catch (e) {}
-                        return Reflect.apply(t, r, c);
-                    }
-                };
-                Object.defineProperty = new Proxy(Object.defineProperty, c);
-            })();
-            Object.defineProperty(Window.prototype.toString, "419ecd20b58c82c1446f3eefaac9ae3b", {
-                value: e,
-                enumerable: !1,
-                writable: !1,
-                configurable: !1
-            });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "419ecd20b58c82c1446f3eefaac9ae3b" due to: ' + e);
-        }
-    },
     "window.uabpInject = function() {};": () => {
         try {
             const e = "done";
@@ -8177,19 +8055,19 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "f108a248579190d52136e6e135a4d6c9" due to: ' + e);
         }
     },
-    '(()=>{const e="SPONSORED",t="SponsoredData",r="AdsSideFeedUnit",n=["sponsored_data","th_dat_spo","qrz_ctx_seg","pso_tad_rens"],o="MarketplaceFeedAdStory",a=new WeakMap,i=[e,t,r,...n],s=[t,o,...n],p=window.String.prototype.split,l=window.String.prototype.trim,c=new WeakMap,d=new WeakMap,y=new WeakSet,f=(e,t,r=Proxy)=>{const n=d.get(e)??Reflect.apply(window.Function.prototype.toString,e,[]),o=new r(e,t);return c.set(o,c.get(e)??e),d.set(o,n),o},u=(e,t)=>e?.length>300&&t.some(t=>e?.includes?.(t)),w=e=>u(e,i),h=e=>Boolean(e?.startsWith?.("{")&&e?.endsWith?.("}")||e?.startsWith?.("[")&&e?.endsWith?.("]")),g=e=>h(e)&&w(e),m=e=>{try{e.JSON.parse=f(e.JSON.parse,$,e.Proxy),e.String.prototype.split=f(e.String.prototype.split,re,e.Proxy),e.String=f(e.String,oe,e.Proxy),e.String.prototype.constructor=e.String,e.Function.prototype.call=f(e.Function.prototype.call,ge,e.Proxy),e.Function.prototype.toString=f(e.Function.prototype.toString,_e,e.Proxy)}catch(e){}},_=e=>Boolean(e instanceof HTMLIFrameElement&&(""===e.src||e?.src?.startsWith("about:blank"))&&e.contentWindow),b=new Set(["append","prepend","before","after","insertNode","replaceWith","replaceChild","replaceChildren"]),{apply:S}={apply(e,t,r){const n=Reflect.apply(e,t,r);try{_(n)?m(n.contentWindow):b.has(e.name)&&r.forEach(e=>{_(e)&&m(e.contentWindow)})}catch(e){}return n}},A={apply:S};window.Node.prototype.appendChild=f(window.Node.prototype.appendChild,A),window.Node.prototype.insertBefore=f(window.Node.prototype.insertBefore,A),window.Node.prototype.replaceChild=f(window.Node.prototype.replaceChild,A),window.Element.prototype.append=f(window.Element.prototype.append,A),window.Element.prototype.prepend=f(window.Element.prototype.prepend,A),window.Element.prototype.replaceChildren=f(window.Element.prototype.replaceChildren,A),window.Element.prototype.replaceWith=f(window.Element.prototype.replaceWith,A),window.Element.prototype.before=f(window.Element.prototype.before,A),window.Element.prototype.after=f(window.Element.prototype.after,A),window.Element.prototype.insertAdjacentElement=f(window.Element.prototype.insertAdjacentElement,A),window.Range.prototype.insertNode=f(window.Range.prototype.insertNode,A),window.CharacterData.prototype.replaceWith=f(window.CharacterData.prototype.replaceWith,A);const x=["item_collection","ads"],E=["auxColumnUnits","sdieFede","gutterPanes","sideFeed"],v=e=>e?.__typename===r||x.some(t=>{const r=e?.[t]?.nodes;return Array.isArray(r)&&r.some(e=>e?.sponsored_data?.ad_id)}),O=e=>Boolean(e)&&(Object.values(e).some(e=>e?.__typename===t)||n.some(t=>{const r=e[t];return r&&"object"==typeof r&&!Array.isArray(r)&&[r.ad_id,r.lbl_adv_iden].some(e=>"string"==typeof e&&e.length>0)})),j=(e,t)=>{if(!e||"object"!=typeof e||Array.isArray(e))return!1;const r=Object.keys(e);return r.length===t.length&&t.every(e=>r.includes(e))},B=e=>j(e,["node"])&&j(e.node,["s"])&&j(e.node.s,["__typename"])&&e.node.s.__typename===t,k=new Set(["h4","r2","b3","d2","x5","g8","c7","c7k","k2vq"]),N=["p","z9","k4","w7","q8","n3","v6","j5","t8","m6",...k],P=/^[a-z]\\d[a-z]{0,3}$/,W=["data","edges","require","extensions","__bbox"],q=e=>{const t=Array.isArray(e)&&1===e.length?e[0]:e;if(!t||"object"!=typeof t||Array.isArray(t))return!1;let r=N.find(e=>"string"==typeof t[e]);if(void 0===r){if(!Array.isArray(t.edges)||!Array.isArray(t.require))return!1;const e=Object.keys(t).filter(e=>!W.includes(e));if(1!==e.length||!P.test(e[0])||"string"!=typeof t[e[0]])return!1;r=e[0]}const n=["data","edges","require",r];if(Object.hasOwn(t,"extensions")){if(!(j(t.extensions,[])||j(t.extensions,["is_final"])&&!0===t.extensions.is_final))return!1;n.push("extensions")}if(Object.hasOwn(t,"__bbox")){if(!k.has(r)&&N.includes(r)||!j(t.extensions,["is_final"])||!0!==t.extensions.is_final||(o=t.__bbox,!(j(o,["result"])&&j(o.result,["data"])&&j(o.result.data,["node"])&&j(o.result.data.node,["s","th_dat_spo"])&&j(o.result.data.node.s,["__typename"])&&"CometStorySponsoredLabelStrategy"===o.result.data.node.s.__typename&&j(o.result.data.node.th_dat_spo,["s"])&&1===o.result.data.node.th_dat_spo.s)))return!1;n.push("__bbox")}var o;return j(t,n)&&B(t.data)&&Array.isArray(t.edges)&&1===t.edges.length&&B(t.edges[0])&&Array.isArray(t.require)&&1===t.require.length&&B(t.require[0])},F=(e,t,r,n)=>{if(!e||"object"!=typeof e||r<0)return!1;let o=!1;if(Array.isArray(e.nodes)){const t=e.nodes.filter(e=>!v(e));e.nodes.length-t.length>0&&(e.nodes=t,o=!0)}return Object.entries(e).forEach(([e,a])=>{o=F(a,`${t}.${e}`,r-1,n)||o}),o},R=(e,t=10)=>{const r=e?.data?.viewer,n=r??e?.[3]?.[1]?.__bbox?.result?.data?.viewer;if(!n)return!1;return F(n,r?"data.viewer":"item[3][1].__bbox.result.data.viewer",t,e)},C=(t,r=10,n=new WeakMap)=>{if(!t||"object"!=typeof t||r<0)return!1;const o=n.get(t);if(void 0!==o&&o>=r)return!1;if(n.set(t,r),q(t))return!1;let a=((t,r)=>{if(!t||"object"!=typeof t)return!1;let n=!1;try{if(r){Array.isArray(t.require?.[0]?.[3]?.[0]?.__bbox?.require)&&t.require[0][3][0].__bbox.require.forEach(t=>{t[3]?.[1]?.__bbox?.result?.data?.category===e&&(delete t[3][1].__bbox.result.data.node,n=!0),O(t[3]?.[1]?.__bbox?.result?.data?.node)&&(delete t[3][1].__bbox.result.data.node,n=!0),n=R(t)||n});const r=t.data?.viewer;if((E.some(e=>Array.isArray(r?.[e]?.nodes))||r&&"object"==typeof r&&Object.values(r).some(e=>Array.isArray(e?.nodes)&&e.nodes.some(v)))&&(n=R(t)||n),Array.isArray(t.data?.viewer?.news_feed?.edges)){const r=t.data.viewer.news_feed.edges.length;t.data.viewer.news_feed.edges=t.data.viewer.news_feed.edges.filter(t=>!O(t.node)&&t.category!==e),n=n||t.data.viewer.news_feed.edges.length!==r}O(t.data?.node)&&(delete t.data.node,n=!0),t.data?.category===e&&(delete t.data.node,n=!0)}}catch(e){}return n})(t,!0);return 0===r||Object.values(t).forEach(e=>{a=C(e,r-1,n)||a}),a},J=(e,t)=>{try{const r="string"==typeof t;if(r&&!w(t))return e;if(q(e))return e;if(!r&&!w(JSON.stringify(e)))return e;C(e)&&e&&"object"==typeof e&&y.add(e)}catch(e){}return e},{apply:M}={apply(e,t,r){ee();const n=Reflect.apply(e,t,r);return J(n,r[0])}},$={apply:M};window.JSON.parse=f(window.JSON.parse,$);const z=new WeakMap,D=(e,t,r,n,o)=>{if(!e||"object"!=typeof e&&"function"!=typeof e)return;let i=z.get(e);i||(i=[...t],Object.keys(e).forEach(t=>{const r=Object.getOwnPropertyDescriptor(e,t)?.value;!i.includes(t)&&("function"==typeof r||null!==r&&"object"==typeof r)&&n(e,r,t)&&i.push(t)}),z.set(e,i));let s=a.get(e);if(!i.some(t=>"function"==typeof e[t]&&!c.has(e[t])&&(s?.get(t)??0)<10))return;s||(s=new Map,a.set(e,s));const p=new Map;[[o,z.get(o)],[e,i]].forEach(([e,t])=>{t?.forEach(t=>{const r=e[t];"function"==typeof r&&c.has(r)&&p.set(c.get(r),r)})}),i.forEach(t=>{const n=e[t],o=s.get(t)??0;if("function"!=typeof n||c.has(n)||o>=10)return;s.set(t,o+1);let a=p.get(n);if(!a){const{apply:e}={apply(e,t,n){const o=Reflect.apply(e,t,n);return r?J(o,n[0]):J(o)}};a=f(n,{apply:e}),p.set(n,a)}e[t]=a})},L=["parse","parseText","readText","fromText","fromSource","fromChunk","fromBlock","fromSlice","fromPiece","fromSection","fromSegment","fromExcerpt","fromFragment","fromScrap","fromSliver","fromMorsel","fromCrumb","fromSpeck","fromShard"],T=["ghlParseServerJSPayload","readBootPayload","decodeBootScript","hydrateBootData","inflateBootPayload","expandBootPayload","unpackBootPayload","openBootPayload","loadBootPayload","readBootState","readBootRecord","readBootEntry","takeBootFrame","grabBootSlice","pullBootChunk","peelBootLayer","skimBootBatch","siftBootBundle","sortBootBin"],H=/^from[A-Z]/,U=(e,t,r)=>{z.get(t)?.forEach(n=>{const o=t[n];null===o||"object"!=typeof o||Array.isArray(o)||(D(o,[],!1,()=>!0,e),r>1&&U(e,o,r-1))})},G=[[["json5"],e=>D(e,L,!0,(e,t,r)=>t===e.parse||t===c.get(e.parse)||"function"==typeof t&&H.test(r))],[["GHLServerJSParse"],e=>{D(e,T,!1,()=>!0),U(e,e,3)}]],I=e=>{Array.isArray(e)&&G.forEach(t=>{e.some(e=>e?.[1]===t[1])||e.push(t)})};let Z=null,K=!1,Q=!1;const V=new Map,X=G.map(([[e],t])=>r=>{V.set(e,r),t(r)}),Y=()=>{if(!K&&"function"==typeof window.require){K=!0;const e=window.require("ifRequired");"function"==typeof e&&(Z=e)}return Z},ee=()=>{if(!Q)try{for(let e=0;e<G.length;e+=1){const[[t],r]=G[e],n=V.get(t);if(void 0===n){if(null===Y())return;Z(t,X[e])}else r(n)}}catch(e){Q=!0}},{apply:te}={apply(e,t,r){let n;ee();try{if(h(t),g(t)){const e=JSON.parse(t);y.has(e)&&(n=JSON.stringify(e))}}catch(e){}return Reflect.apply(e,n??t,r)}},re={apply:te};window.String.prototype.split=f(window.String.prototype.split,re),window.String.prototype.substring=f(window.String.prototype.substring,re);const{apply:ne}={apply(e,t,r){ee();const n=Reflect.apply(e,t,r);try{if(g(n)){const e=JSON.parse(n);if(y.has(e)){return JSON.stringify(e)}}}catch(e){}return n}},oe={apply:ne};window.String=f(window.String,oe),window.String.prototype.constructor=window.String;const ae=new Map,ie=/^[\\t\\r\\n \\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]*[\\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][\\t\\r\\n ]*/,se=/^(?:[\\t\\r\\n ]*(?:\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n)|\\/\\*[\\s\\S]*?\\*\\/))+/,pe=/"(?:[^"\\\\]|\\\\[\\s\\S])*"|((?:(?:\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n|$))[\\t\\r\\n ]*)+)/g,le=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:/,ce=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)/,de=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:|[,[{\\]}])/,ye=e=>{const t=ae.get(e);if(void 0!==t)return t;let r=e;try{const t=w(e);let n,o="";do{const t=e.slice(o.length);n=t.match(ie)?.[0]||t.match(se)?.[0]||"",o+=n}while(""!==n);const a=e.slice(o.length);let i=a,s="";if(t&&(/\\*\\/[\\t\\r\\n ]*$/.test(a)||/(?:\\r\\n?|\\n)[\\t ]*\\/\\/[^\\r\\n]*(?:[\\r\\n][\\t ]*)*$/.test(a)))for(const e of a.matchAll(pe))if(e[1]&&e.index+e[0].length===a.length){const t=a.slice(0,e.index).search(/[\\t\\r\\n ]*$/);i=a.slice(0,t),s=a.slice(t);break}const p=Reflect.apply(l,i,[]);if(h(p)&&t){const e=p.slice(1).match(se)?.[0]??"";let t=""===e?i:i.replace(e,"");const n=t.match(le)?.[0]??"",a=""===n?"":t.slice(n.length).match(se)?.[0]??"";""!==a&&(t=n+t.slice(n.length+a.length));const l=t.match(ce)?.[0]??"",c=""===l?"":t.slice(l.length).match(se)?.[0]??"";""!==c&&(t=l+" "+t.slice(l.length+c.length));const d=t.match(de)?.[0]??"",f=""===d?"":t.slice(d.length).match(se)?.[0]??"";""!==f&&(t=d+" "+t.slice(d.length+f.length));let u="";if(t.includes("/*")||t.includes("//"))for(const e of t.matchAll(pe))if(e[1]&&/^[\\]}][\\t\\r\\n ]*$/.test(t.slice(e.index+e[0].length))){u=e[1],t=t.slice(0,e.index)+" "+t.slice(e.index+u.length);break}const w=JSON.parse(t);if(y.has(w)){let t=JSON.stringify(w);""!==f&&(t=t.replace(de,e=>e+f)),""!==c&&(t=t.replace(ce,e=>e+c)),""!==a&&(t=t.replace(le,e=>e+a)),""!==u&&(t=t.slice(0,-1)+u+t.slice(-1)),r=o+t[0]+e+t.slice(1)+s}}}catch(e){}return((e,t)=>{if(ae.size>=2){const e=ae.keys().next().value;ae.delete(e)}return ae.set(e,t),t})(e,r)},{apply:fe}={apply(e,t,r){let n=t;try{"string"==typeof t&&t.length>300&&(n=ye(t))}catch(e){}return Reflect.apply(e,n,r)}},ue={apply:fe};window.String.prototype.charAt=f(window.String.prototype.charAt,ue);const we=e=>{const t=e?.data?.viewer?.marketplace_feed_stories;if(!Array.isArray(t?.edges))return!1;const r=t.edges.filter(e=>!(e=>{const t=e?.__typename;return"string"==typeof t&&t.includes(o)})(e?.node));return r.length!==t.edges.length&&(t.edges=r,!0)},{apply:he}={apply(e,t,r){const n=r[2]?.[0];if(u(n,s))try{const e=(e=>{let t=!1;const r=Reflect.apply(p,e,[/\\r?\\n|\\r/]).map(e=>{if(""===e.trim())return e;let r;try{r=JSON.parse(e)}catch{return e}const n=y.has(r),o=we(r);return n||o?(t=!0,JSON.stringify(r)):e});return t?r.join("\\r\\n"):e})(n);if(e!==n){const t=r[2].slice();t[0]=e,r[2]=t}}catch(e){}return Reflect.apply(e,t,r)}},ge={apply:he};window.Function.prototype.call=f(window.Function.prototype.call,ge);const{apply:me}={apply:(e,t,r)=>d.has(t)?d.get(t):Reflect.apply(e,t,r)},_e={apply:me};window.Function.prototype.toString=f(window.Function.prototype.toString,_e),(()=>{const e=window.__rl_stub;if("function"==typeof window.requireLazy&&!Array.isArray(e))return void G.forEach(([e,t])=>{window.requireLazy(e,t)});let t=Array.isArray(e)?e:[];I(t);try{Object.defineProperty(window,"__rl_stub",{configurable:!0,enumerable:!0,get:()=>t,set(e){t=e,I(e)}})}catch(e){window.__rl_stub=t}})()})();': () => {
+    '(()=>{const e="SPONSORED",t="SponsoredData",r="AdsSideFeedUnit",n=["sponsored_data","th_dat_spo","qrz_ctx_seg","pso_tad_rens"],o="MarketplaceFeedAdStory",a=new WeakMap,i=[e,t,r,...n],s=[t,o,...n],p=window.String.prototype.split,l=window.String.prototype.trim,c=new WeakMap,d=new WeakMap,y=new WeakSet,f=(e,t,r=Proxy)=>{const n=d.get(e)??Reflect.apply(window.Function.prototype.toString,e,[]),o=new r(e,t);return c.set(o,c.get(e)??e),d.set(o,n),o},u=(e,t)=>e?.length>300&&t.some(t=>e?.includes?.(t)),w=e=>u(e,i),h=e=>Boolean(e?.startsWith?.("{")&&e?.endsWith?.("}")||e?.startsWith?.("[")&&e?.endsWith?.("]")),g=e=>h(e)&&w(e),m=e=>{try{e.JSON.parse=f(e.JSON.parse,$,e.Proxy),e.String.prototype.split=f(e.String.prototype.split,ne,e.Proxy),e.String=f(e.String,ae,e.Proxy),e.String.prototype.constructor=e.String,e.Function.prototype.call=f(e.Function.prototype.call,me,e.Proxy),e.Function.prototype.toString=f(e.Function.prototype.toString,be,e.Proxy)}catch(e){}},_=e=>Boolean(e instanceof HTMLIFrameElement&&(""===e.src||e?.src?.startsWith("about:blank"))&&e.contentWindow),b=new Set(["append","prepend","before","after","insertNode","replaceWith","replaceChild","replaceChildren"]),{apply:S}={apply(e,t,r){const n=Reflect.apply(e,t,r);try{_(n)?m(n.contentWindow):b.has(e.name)&&r.forEach(e=>{_(e)&&m(e.contentWindow)})}catch(e){}return n}},A={apply:S};window.Node.prototype.appendChild=f(window.Node.prototype.appendChild,A),window.Node.prototype.insertBefore=f(window.Node.prototype.insertBefore,A),window.Node.prototype.replaceChild=f(window.Node.prototype.replaceChild,A),window.Element.prototype.append=f(window.Element.prototype.append,A),window.Element.prototype.prepend=f(window.Element.prototype.prepend,A),window.Element.prototype.replaceChildren=f(window.Element.prototype.replaceChildren,A),window.Element.prototype.replaceWith=f(window.Element.prototype.replaceWith,A),window.Element.prototype.before=f(window.Element.prototype.before,A),window.Element.prototype.after=f(window.Element.prototype.after,A),window.Element.prototype.insertAdjacentElement=f(window.Element.prototype.insertAdjacentElement,A),window.Range.prototype.insertNode=f(window.Range.prototype.insertNode,A),window.CharacterData.prototype.replaceWith=f(window.CharacterData.prototype.replaceWith,A);const x=["item_collection","ads"],v=["auxColumnUnits","sdieFede","gutterPanes","sideFeed"],E=e=>e?.__typename===r||x.some(t=>{const r=e?.[t]?.nodes;return Array.isArray(r)&&r.some(e=>e?.sponsored_data?.ad_id)}),O=e=>Boolean(e)&&(Object.values(e).some(e=>e?.__typename===t)||n.some(t=>{const r=e[t];return r&&"object"==typeof r&&!Array.isArray(r)&&[r.ad_id,r.lbl_adv_iden].some(e=>"string"==typeof e&&e.length>0)})),j=(e,t)=>{if(!e||"object"!=typeof e||Array.isArray(e))return!1;const r=Object.keys(e);return r.length===t.length&&t.every(e=>r.includes(e))},B=e=>j(e,["node"])&&j(e.node,["s"])&&j(e.node.s,["__typename"])&&e.node.s.__typename===t,k=new Set(["h4","r2","b3","d2","x5","g8","c7","c7k","k2vq","vq7n"]),N=["p","z9","k4","w7","q8","n3","v6","j5","t8","m6",...k],P=/^(?=[a-z\\d]{2,5}$)[a-z]+\\d[a-z\\d]*$/,q=["data","edges","require","extensions","__bbox"],W=e=>{const t=Array.isArray(e)&&1===e.length?e[0]:e;if(!t||"object"!=typeof t||Array.isArray(t))return!1;let r=N.find(e=>"string"==typeof t[e]);if(void 0===r){if(!Array.isArray(t.edges)||!Array.isArray(t.require))return!1;const e=Object.keys(t).filter(e=>!q.includes(e));if(1!==e.length||!P.test(e[0])||"string"!=typeof t[e[0]])return!1;r=e[0]}const n=["data","edges","require",r];if(Object.hasOwn(t,"extensions")){if(!(j(t.extensions,[])||j(t.extensions,["is_final"])&&!0===t.extensions.is_final))return!1;n.push("extensions")}if(Object.hasOwn(t,"__bbox")){if(!k.has(r)&&N.includes(r)||!j(t.extensions,["is_final"])||!0!==t.extensions.is_final||(o=t.__bbox,!(j(o,["result"])&&j(o.result,["data"])&&j(o.result.data,["node"])&&j(o.result.data.node,["s","th_dat_spo"])&&j(o.result.data.node.s,["__typename"])&&"CometStorySponsoredLabelStrategy"===o.result.data.node.s.__typename&&j(o.result.data.node.th_dat_spo,["s"])&&1===o.result.data.node.th_dat_spo.s)))return!1;n.push("__bbox")}var o;return j(t,n)&&B(t.data)&&Array.isArray(t.edges)&&1===t.edges.length&&B(t.edges[0])&&Array.isArray(t.require)&&1===t.require.length&&B(t.require[0])},R=(e,t,r,n)=>{if(!e||"object"!=typeof e||r<0)return!1;let o=!1;if(Array.isArray(e.nodes)){const t=e.nodes.filter(e=>!E(e));e.nodes.length-t.length>0&&(e.nodes=t,o=!0)}return Object.entries(e).forEach(([e,a])=>{o=R(a,`${t}.${e}`,r-1,n)||o}),o},F=(e,t=10)=>{const r=e?.data?.viewer,n=r??e?.[3]?.[1]?.__bbox?.result?.data?.viewer;if(!n)return!1;return R(n,r?"data.viewer":"item[3][1].__bbox.result.data.viewer",t,e)},C=(t,r=10,n=new WeakMap)=>{if(!t||"object"!=typeof t||r<0)return!1;const o=n.get(t);if(void 0!==o&&o>=r)return!1;if(n.set(t,r),W(t))return!1;let a=((t,r)=>{if(!t||"object"!=typeof t)return!1;let n=!1;try{if(r){Array.isArray(t.require?.[0]?.[3]?.[0]?.__bbox?.require)&&t.require[0][3][0].__bbox.require.forEach(t=>{t[3]?.[1]?.__bbox?.result?.data?.category===e&&(delete t[3][1].__bbox.result.data.node,n=!0),O(t[3]?.[1]?.__bbox?.result?.data?.node)&&(delete t[3][1].__bbox.result.data.node,n=!0),n=F(t)||n});const r=t.data?.viewer;if((v.some(e=>Array.isArray(r?.[e]?.nodes))||r&&"object"==typeof r&&Object.values(r).some(e=>Array.isArray(e?.nodes)&&e.nodes.some(E)))&&(n=F(t)||n),Array.isArray(t.data?.viewer?.news_feed?.edges)){const r=t.data.viewer.news_feed.edges.length;t.data.viewer.news_feed.edges=t.data.viewer.news_feed.edges.filter(t=>!O(t.node)&&t.category!==e),n=n||t.data.viewer.news_feed.edges.length!==r}O(t.data?.node)&&(delete t.data.node,n=!0),t.data?.category===e&&(delete t.data.node,n=!0)}}catch(e){}return n})(t,!0);return 0===r||Object.values(t).forEach(e=>{a=C(e,r-1,n)||a}),a},J=(e,t)=>{try{const r="string"==typeof t;if(r&&!w(t))return e;if(W(e))return e;if(!r&&!w(JSON.stringify(e)))return e;C(e)&&e&&"object"==typeof e&&y.add(e)}catch(e){}return e},{apply:M}={apply(e,t,r){te();const n=Reflect.apply(e,t,r);return J(n,r[0])}},$={apply:M};window.JSON.parse=f(window.JSON.parse,$);const z=new WeakMap,L=(e,t,r,n,o)=>{if(!e||"object"!=typeof e&&"function"!=typeof e)return;let i=z.get(e);i||(i=[...t],Object.keys(e).forEach(t=>{const r=Object.getOwnPropertyDescriptor(e,t)?.value;!i.includes(t)&&("function"==typeof r||null!==r&&"object"==typeof r)&&n(e,r,t)&&i.push(t)}),z.set(e,i));let s=a.get(e);if(!i.some(t=>"function"==typeof e[t]&&!c.has(e[t])&&(s?.get(t)??0)<10))return;s||(s=new Map,a.set(e,s));const p=new Map;[[o,z.get(o)],[e,i]].forEach(([e,t])=>{t?.forEach(t=>{const r=e[t];"function"==typeof r&&c.has(r)&&p.set(c.get(r),r)})}),i.forEach(t=>{const n=e[t],o=s.get(t)??0;if("function"!=typeof n||c.has(n)||o>=10)return;s.set(t,o+1);let a=p.get(n);if(!a){const{apply:e}={apply(e,t,n){const o=Reflect.apply(e,t,n);return r?J(o,n[0]):J(o)}};a=f(n,{apply:e}),p.set(n,a)}e[t]=a})},D=["parse","parseText","readText","fromText","fromSource","fromChunk","fromBlock","fromSlice","fromPiece","fromSection","fromSegment","fromExcerpt","fromFragment","fromScrap","fromSliver","fromMorsel","fromCrumb","fromSpeck","fromShard","peelShard"],T=["ghlParseServerJSPayload","readBootPayload","decodeBootScript","hydrateBootData","inflateBootPayload","expandBootPayload","unpackBootPayload","openBootPayload","loadBootPayload","readBootState","readBootRecord","readBootEntry","takeBootFrame","grabBootSlice","pullBootChunk","peelBootLayer","skimBootBatch","siftBootBundle","sortBootBin","bootLaneRack"],H=/^from[A-Z]/,U=e=>{try{return d.get(e)??Reflect.apply(window.Function.prototype.toString,e,[])}catch{return}},G=(e,t,r)=>{z.get(t)?.forEach(n=>{const o=t[n];null!==o&&"object"==typeof o&&(L(o,[],!1,()=>!0,e),r>1&&G(e,o,r-1))})},I=[[["json5"],e=>L(e,D,!0,(e,t,r)=>t===e.parse||t===c.get(e.parse)||"function"==typeof t&&(H.test(r)||((e,t)=>{const r=U(t);return void 0!==r&&D.some(t=>{const n=e[t];return"function"==typeof n&&n!==e.parse&&c.get(n)!==e.parse&&U(n)===r})})(e,t)))],[["GHLServerJSParse"],e=>{L(e,T,!1,()=>!0),G(e,e,3)}]],Z=e=>{Array.isArray(e)&&I.forEach(t=>{e.some(e=>e?.[1]===t[1])||e.push(t)})};let K=null,Q=!1,V=!1;const X=new Map,Y=I.map(([[e],t])=>r=>{X.set(e,r),t(r)}),ee=()=>{if(!Q&&"function"==typeof window.require){Q=!0;const e=window.require("ifRequired");"function"==typeof e&&(K=e)}return K},te=()=>{if(!V)try{for(let e=0;e<I.length;e+=1){const[[t],r]=I[e],n=X.get(t);if(void 0===n){if(null===ee())return;K(t,Y[e])}else r(n)}}catch(e){V=!0}},{apply:re}={apply(e,t,r){let n;te();try{if(h(t),g(t)){const e=JSON.parse(t);y.has(e)&&(n=JSON.stringify(e))}}catch(e){}return Reflect.apply(e,n??t,r)}},ne={apply:re};window.String.prototype.split=f(window.String.prototype.split,ne),window.String.prototype.substring=f(window.String.prototype.substring,ne);const{apply:oe}={apply(e,t,r){te();const n=Reflect.apply(e,t,r);try{if(g(n)){const e=JSON.parse(n);if(y.has(e)){return JSON.stringify(e)}}}catch(e){}return n}},ae={apply:oe};window.String=f(window.String,ae),window.String.prototype.constructor=window.String;const ie=new Map,se=/^[\\t\\r\\n \\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u2060\\u3000\\ufeff]*[\\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u2060\\u3000\\ufeff][\\t\\r\\n ]*/,pe=/^(?:[\\t\\r\\n ]*(?:\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n)|\\/\\*[\\s\\S]*?\\*\\/))+/,le=/"(?:[^"\\\\]|\\\\[\\s\\S])*"|((?:(?:\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n|$))[\\t\\r\\n ]*)+)/g,ce=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:/,de=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)/,ye=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:|[,[{\\]}])/,fe=e=>{const t=ie.get(e);if(void 0!==t)return t;let r=e;try{const t=w(e);let n,o="";do{const t=e.slice(o.length);n=t.match(se)?.[0]||t.match(pe)?.[0]||"",o+=n}while(""!==n);const a=e.slice(o.length);let i=a,s="";if(t&&(/\\*\\/[\\t\\r\\n ]*$/.test(a)||/(?:\\r\\n?|\\n)[\\t ]*\\/\\/[^\\r\\n]*(?:[\\r\\n][\\t ]*)*$/.test(a)))for(const e of a.matchAll(le))if(e[1]&&e.index+e[0].length===a.length){const t=a.slice(0,e.index).search(/[\\t\\r\\n ]*$/);i=a.slice(0,t),s=a.slice(t);break}const p=Reflect.apply(l,i,[]);if(h(p)&&t){const e=p.slice(1).match(pe)?.[0]??"";let t=""===e?i:i.replace(e,"");const n=t.match(ce)?.[0]??"",a=""===n?"":t.slice(n.length).match(pe)?.[0]??"";""!==a&&(t=n+t.slice(n.length+a.length));const l=t.match(de)?.[0]??"",c=""===l?"":t.slice(l.length).match(pe)?.[0]??"";""!==c&&(t=l+" "+t.slice(l.length+c.length));const d=t.match(ye)?.[0]??"",f=""===d?"":t.slice(d.length).match(pe)?.[0]??"";""!==f&&(t=d+" "+t.slice(d.length+f.length));let u="";if(t.includes("/*")||t.includes("//"))for(const e of t.matchAll(le))if(e[1]&&/^[\\]}][\\t\\r\\n ]*$/.test(t.slice(e.index+e[0].length))){u=e[1],t=t.slice(0,e.index)+" "+t.slice(e.index+u.length);break}const w=JSON.parse(t);if(y.has(w)){let t=JSON.stringify(w);""!==f&&(t=t.replace(ye,e=>e+f)),""!==c&&(t=t.replace(de,e=>e+c)),""!==a&&(t=t.replace(ce,e=>e+a)),""!==u&&(t=t.slice(0,-1)+u+t.slice(-1)),r=o+t[0]+e+t.slice(1)+s}}}catch(e){}return((e,t)=>{if(ie.size>=2){const e=ie.keys().next().value;ie.delete(e)}return ie.set(e,t),t})(e,r)},{apply:ue}={apply(e,t,r){let n=t;try{"string"==typeof t&&t.length>300&&(n=fe(t))}catch(e){}return Reflect.apply(e,n,r)}},we={apply:ue};window.String.prototype.charAt=f(window.String.prototype.charAt,we);const he=e=>{const t=e?.data?.viewer?.marketplace_feed_stories;if(!Array.isArray(t?.edges))return!1;const r=t.edges.filter(e=>!(e=>{const t=e?.__typename;return"string"==typeof t&&t.includes(o)})(e?.node));return r.length!==t.edges.length&&(t.edges=r,!0)},{apply:ge}={apply(e,t,r){const n=r[2]?.[0];if(u(n,s))try{const e=(e=>{let t=!1;const r=Reflect.apply(p,e,[/\\r?\\n|\\r/]).map(e=>{if(""===e.trim())return e;let r;try{r=JSON.parse(e)}catch{return e}const n=y.has(r),o=he(r);return n||o?(t=!0,JSON.stringify(r)):e});return t?r.join("\\r\\n"):e})(n);if(e!==n){const t=r[2].slice();t[0]=e,r[2]=t}}catch(e){}return Reflect.apply(e,t,r)}},me={apply:ge};window.Function.prototype.call=f(window.Function.prototype.call,me);const{apply:_e}={apply:(e,t,r)=>d.has(t)?d.get(t):Reflect.apply(e,t,r)},be={apply:_e};window.Function.prototype.toString=f(window.Function.prototype.toString,be),(()=>{const e=window.__rl_stub;if("function"==typeof window.requireLazy&&!Array.isArray(e))return void I.forEach(([e,t])=>{window.requireLazy(e,t)});let t=Array.isArray(e)?e:[];Z(t);try{Object.defineProperty(window,"__rl_stub",{configurable:!0,enumerable:!0,get:()=>t,set(e){t=e,Z(e)}})}catch(e){window.__rl_stub=t}})()})();': () => {
         try {
             const e = "done";
-            if (Window.prototype.toString["59594aae5f1b6c8bf53baf0f39654bed"] === e) return;
+            if (Window.prototype.toString["930bffb0d482a719b852e927db331073"] === e) return;
             (() => {
                 const e = "SPONSORED", t = "SponsoredData", r = "AdsSideFeedUnit", n = [ "sponsored_data", "th_dat_spo", "qrz_ctx_seg", "pso_tad_rens" ], o = "MarketplaceFeedAdStory", a = new WeakMap, i = [ e, t, r, ...n ], s = [ t, o, ...n ], p = window.String.prototype.split, l = window.String.prototype.trim, c = new WeakMap, d = new WeakMap, y = new WeakSet, f = (e, t, r = Proxy) => {
                     const n = d.get(e) ?? Reflect.apply(window.Function.prototype.toString, e, []), o = new r(e, t);
                     return c.set(o, c.get(e) ?? e), d.set(o, n), o;
                 }, u = (e, t) => e?.length > 300 && t.some((t => e?.includes?.(t))), w = e => u(e, i), g = e => Boolean(e?.startsWith?.("{") && e?.endsWith?.("}") || e?.startsWith?.("[") && e?.endsWith?.("]")), h = e => g(e) && w(e), b = e => {
                     try {
-                        e.JSON.parse = f(e.JSON.parse, $, e.Proxy), e.String.prototype.split = f(e.String.prototype.split, re, e.Proxy), 
-                        e.String = f(e.String, oe, e.Proxy), e.String.prototype.constructor = e.String, 
-                        e.Function.prototype.call = f(e.Function.prototype.call, ge, e.Proxy), e.Function.prototype.toString = f(e.Function.prototype.toString, be, e.Proxy);
+                        e.JSON.parse = f(e.JSON.parse, $, e.Proxy), e.String.prototype.split = f(e.String.prototype.split, ne, e.Proxy), 
+                        e.String = f(e.String, ae, e.Proxy), e.String.prototype.constructor = e.String, 
+                        e.Function.prototype.call = f(e.Function.prototype.call, he, e.Proxy), e.Function.prototype.toString = f(e.Function.prototype.toString, me, e.Proxy);
                     } catch (e) {}
                 }, m = e => Boolean(e instanceof HTMLIFrameElement && ("" === e.src || e?.src?.startsWith("about:blank")) && e.contentWindow), _ = new Set([ "append", "prepend", "before", "after", "insertNode", "replaceWith", "replaceChild", "replaceChildren" ]), {apply: S} = {
                     apply(e, t, r) {
@@ -8211,7 +8089,7 @@ export const localScriptRules = {
                 window.Element.prototype.before = f(window.Element.prototype.before, A), window.Element.prototype.after = f(window.Element.prototype.after, A), 
                 window.Element.prototype.insertAdjacentElement = f(window.Element.prototype.insertAdjacentElement, A), 
                 window.Range.prototype.insertNode = f(window.Range.prototype.insertNode, A), window.CharacterData.prototype.replaceWith = f(window.CharacterData.prototype.replaceWith, A);
-                const x = [ "item_collection", "ads" ], E = [ "auxColumnUnits", "sdieFede", "gutterPanes", "sideFeed" ], v = e => e?.__typename === r || x.some((t => {
+                const x = [ "item_collection", "ads" ], v = [ "auxColumnUnits", "sdieFede", "gutterPanes", "sideFeed" ], E = e => e?.__typename === r || x.some((t => {
                     const r = e?.[t]?.nodes;
                     return Array.isArray(r) && r.some((e => e?.sponsored_data?.ad_id));
                 })), O = e => Boolean(e) && (Object.values(e).some((e => e?.__typename === t)) || n.some((t => {
@@ -8221,7 +8099,7 @@ export const localScriptRules = {
                     if (!e || "object" != typeof e || Array.isArray(e)) return !1;
                     const r = Object.keys(e);
                     return r.length === t.length && t.every((e => r.includes(e)));
-                }, B = e => j(e, [ "node" ]) && j(e.node, [ "s" ]) && j(e.node.s, [ "__typename" ]) && e.node.s.__typename === t, k = new Set([ "h4", "r2", "b3", "d2", "x5", "g8", "c7", "c7k", "k2vq" ]), N = [ "p", "z9", "k4", "w7", "q8", "n3", "v6", "j5", "t8", "m6", ...k ], P = /^[a-z]\d[a-z]{0,3}$/, W = [ "data", "edges", "require", "extensions", "__bbox" ], q = e => {
+                }, B = e => j(e, [ "node" ]) && j(e.node, [ "s" ]) && j(e.node.s, [ "__typename" ]) && e.node.s.__typename === t, k = new Set([ "h4", "r2", "b3", "d2", "x5", "g8", "c7", "c7k", "k2vq", "vq7n" ]), N = [ "p", "z9", "k4", "w7", "q8", "n3", "v6", "j5", "t8", "m6", ...k ], P = /^(?=[a-z\d]{2,5}$)[a-z]+\d[a-z\d]*$/, W = [ "data", "edges", "require", "extensions", "__bbox" ], q = e => {
                     const t = Array.isArray(e) && 1 === e.length ? e[0] : e;
                     if (!t || "object" != typeof t || Array.isArray(t)) return !1;
                     let r = N.find((e => "string" == typeof t[e]));
@@ -8243,19 +8121,19 @@ export const localScriptRules = {
                     }
                     var o;
                     return j(t, n) && B(t.data) && Array.isArray(t.edges) && 1 === t.edges.length && B(t.edges[0]) && Array.isArray(t.require) && 1 === t.require.length && B(t.require[0]);
-                }, F = (e, t, r, n) => {
+                }, R = (e, t, r, n) => {
                     if (!e || "object" != typeof e || r < 0) return !1;
                     let o = !1;
                     if (Array.isArray(e.nodes)) {
-                        const t = e.nodes.filter((e => !v(e)));
+                        const t = e.nodes.filter((e => !E(e)));
                         e.nodes.length - t.length > 0 && (e.nodes = t, o = !0);
                     }
                     return Object.entries(e).forEach((([e, a]) => {
-                        o = F(a, `${t}.${e}`, r - 1, n) || o;
+                        o = R(a, `${t}.${e}`, r - 1, n) || o;
                     })), o;
-                }, R = (e, t = 10) => {
+                }, F = (e, t = 10) => {
                     const r = e?.data?.viewer, n = r ?? e?.[3]?.[1]?.__bbox?.result?.data?.viewer;
-                    return !!n && F(n, r ? "data.viewer" : "item[3][1].__bbox.result.data.viewer", t, e);
+                    return !!n && R(n, r ? "data.viewer" : "item[3][1].__bbox.result.data.viewer", t, e);
                 }, C = (t, r = 10, n = new WeakMap) => {
                     if (!t || "object" != typeof t || r < 0) return !1;
                     const o = n.get(t);
@@ -8269,10 +8147,10 @@ export const localScriptRules = {
                                 Array.isArray(t.require?.[0]?.[3]?.[0]?.__bbox?.require) && t.require[0][3][0].__bbox.require.forEach((t => {
                                     t[3]?.[1]?.__bbox?.result?.data?.category === e && (delete t[3][1].__bbox.result.data.node, 
                                     r = !0), O(t[3]?.[1]?.__bbox?.result?.data?.node) && (delete t[3][1].__bbox.result.data.node, 
-                                    r = !0), r = R(t) || r;
+                                    r = !0), r = F(t) || r;
                                 }));
                                 const n = t.data?.viewer;
-                                if ((E.some((e => Array.isArray(n?.[e]?.nodes))) || n && "object" == typeof n && Object.values(n).some((e => Array.isArray(e?.nodes) && e.nodes.some(v)))) && (r = R(t) || r), 
+                                if ((v.some((e => Array.isArray(n?.[e]?.nodes))) || n && "object" == typeof n && Object.values(n).some((e => Array.isArray(e?.nodes) && e.nodes.some(E)))) && (r = F(t) || r), 
                                 Array.isArray(t.data?.viewer?.news_feed?.edges)) {
                                     const n = t.data.viewer.news_feed.edges.length;
                                     t.data.viewer.news_feed.edges = t.data.viewer.news_feed.edges.filter((t => !O(t.node) && t.category !== e)), 
@@ -8298,7 +8176,7 @@ export const localScriptRules = {
                     return e;
                 }, {apply: M} = {
                     apply(e, t, r) {
-                        ee();
+                        te();
                         const n = Reflect.apply(e, t, r);
                         return J(n, r[0]);
                     }
@@ -8306,7 +8184,7 @@ export const localScriptRules = {
                     apply: M
                 };
                 window.JSON.parse = f(window.JSON.parse, $);
-                const z = new WeakMap, D = (e, t, r, n, o) => {
+                const z = new WeakMap, L = (e, t, r, n, o) => {
                     if (!e || "object" != typeof e && "function" != typeof e) return;
                     let i = z.get(e);
                     i || (i = [ ...t ], Object.keys(e).forEach((t => {
@@ -8340,45 +8218,56 @@ export const localScriptRules = {
                         }
                         e[t] = a;
                     }));
-                }, L = [ "parse", "parseText", "readText", "fromText", "fromSource", "fromChunk", "fromBlock", "fromSlice", "fromPiece", "fromSection", "fromSegment", "fromExcerpt", "fromFragment", "fromScrap", "fromSliver", "fromMorsel", "fromCrumb", "fromSpeck", "fromShard" ], T = [ "ghlParseServerJSPayload", "readBootPayload", "decodeBootScript", "hydrateBootData", "inflateBootPayload", "expandBootPayload", "unpackBootPayload", "openBootPayload", "loadBootPayload", "readBootState", "readBootRecord", "readBootEntry", "takeBootFrame", "grabBootSlice", "pullBootChunk", "peelBootLayer", "skimBootBatch", "siftBootBundle", "sortBootBin" ], G = /^from[A-Z]/, H = (e, t, r) => {
+                }, D = [ "parse", "parseText", "readText", "fromText", "fromSource", "fromChunk", "fromBlock", "fromSlice", "fromPiece", "fromSection", "fromSegment", "fromExcerpt", "fromFragment", "fromScrap", "fromSliver", "fromMorsel", "fromCrumb", "fromSpeck", "fromShard", "peelShard" ], T = [ "ghlParseServerJSPayload", "readBootPayload", "decodeBootScript", "hydrateBootData", "inflateBootPayload", "expandBootPayload", "unpackBootPayload", "openBootPayload", "loadBootPayload", "readBootState", "readBootRecord", "readBootEntry", "takeBootFrame", "grabBootSlice", "pullBootChunk", "peelBootLayer", "skimBootBatch", "siftBootBundle", "sortBootBin", "bootLaneRack" ], G = /^from[A-Z]/, H = e => {
+                    try {
+                        return d.get(e) ?? Reflect.apply(window.Function.prototype.toString, e, []);
+                    } catch {
+                        return;
+                    }
+                }, I = (e, t, r) => {
                     z.get(t)?.forEach((n => {
                         const o = t[n];
-                        null === o || "object" != typeof o || Array.isArray(o) || (D(o, [], !1, (() => !0), e), 
-                        r > 1 && H(e, o, r - 1));
+                        null !== o && "object" == typeof o && (L(o, [], !1, (() => !0), e), r > 1 && I(e, o, r - 1));
                     }));
-                }, I = [ [ [ "json5" ], e => D(e, L, !0, ((e, t, r) => t === e.parse || t === c.get(e.parse) || "function" == typeof t && G.test(r))) ], [ [ "GHLServerJSParse" ], e => {
-                    D(e, T, !1, (() => !0)), H(e, e, 3);
-                } ] ], U = e => {
-                    Array.isArray(e) && I.forEach((t => {
+                }, U = [ [ [ "json5" ], e => L(e, D, !0, ((e, t, r) => t === e.parse || t === c.get(e.parse) || "function" == typeof t && (G.test(r) || ((e, t) => {
+                    const r = H(t);
+                    return void 0 !== r && D.some((t => {
+                        const n = e[t];
+                        return "function" == typeof n && n !== e.parse && c.get(n) !== e.parse && H(n) === r;
+                    }));
+                })(e, t)))) ], [ [ "GHLServerJSParse" ], e => {
+                    L(e, T, !1, (() => !0)), I(e, e, 3);
+                } ] ], Z = e => {
+                    Array.isArray(e) && U.forEach((t => {
                         e.some((e => e?.[1] === t[1])) || e.push(t);
                     }));
                 };
-                let Z = null, K = !1, Q = !1;
-                const V = new Map, X = I.map((([[e], t]) => r => {
-                    V.set(e, r), t(r);
-                })), Y = () => {
-                    if (!K && "function" == typeof window.require) {
-                        K = !0;
+                let K = null, Q = !1, V = !1;
+                const X = new Map, Y = U.map((([[e], t]) => r => {
+                    X.set(e, r), t(r);
+                })), ee = () => {
+                    if (!Q && "function" == typeof window.require) {
+                        Q = !0;
                         const e = window.require("ifRequired");
-                        "function" == typeof e && (Z = e);
+                        "function" == typeof e && (K = e);
                     }
-                    return Z;
-                }, ee = () => {
-                    if (!Q) try {
-                        for (let e = 0; e < I.length; e += 1) {
-                            const [[t], r] = I[e], n = V.get(t);
+                    return K;
+                }, te = () => {
+                    if (!V) try {
+                        for (let e = 0; e < U.length; e += 1) {
+                            const [[t], r] = U[e], n = X.get(t);
                             if (void 0 === n) {
-                                if (null === Y()) return;
-                                Z(t, X[e]);
+                                if (null === ee()) return;
+                                K(t, Y[e]);
                             } else r(n);
                         }
                     } catch (e) {
-                        Q = !0;
+                        V = !0;
                     }
-                }, {apply: te} = {
+                }, {apply: re} = {
                     apply(e, t, r) {
                         let n;
-                        ee();
+                        te();
                         try {
                             if (g(t), h(t)) {
                                 const e = JSON.parse(t);
@@ -8387,13 +8276,13 @@ export const localScriptRules = {
                         } catch (e) {}
                         return Reflect.apply(e, n ?? t, r);
                     }
-                }, re = {
-                    apply: te
+                }, ne = {
+                    apply: re
                 };
-                window.String.prototype.split = f(window.String.prototype.split, re), window.String.prototype.substring = f(window.String.prototype.substring, re);
-                const {apply: ne} = {
+                window.String.prototype.split = f(window.String.prototype.split, ne), window.String.prototype.substring = f(window.String.prototype.substring, ne);
+                const {apply: oe} = {
                     apply(e, t, r) {
-                        ee();
+                        te();
                         const n = Reflect.apply(e, t, r);
                         try {
                             if (h(n)) {
@@ -8403,16 +8292,16 @@ export const localScriptRules = {
                         } catch (e) {}
                         return n;
                     }
-                }, oe = {
-                    apply: ne
+                }, ae = {
+                    apply: oe
                 };
-                window.String = f(window.String, oe), window.String.prototype.constructor = window.String;
-                const ae = new Map, ie = /^[\t\r\n \v\f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]*[\v\f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff][\t\r\n ]*/, se = /^(?:[\t\r\n ]*(?:\/\/[^\r\n]*(?:\r\n?|\n)|\/\*[\s\S]*?\*\/))+/, pe = /"(?:[^"\\]|\\[\s\S])*"|((?:(?:\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r\n?|\n|$))[\t\r\n ]*)+)/g, le = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:/, ce = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"|[[{]|true|false|null|-?[\d.eE+-]+)/, de = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"|[[{]|true|false|null|-?[\d.eE+-]+)[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"[\t\r\n ]*:|[,[{\]}])/, {apply: ye} = {
+                window.String = f(window.String, ae), window.String.prototype.constructor = window.String;
+                const ie = new Map, se = /^[\t\r\n \v\f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]*[\v\f\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u2060\u3000\ufeff][\t\r\n ]*/, pe = /^(?:[\t\r\n ]*(?:\/\/[^\r\n]*(?:\r\n?|\n)|\/\*[\s\S]*?\*\/))+/, le = /"(?:[^"\\]|\\[\s\S])*"|((?:(?:\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r\n?|\n|$))[\t\r\n ]*)+)/g, ce = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:/, de = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"|[[{]|true|false|null|-?[\d.eE+-]+)/, ye = /^[\t\r\n ]*(?:\[[\t\r\n ]*)?\{[\t\r\n ]*"(?:[^"\\]|\\.)*"[\t\r\n ]*:[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"|[[{]|true|false|null|-?[\d.eE+-]+)[\t\r\n ]*(?:"(?:[^"\\]|\\.)*"[\t\r\n ]*:|[,[{\]}])/, {apply: fe} = {
                     apply(e, t, r) {
                         let n = t;
                         try {
                             "string" == typeof t && t.length > 300 && (n = (e => {
-                                const t = ae.get(e);
+                                const t = ie.get(e);
                                 if (void 0 !== t) return t;
                                 let r = e;
                                 try {
@@ -8420,55 +8309,55 @@ export const localScriptRules = {
                                     let n, o = "";
                                     do {
                                         const t = e.slice(o.length);
-                                        n = t.match(ie)?.[0] || t.match(se)?.[0] || "", o += n;
+                                        n = t.match(se)?.[0] || t.match(pe)?.[0] || "", o += n;
                                     } while ("" !== n);
                                     const a = e.slice(o.length);
                                     let i = a, s = "";
-                                    if (t && (/\*\/[\t\r\n ]*$/.test(a) || /(?:\r\n?|\n)[\t ]*\/\/[^\r\n]*(?:[\r\n][\t ]*)*$/.test(a))) for (const e of a.matchAll(pe)) if (e[1] && e.index + e[0].length === a.length) {
+                                    if (t && (/\*\/[\t\r\n ]*$/.test(a) || /(?:\r\n?|\n)[\t ]*\/\/[^\r\n]*(?:[\r\n][\t ]*)*$/.test(a))) for (const e of a.matchAll(le)) if (e[1] && e.index + e[0].length === a.length) {
                                         const t = a.slice(0, e.index).search(/[\t\r\n ]*$/);
                                         i = a.slice(0, t), s = a.slice(t);
                                         break;
                                     }
                                     const p = Reflect.apply(l, i, []);
                                     if (g(p) && t) {
-                                        const e = p.slice(1).match(se)?.[0] ?? "";
+                                        const e = p.slice(1).match(pe)?.[0] ?? "";
                                         let t = "" === e ? i : i.replace(e, "");
-                                        const n = t.match(le)?.[0] ?? "", a = "" === n ? "" : t.slice(n.length).match(se)?.[0] ?? "";
+                                        const n = t.match(ce)?.[0] ?? "", a = "" === n ? "" : t.slice(n.length).match(pe)?.[0] ?? "";
                                         "" !== a && (t = n + t.slice(n.length + a.length));
-                                        const l = t.match(ce)?.[0] ?? "", c = "" === l ? "" : t.slice(l.length).match(se)?.[0] ?? "";
+                                        const l = t.match(de)?.[0] ?? "", c = "" === l ? "" : t.slice(l.length).match(pe)?.[0] ?? "";
                                         "" !== c && (t = l + " " + t.slice(l.length + c.length));
-                                        const d = t.match(de)?.[0] ?? "", f = "" === d ? "" : t.slice(d.length).match(se)?.[0] ?? "";
+                                        const d = t.match(ye)?.[0] ?? "", f = "" === d ? "" : t.slice(d.length).match(pe)?.[0] ?? "";
                                         "" !== f && (t = d + " " + t.slice(d.length + f.length));
                                         let u = "";
-                                        if (t.includes("/*") || t.includes("//")) for (const e of t.matchAll(pe)) if (e[1] && /^[\]}][\t\r\n ]*$/.test(t.slice(e.index + e[0].length))) {
+                                        if (t.includes("/*") || t.includes("//")) for (const e of t.matchAll(le)) if (e[1] && /^[\]}][\t\r\n ]*$/.test(t.slice(e.index + e[0].length))) {
                                             u = e[1], t = t.slice(0, e.index) + " " + t.slice(e.index + u.length);
                                             break;
                                         }
                                         const w = JSON.parse(t);
                                         if (y.has(w)) {
                                             let t = JSON.stringify(w);
-                                            "" !== f && (t = t.replace(de, (e => e + f))), "" !== c && (t = t.replace(ce, (e => e + c))), 
-                                            "" !== a && (t = t.replace(le, (e => e + a))), "" !== u && (t = t.slice(0, -1) + u + t.slice(-1)), 
+                                            "" !== f && (t = t.replace(ye, (e => e + f))), "" !== c && (t = t.replace(de, (e => e + c))), 
+                                            "" !== a && (t = t.replace(ce, (e => e + a))), "" !== u && (t = t.slice(0, -1) + u + t.slice(-1)), 
                                             r = o + t[0] + e + t.slice(1) + s;
                                         }
                                     }
                                 } catch (e) {}
                                 return ((e, t) => {
-                                    if (ae.size >= 2) {
-                                        const e = ae.keys().next().value;
-                                        ae.delete(e);
+                                    if (ie.size >= 2) {
+                                        const e = ie.keys().next().value;
+                                        ie.delete(e);
                                     }
-                                    return ae.set(e, t), t;
+                                    return ie.set(e, t), t;
                                 })(e, r);
                             })(t));
                         } catch (e) {}
                         return Reflect.apply(e, n, r);
                     }
-                }, fe = {
-                    apply: ye
+                }, ue = {
+                    apply: fe
                 };
-                window.String.prototype.charAt = f(window.String.prototype.charAt, fe);
-                const ue = e => {
+                window.String.prototype.charAt = f(window.String.prototype.charAt, ue);
+                const we = e => {
                     const t = e?.data?.viewer?.marketplace_feed_stories;
                     if (!Array.isArray(t?.edges)) return !1;
                     const r = t.edges.filter((e => !(e => {
@@ -8476,7 +8365,7 @@ export const localScriptRules = {
                         return "string" == typeof t && t.includes(o);
                     })(e?.node)));
                     return r.length !== t.edges.length && (t.edges = r, !0);
-                }, {apply: we} = {
+                }, {apply: ge} = {
                     apply(e, t, r) {
                         const n = r[2]?.[0];
                         if (u(n, s)) try {
@@ -8490,7 +8379,7 @@ export const localScriptRules = {
                                     } catch {
                                         return e;
                                     }
-                                    const n = y.has(r), o = ue(r);
+                                    const n = y.has(r), o = we(r);
                                     return n || o ? (t = !0, JSON.stringify(r)) : e;
                                 }));
                                 return t ? r.join("\r\n") : e;
@@ -8502,30 +8391,30 @@ export const localScriptRules = {
                         } catch (e) {}
                         return Reflect.apply(e, t, r);
                     }
-                }, ge = {
-                    apply: we
+                }, he = {
+                    apply: ge
                 };
-                window.Function.prototype.call = f(window.Function.prototype.call, ge);
-                const {apply: he} = {
+                window.Function.prototype.call = f(window.Function.prototype.call, he);
+                const {apply: be} = {
                     apply: (e, t, r) => d.has(t) ? d.get(t) : Reflect.apply(e, t, r)
-                }, be = {
-                    apply: he
+                }, me = {
+                    apply: be
                 };
-                window.Function.prototype.toString = f(window.Function.prototype.toString, be), 
+                window.Function.prototype.toString = f(window.Function.prototype.toString, me), 
                 (() => {
                     const e = window.__rl_stub;
-                    if ("function" == typeof window.requireLazy && !Array.isArray(e)) return void I.forEach((([e, t]) => {
+                    if ("function" == typeof window.requireLazy && !Array.isArray(e)) return void U.forEach((([e, t]) => {
                         window.requireLazy(e, t);
                     }));
                     let t = Array.isArray(e) ? e : [];
-                    U(t);
+                    Z(t);
                     try {
                         Object.defineProperty(window, "__rl_stub", {
                             configurable: !0,
                             enumerable: !0,
                             get: () => t,
                             set(e) {
-                                t = e, U(e);
+                                t = e, Z(e);
                             }
                         });
                     } catch (e) {
@@ -8533,14 +8422,14 @@ export const localScriptRules = {
                     }
                 })();
             })();
-            Object.defineProperty(Window.prototype.toString, "59594aae5f1b6c8bf53baf0f39654bed", {
+            Object.defineProperty(Window.prototype.toString, "930bffb0d482a719b852e927db331073", {
                 value: e,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
         } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "59594aae5f1b6c8bf53baf0f39654bed" due to: ' + e);
+            console.error('Error executing AG js rule with uniqueId "930bffb0d482a719b852e927db331073" due to: ' + e);
         }
     },
     "(function(){var c=document.addEventListener;document.addEventListener=function(a,b,d,e){\"click\"!=a&&-1==b.toString().indexOf('about:blank')&&c(a,b,d,e)}.bind(document);})();": () => {
@@ -12821,6 +12710,182 @@ export const localScriptRules = {
             });
         } catch (t) {
             console.error('Error executing AG js rule with uniqueId "b359064aecc5f72fc55faa29f80a5052" due to: ' + t);
+        }
+    },
+    '(()=>{const e=Function.prototype.toString,t=Object.getOwnPropertyDescriptor,n=/^([\\w$]+)=>[\\w$]+\\(([\\w$]+),\\1\\)\\?\\2\\[\\1\\]:""$/,r=/^([\\w$]+)=>[\\w$]+\\([\\w$]+,\\1\\)$/,o=["get","set","value","writable","enumerable","configurable"],c=(e,n)=>Reflect.apply(t,Object,[e,n]),a={apply:(t,a,l)=>{try{const[t,a,p]=l;if(("H2"===a||"rm"===a)&&p&&"object"==typeof p){const u=(e=>{const t={};for(const n of o){const r=c(e,n);if(r){if(!("value"in r))return;t[n]=r.value}else if(n in e)return}return t})(p),i="H2"===a?n:r;if(u&&"function"==typeof u.value&&i.test(Reflect.apply(e,u.value,[]))){const e=(e,n,r)=>{try{const e=c(t,"Nm")?.value;if(("H2"===a&&("noadv"===r[0]||"testMess"===r[0])||"rm"===a&&"unhashstyle"===r[0])&&Array.isArray(e)&&["wpmods","wppbjs","unhashstyle","prebidConfig"].every(t=>e.includes(t))&&"function"==typeof c(t,"K6")?.value&&"function"==typeof c(t,"Xb")?.value)return"rm"===a||("noadv"===r[0]?"1":"no")}catch{}return Reflect.apply(e,n,r)};l[2]={...u,value:new Proxy(u.value,{apply:e})}}}}catch{}return Reflect.apply(t,a,l)}};window.Object.defineProperty=new Proxy(window.Object.defineProperty,a)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString["021784ef6764d9ad4ea3e16d935fce70"] === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = Object.getOwnPropertyDescriptor, r = /^([\w$]+)=>[\w$]+\(([\w$]+),\1\)\?\2\[\1\]:""$/, n = /^([\w$]+)=>[\w$]+\([\w$]+,\1\)$/, o = [ "get", "set", "value", "writable", "enumerable", "configurable" ], a = (e, r) => Reflect.apply(t, Object, [ e, r ]), c = {
+                    apply: (t, c, i) => {
+                        try {
+                            const [t, c, u] = i;
+                            if (("H2" === c || "rm" === c) && u && "object" == typeof u) {
+                                const l = (e => {
+                                    const t = {};
+                                    for (const r of o) {
+                                        const n = a(e, r);
+                                        if (n) {
+                                            if (!("value" in n)) return;
+                                            t[r] = n.value;
+                                        } else if (r in e) return;
+                                    }
+                                    return t;
+                                })(u), f = "H2" === c ? r : n;
+                                if (l && "function" == typeof l.value && f.test(Reflect.apply(e, l.value, []))) {
+                                    const e = (e, r, n) => {
+                                        try {
+                                            const e = a(t, "Nm")?.value;
+                                            if (("H2" === c && ("noadv" === n[0] || "testMess" === n[0]) || "rm" === c && "unhashstyle" === n[0]) && Array.isArray(e) && [ "wpmods", "wppbjs", "unhashstyle", "prebidConfig" ].every((t => e.includes(t))) && "function" == typeof a(t, "K6")?.value && "function" == typeof a(t, "Xb")?.value) return "rm" === c || ("noadv" === n[0] ? "1" : "no");
+                                        } catch {}
+                                        return Reflect.apply(e, r, n);
+                                    };
+                                    i[2] = {
+                                        ...l,
+                                        value: new Proxy(l.value, {
+                                            apply: e
+                                        })
+                                    };
+                                }
+                            }
+                        } catch {}
+                        return Reflect.apply(t, c, i);
+                    }
+                };
+                window.Object.defineProperty = new Proxy(window.Object.defineProperty, c);
+            })();
+            Object.defineProperty(Window.prototype.toString, "021784ef6764d9ad4ea3e16d935fce70", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "021784ef6764d9ad4ea3e16d935fce70" due to: ' + e);
+        }
+    },
+    '(()=>{const t=Function.prototype.toString,e={apply:(e,o,n)=>{try{const e=n[0];"function"==typeof e&&Reflect.apply(t,e,[]).includes("detected:")&&(n[0]=()=>{})}catch{}return Reflect.apply(e,o,n)}};window.Promise.prototype.then=new Proxy(window.Promise.prototype.then,e)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString.e156f86d52578dc755a18fbbeb4300cb === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = {
+                    apply: (t, o, r) => {
+                        try {
+                            const t = r[0];
+                            "function" == typeof t && Reflect.apply(e, t, []).includes("detected:") && (r[0] = () => {});
+                        } catch {}
+                        return Reflect.apply(t, o, r);
+                    }
+                };
+                window.Promise.prototype.then = new Proxy(window.Promise.prototype.then, t);
+            })();
+            Object.defineProperty(Window.prototype.toString, "e156f86d52578dc755a18fbbeb4300cb", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "e156f86d52578dc755a18fbbeb4300cb" due to: ' + e);
+        }
+    },
+    '(()=>{const t=Function.prototype.toString,e={apply:(e,r,o)=>{let p=r;try{Array.isArray(p)&&p.length>10&&p.length<30&&p.some(e=>"function"==typeof e&&Reflect.apply(t,e,[]).includes("ABDetector"))&&(p=[])}catch{}return Reflect.apply(e,p,o)}};window.Array.prototype.map=new Proxy(window.Array.prototype.map,e)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString["69dda5469d8e1df0b5d8bf3e5a5dee10"] === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = {
+                    apply: (t, r, o) => {
+                        let d = r;
+                        try {
+                            Array.isArray(d) && d.length > 10 && d.length < 30 && d.some((t => "function" == typeof t && Reflect.apply(e, t, []).includes("ABDetector"))) && (d = []);
+                        } catch {}
+                        return Reflect.apply(t, d, o);
+                    }
+                };
+                window.Array.prototype.map = new Proxy(window.Array.prototype.map, t);
+            })();
+            Object.defineProperty(Window.prototype.toString, "69dda5469d8e1df0b5d8bf3e5a5dee10", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "69dda5469d8e1df0b5d8bf3e5a5dee10" due to: ' + e);
+        }
+    },
+    '(()=>{const e=Function.prototype.toString,t=Object.getOwnPropertyDescriptor,n=new Set(["VP","w3","JW"]),o=/\\{return\\(.{1,5}\\)\\(\\)===.\\..\\}/,r=["get","set","value","writable","enumerable","configurable"],c=(e,n)=>Reflect.apply(t,Object,[e,n]),a=t=>Reflect.apply(e,t,[]),l=e=>void 0!==c(e,"toString"),i=e=>{try{window.localStorage.removeItem("WPadbd"),window.localStorage.removeItem("WPsad")}catch{}e(!1)},f={apply:(e,t,n)=>{try{if(!l(e)&&o.test(a(e)))return!1}catch{}return Reflect.apply(e,t,n)}},p={apply:(e,t,n)=>{const o=Reflect.apply(e,t,n);return"function"==typeof o?new Proxy(o,f):o}},u={apply:(e,t,o)=>{try{const e=o[1],t=o[2];if(("A"===e||n.has(e))&&t&&"object"==typeof t){const f=(e=>{const t={};for(const n of r){const o=c(e,n);if(o){if(!("value"in o))return;t[n]=o.value}else if(n in e)return}return t})(t);if(f&&"A"===e&&"function"==typeof f.value){const e=a(f.value);e.includes("WPadbd")&&e.includes("WPsad")&&e.includes("atfd_abd")&&(o[2]={...f,value:i})}else if(f&&"function"==typeof f.get&&!0===f.enumerable&&!0!==f.configurable&&!l(f.get)){const t=a(f.get);n.has(e)&&/^\\(\\)=>.$/.test(t)?o[2]={...f,get:()=>()=>!1}:"A"===e&&t.includes("()=>i")&&(o[2]={...f,get:new Proxy(f.get,p)})}}}catch{}return Reflect.apply(e,t,o)}};window.Object.defineProperty=new Proxy(window.Object.defineProperty,u)})();': () => {
+        try {
+            const e = "done";
+            if (Window.prototype.toString.be5e87ae32fe00affdffd8c8466b87b2 === e) return;
+            (() => {
+                const e = Function.prototype.toString, t = Object.getOwnPropertyDescriptor, r = new Set([ "VP", "w3", "JW" ]), n = /\{return\(.{1,5}\)\(\)===.\..\}/, o = [ "get", "set", "value", "writable", "enumerable", "configurable" ], c = (e, r) => Reflect.apply(t, Object, [ e, r ]), a = t => Reflect.apply(e, t, []), f = e => void 0 !== c(e, "toString"), i = e => {
+                    try {
+                        window.localStorage.removeItem("WPadbd"), window.localStorage.removeItem("WPsad");
+                    } catch {}
+                    e(!1);
+                }, l = {
+                    apply: (e, t, r) => {
+                        try {
+                            if (!f(e) && n.test(a(e))) return !1;
+                        } catch {}
+                        return Reflect.apply(e, t, r);
+                    }
+                }, u = {
+                    apply: (e, t, r) => {
+                        const n = Reflect.apply(e, t, r);
+                        return "function" == typeof n ? new Proxy(n, l) : n;
+                    }
+                }, d = {
+                    apply: (e, t, n) => {
+                        try {
+                            const e = n[1], t = n[2];
+                            if (("A" === e || r.has(e)) && t && "object" == typeof t) {
+                                const l = (e => {
+                                    const t = {};
+                                    for (const r of o) {
+                                        const n = c(e, r);
+                                        if (n) {
+                                            if (!("value" in n)) return;
+                                            t[r] = n.value;
+                                        } else if (r in e) return;
+                                    }
+                                    return t;
+                                })(t);
+                                if (l && "A" === e && "function" == typeof l.value) {
+                                    const e = a(l.value);
+                                    e.includes("WPadbd") && e.includes("WPsad") && e.includes("atfd_abd") && (n[2] = {
+                                        ...l,
+                                        value: i
+                                    });
+                                } else if (l && "function" == typeof l.get && !0 === l.enumerable && !0 !== l.configurable && !f(l.get)) {
+                                    const t = a(l.get);
+                                    r.has(e) && /^\(\)=>.$/.test(t) ? n[2] = {
+                                        ...l,
+                                        get: () => () => !1
+                                    } : "A" === e && t.includes("()=>i") && (n[2] = {
+                                        ...l,
+                                        get: new Proxy(l.get, u)
+                                    });
+                                }
+                            }
+                        } catch {}
+                        return Reflect.apply(e, t, n);
+                    }
+                };
+                window.Object.defineProperty = new Proxy(window.Object.defineProperty, d);
+            })();
+            Object.defineProperty(Window.prototype.toString, "be5e87ae32fe00affdffd8c8466b87b2", {
+                value: e,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (e) {
+            console.error('Error executing AG js rule with uniqueId "be5e87ae32fe00affdffd8c8466b87b2" due to: ' + e);
         }
     },
     '(()=>{const e=Promise.resolve({code:200}),t=()=>{},s=()=>({promise:e}),n=["init","add","remove","track","logEvent","identify","groupIdentify","setGroup","revenue","flush"],r=["getDeviceId","setDeviceId","getSessionId","setSessionId","getUserId","setUserId","setOptOut","setTransport","reset","extendSession"],o=()=>{const e={};return n.forEach(t=>{e[t]=s}),r.forEach(s=>{e[s]=t}),e},i=function(){},c=function(){return this};["add","append","clearAll","prepend","set","setOnce","unset","preInsert","postInsert","remove","setProductId","setQuantity","setPrice","setRevenue","setRevenueType","setEventProperties"].forEach(e=>{i.prototype[e]=c}),i.prototype.getUserProperties=()=>({}),i.prototype.getEventProperties=()=>({});const d=(t,s=[])=>{s.forEach(t=>{t.resolve?.(e)})},p=window.amplitude||{};Object.assign(p,o(),{createInstance:e=>{const t=o();return e&&p._iq&&(p._iq[e]=t),t},runQueuedFunctions:d,Identify:i,Revenue:i}),window.amplitude=p,p.invoked&&(d(0,p._q),p._q=[],Object.keys(p._iq||{}).forEach(e=>{const t=Object.assign(p._iq[e],o());d(0,t._q),t._q=[]}))})();': () => {
