@@ -27,6 +27,7 @@ runner. Release/deploy flows:
 | Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override and CWS rollout percentage |
 | Publish (beta + release) | `publish-release.yml` | merged `release-bump/*` PR / manual |
 | Filters auto-update + CWS/Edge auto-publish | `auto-build.yml` | schedule 12:00/17:00 UTC + manual |
+| Merged branch cleanup | `cleanup-merged-branch.yml` | pull_request: closed |
 
 A manual run of `prepare-release.yml` now shows the workflow name and the
 dispatch values in the Actions run list, e.g.
@@ -108,11 +109,25 @@ Workflow files:
   the release approval, deploy to static/stores, prepare the public GitHub
   Release draft, notify
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
+- `cleanup-merged-branch.yml` — deletes a merged PR head branch through
+  `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
+  unless it matches the keep-list. The caller overrides the shared default
+  (which keeps only `release*`, `hotfix*`, and exact `master`) with
+  `(release|hotfix|stable|archive|master$)`, so the `stable/*` release lines
+  and the frozen `archive/*` snapshots survive; `delete_branch_on_merge`
+  stays disabled for the same reason
 
 ## Required repository configuration
 
 The workflows depend on these repository settings. Missing values surface as
 mid-release runtime failures, so configure them before the first run.
+
+**Repository settings**:
+
+- `Settings → General → Pull Requests → Automatically delete head branches`
+  MUST stay disabled (`delete_branch_on_merge: false`).
+  `cleanup-merged-branch.yml` performs the cleanup with a keep-list instead;
+  the built-in setting cannot preserve release branches.
 
 **Variables** (`Settings → Secrets and variables → Actions → Variables`):
 
