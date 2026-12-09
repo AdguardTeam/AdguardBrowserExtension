@@ -52,6 +52,23 @@ export class UrlUtils {
     }
 
     /**
+     * Converts a domain name from {@link https://tools.ietf.org/html/rfc3492 Punycode}
+     * to the Unicode form shown to the user.
+     *
+     * @param domain Domain name.
+     *
+     * @returns Domain name in Unicode, or the domain name as is when it is not valid Punycode.
+     */
+    static toUnicode(domain: string): string {
+        try {
+            return punycode.toUnicode(domain);
+        } catch (e) {
+            // A URL parser can accept a label which is not valid Punycode.
+            return domain;
+        }
+    }
+
+    /**
      * Tries to extract host name from provided url and returns it, if found.
      *
      * @param url Url address.

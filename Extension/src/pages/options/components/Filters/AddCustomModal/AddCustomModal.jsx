@@ -32,6 +32,7 @@ import PropTypes from 'prop-types';
 
 import { messenger } from '../../../../services/messenger';
 import { translator } from '../../../../../common/translators/translator';
+import { reactTranslator } from '../../../../../common/translators/reactTranslator';
 import { logger } from '../../../../../common/logger';
 import { rootStore } from '../../../stores/RootStore';
 import { addMinDelayLoader } from '../../../../common/components/helpers';
@@ -64,6 +65,7 @@ const AddCustomModal = observer(({
     modalIsOpen,
     initialUrl,
     initialTitle,
+    website,
 }) => {
     const [isLoading, setLoading] = useState(false);
     const [customUrlToAdd, setCustomUrlToAdd] = useState(initialUrl);
@@ -191,6 +193,28 @@ const AddCustomModal = observer(({
         }
     };
 
+    /**
+     * Renders a notice which names the website whose subscription link opened
+     * the modal. A modal opened by the user from the options page has none.
+     *
+     * @returns Notice element, or `null` if the modal was not opened by a
+     * website link.
+     */
+    const renderWebsiteNotice = () => {
+        if (!website) {
+            return null;
+        }
+
+        return (
+            <div className={styles.websiteNotice}>
+                {reactTranslator.getMessage('options_add_custom_filter_modal_website_notice', {
+                    website,
+                    b: (text) => <b>{text}</b>,
+                })}
+            </div>
+        );
+    };
+
     const renderInputStep = () => (
         <ModalContentWrapper
             closeModalHandler={closeModal}
@@ -207,6 +231,7 @@ const AddCustomModal = observer(({
             )}
         >
             <form onSubmit={handleSendUrlToCheck}>
+                {renderWebsiteNotice()}
                 <AddCustomInput
                     autoFocus
                     placeholder={translator.getMessage('options_popup_url_placeholder')}
@@ -299,6 +324,7 @@ const AddCustomModal = observer(({
                 )}
             >
                 <form onSubmit={handleApproveWrapper}>
+                    {renderWebsiteNotice()}
                     <AddCustomInput
                         label={translator.getMessage('options_add_custom_filter_modal_filter_name')}
                         disabled={isLoading}
@@ -468,6 +494,7 @@ const AddCustomModal = observer(({
 AddCustomModal.propTypes = {
     closeModalHandler: PropTypes.func.isRequired,
     modalIsOpen: PropTypes.bool.isRequired,
+    website: PropTypes.string,
 };
 
 export { AddCustomModal };

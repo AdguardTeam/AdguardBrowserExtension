@@ -56,7 +56,13 @@ import {
     OPTIONS_OUTPUT,
 } from '../../../../../../constants';
 import { logger } from '../../../../common/logger';
-import { OptionsPageSections, getFiltersGroupPath } from '../../../../common/nav';
+import {
+    FILTERS_SUBSCRIBE_QUERY_PARAM,
+    FILTERS_TITLE_QUERY_PARAM,
+    FILTERS_WEBSITE_QUERY_PARAM,
+    OptionsPageSections,
+    getFiltersGroupPath,
+} from '../../../../common/nav';
 import { FilterUpdateService } from '../../../services/filter-update';
 import { ExtensionStore, ExtensionStoreResolver } from '../../../services/extension-store/extension-store-resolver';
 import { CustomFilterUtils } from '../../../../common/custom-filter-utils';
@@ -564,21 +570,32 @@ export abstract class PagesApiCommon {
      * Opens 'Add custom filter' modal window into settings page.
      * If the page has been already opened, reload it with new custom filter query params, passed from content script.
      *
+     * The dialog names the website whose subscription link the user clicked,
+     * so the host name of the sender's frame is passed along with the filter.
+     *
      * @param message - Content script message with custom filter data.
+     * @param sender - Sender with type {@link Runtime.MessageSender}.
      */
-    public openSettingsPageWithCustomFilterModal = async (message: AddFilteringSubscriptionMessage): Promise<void> => {
+    public openSettingsPageWithCustomFilterModal = async (
+        message: AddFilteringSubscriptionMessage,
+        sender: Runtime.MessageSender,
+    ): Promise<void> => {
         if (!this.shouldOpenSettingsPageWithCustomFilterModal()) {
             return;
         }
 
         const { url, title } = message.data;
 
-        // TODO: Use shared constants for the remaining query parameters
+        // Only the subscribe content script sends this message, and the browser
+        // sets the URL of its frame.
+        const website = UrlUtils.toUnicode(new URL(sender.url as string).hostname);
+
         let optionalPart = `#${getFiltersGroupPath(AntibannerGroupsId.CustomFiltersGroupId)}`;
         if (title) {
-            optionalPart += `&title=${title}`;
+            optionalPart += `&${FILTERS_TITLE_QUERY_PARAM}=${encodeURIComponent(title)}`;
         }
-        optionalPart += `&subscribe=${encodeURIComponent(url)}`;
+        optionalPart += `&${FILTERS_SUBSCRIBE_QUERY_PARAM}=${encodeURIComponent(url)}`;
+        optionalPart += `&${FILTERS_WEBSITE_QUERY_PARAM}=${encodeURIComponent(website)}`;
 
         const path = PagesApiCommon.getExtensionPageUrl(OPTIONS_OUTPUT, optionalPart);
 

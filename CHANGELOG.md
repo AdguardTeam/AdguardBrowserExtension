@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The *Add custom filter* dialog opened from a subscription link names the
+  website that asked to add the filter.
+
+### Fixed
+
+- Subscription and settings import links work only when the user clicks them:
+  a website can no longer open the *Add custom filter* dialog or start a
+  settings import on its own.
+- The *Add custom filter* dialog shows the full filter title from a
+  subscription link when the title contains `&`, `#` or `+`.
+- Subscription links with `%` in the filter URL open the *Add custom filter*
+  dialog with that URL.
+
 ## [5.6.2.9] - 2026-11-27
 
 [5.6.2.9]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.1...v5.6.2

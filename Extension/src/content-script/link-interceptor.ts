@@ -23,6 +23,9 @@
  * Shared initialisation logic for content scripts that handle custom protocol links
  * (e.g. `adguard:subscribe`, `adguard:import_user_configuration`).
  *
+ * The handler receives only events produced by the user: page scripts can
+ * dispatch `pointerdown` on their own links, and such events are ignored.
+ *
  * @param handler Pointer-down event handler to register.
  */
 export function initLinkInterceptor(handler: (event: PointerEvent) => void): void {
@@ -30,7 +33,13 @@ export function initLinkInterceptor(handler: (event: PointerEvent) => void): voi
         return;
     }
 
-    document.addEventListener('pointerdown', handler);
+    document.addEventListener('pointerdown', (event) => {
+        if (!event.isTrusted) {
+            return;
+        }
+
+        handler(event);
+    });
 }
 
 /**

@@ -49,3 +49,17 @@ describe('trimFilterFilepath', () => {
         expect(UrlUtils.trimFilterFilepath(path)).toEqual(expected);
     });
 });
+
+describe('toUnicode', () => {
+    it('converts a Punycode domain to Unicode', () => {
+        expect(UrlUtils.toUnicode('xn--e1afmkfd.xn--p1ai')).toBe('пример.рф');
+    });
+
+    it('returns an ASCII domain unchanged', () => {
+        expect(UrlUtils.toUnicode('lists.example.com')).toBe('lists.example.com');
+    });
+
+    it('returns the domain unchanged when a label is not valid Punycode', () => {
+        expect(UrlUtils.toUnicode('xn--zzzz.com')).toBe('xn--zzzz.com');
+    });
+});

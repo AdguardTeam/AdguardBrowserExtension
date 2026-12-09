@@ -18,14 +18,14 @@
  * along with AdGuard Browser Extension. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { type Page } from 'playwright';
+import { errors, type Page } from 'playwright';
 
 import { TEST_CASES_SITE_URL } from '../../data/constants';
 import type { TestFailDataEntry } from '../../data/filter-test-cases';
 import { isFirefoxTarget } from '../../targets';
 import { cancelExternalProtocolNavigation } from '../../utils/external-protocol-links';
 import { clickForTarget, clickWithFallback } from '../../utils/safe-click';
-import { WAIT_BLOCKER_TOGGLE_MS } from '../../utils/time-utils';
+import { WAIT_BLOCKER_TOGGLE_MS, WAIT_STANDARD_MS } from '../../utils/time-utils';
 
 const isFirefox = isFirefoxTarget();
 
@@ -64,16 +64,32 @@ export class AdguardTestCases {
 
     async clickSubscribeByTitle(testTitle: string): Promise<void> {
         const row = await this.waitForTestRow(testTitle);
-        if (isFirefox) {
-            // The content script intercepts abp:subscribe on pointerdown and the
-            // background opens the dialog in a new tab; Playwright's click() hangs on
-            // this element in Firefox, so the pointerdown is dispatched directly.
-            await row.locator('a.btn.subscribe').dispatchEvent('pointerdown', { button: 0, bubbles: true });
-        } else {
-            // The extension has already handled the link on pointerdown; the click
-            // itself must not reach an application registered for abp: links.
-            await this.page.evaluate(cancelExternalProtocolNavigation);
-            await row.locator('a.btn.subscribe').click();
+        const link = row.locator('a.btn.subscribe');
+
+        // The extension handles the link on pointerdown; the click itself must
+        // not reach an application registered for abp: links.
+        await this.page.evaluate(cancelExternalProtocolNavigation);
+
+        if (!isFirefox) {
+            await link.click();
+
+            return;
+        }
+
+        // The extension reacts only to the user's press, so the link needs a
+        // real click. In Firefox, Playwright's click() does not resolve on this
+        // link: the background opens the dialog in a new tab on pointerdown.
+        // The trial click waits until the link can be clicked, so the timeout
+        // of the real click covers only that hang and is not an error: the
+        // caller waits for the dialog tab.
+        await link.click({ trial: true });
+
+        try {
+            await link.click({ force: true, timeout: WAIT_STANDARD_MS });
+        } catch (error) {
+            if (!(error instanceof errors.TimeoutError)) {
+                throw error;
+            }
         }
     }
 

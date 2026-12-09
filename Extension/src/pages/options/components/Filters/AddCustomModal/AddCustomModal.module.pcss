@@ -7,6 +7,30 @@
     }
 }
 
+.websiteNotice {
+    position: relative;
+    margin-bottom: 24px;
+    padding-left: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 3px;
+        border-radius: 1.5px;
+        background-color: var(--stroke-icons-attention-icon-default);
+    }
+
+    b {
+        font-weight: 600;
+    }
+}
+
 .filterInfo {
     font-size: 16px;
     line-height: 24px;
