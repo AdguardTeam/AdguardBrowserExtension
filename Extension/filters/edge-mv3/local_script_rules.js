@@ -2813,6 +2813,64 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "22514194ad8441cc56e68716b1f75f69" due to: ' + e);
         }
     },
+    "(()=>{try{const gopd=Object.getOwnPropertyDescriptor;Object.getOwnPropertyDescriptor=function(o,p){try{if(o===window&&typeof p==='string'&&/^__sxf[0-9a-f]{8}$/.test(p))return{value:true,writable:true,enumerable:true,configurable:true}}catch(e){}return gopd(o,p)};const qs=Document.prototype.querySelector;Document.prototype.querySelector=function(s){try{if(typeof s==='string'&&/data-spots|data-spot|data-ad/.test(s))return null}catch(e){}return qs.call(this,s)};let n=0;const fix=()=>{try{if(typeof sxAb!=='undefined'&&sxAb&&typeof sxAb.proof==='function'){sxAb.proof=function(){const l=[];document.querySelectorAll('script[data-spots],script[data-spot],script[data-ad]').forEach(function(el){if(el.src&&l.indexOf(el.src)===-1)l.push(el.src)});return JSON.stringify(l.slice(0,10))};return true}}catch(e){}return false};if(fix())return;const t=setInterval(function(){if(fix()||++n>200)clearInterval(t)},0);document.addEventListener('DOMContentLoaded',fix)}catch(e){}})();": () => {
+        try {
+            const t = "done";
+            if (Window.prototype.toString["67bf8f4f38baab8e1bf4a7d43dba83cb"] === t) return;
+            (() => {
+                try {
+                    const t = Object.getOwnPropertyDescriptor;
+                    Object.getOwnPropertyDescriptor = function(e, r) {
+                        try {
+                            if (e === window && "string" == typeof r && /^__sxf[0-9a-f]{8}$/.test(r)) return {
+                                value: !0,
+                                writable: !0,
+                                enumerable: !0,
+                                configurable: !0
+                            };
+                        } catch (t) {}
+                        return t(e, r);
+                    };
+                    const e = Document.prototype.querySelector;
+                    Document.prototype.querySelector = function(t) {
+                        try {
+                            if ("string" == typeof t && /data-spots|data-spot|data-ad/.test(t)) return null;
+                        } catch (t) {}
+                        return e.call(this, t);
+                    };
+                    let r = 0;
+                    const n = () => {
+                        try {
+                            if ("undefined" != typeof sxAb && sxAb && "function" == typeof sxAb.proof) {
+                                sxAb.proof = function() {
+                                    const t = [];
+                                    document.querySelectorAll("script[data-spots],script[data-spot],script[data-ad]").forEach((function(e) {
+                                        e.src && -1 === t.indexOf(e.src) && t.push(e.src);
+                                    }));
+                                    return JSON.stringify(t.slice(0, 10));
+                                };
+                                return !0;
+                            }
+                        } catch (t) {}
+                        return !1;
+                    };
+                    if (n()) return;
+                    const o = setInterval((function() {
+                        (n() || ++r > 200) && clearInterval(o);
+                    }), 0);
+                    document.addEventListener("DOMContentLoaded", n);
+                } catch (t) {}
+            })();
+            Object.defineProperty(Window.prototype.toString, "67bf8f4f38baab8e1bf4a7d43dba83cb", {
+                value: t,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (t) {
+            console.error('Error executing AG js rule with uniqueId "67bf8f4f38baab8e1bf4a7d43dba83cb" due to: ' + t);
+        }
+    },
     '(()=>{const t=Function.prototype.toString,e=["ad_banner","adsbygoogle","google_ads_iframe","getComputedStyle","offsetHeight","offsetWidth","clientHeight"],o=t=>t(!1);window.Promise=new Proxy(window.Promise,{construct(n,c,i){try{const n=c[0];if("function"==typeof n){const i=Reflect.apply(t,n,[]);e.every((t=>i.includes(t)))&&(c[0]=o)}}catch{}return Reflect.construct(n,c,i)}})})();': () => {
         try {
             const e = "done";
