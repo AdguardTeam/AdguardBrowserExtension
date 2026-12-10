@@ -1,13 +1,16 @@
 name: E2E tests
 
 # Self-contained end-to-end tests (Chrome MV2, Chrome MV3, Firefox MV2).
-# Slow — runs as a separate workflow.
+# Slow, so `ci.yml` calls it from the `e2e` job.
 
 on:
-  pull_request:
+  workflow_call:
 
+# Distinct from the caller's group in ci.yml. In a called workflow
+# `github.workflow` is the caller's name, so the previous expression
+# matched the top-level ci.yml group and the caller cancelled itself.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
