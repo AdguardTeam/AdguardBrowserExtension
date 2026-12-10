@@ -97,6 +97,14 @@ rules:
    and to which targets. Each browser's static deploy has its own environment,
    so static files of one browser are deployed without the others.
 
+The `build` job prints the release contents before the approval: the
+`Release contents` and `Changelog` annotations plus a run summary with the
+manifest version, channel, repository and release files. The `Release notes`
+annotation (the first lines of the changelog section) appears only when that
+section has text; many sections hold only the compare-link line. Read them
+before approving; a failure of that step stops the release before the approval
+is requested.
+
 The GitHub Release draft waits for neither step. The private GitHub Release
 never exists without the `release-approval` approval (it depends on the
 `approve-release` job). The complete list of environments is in
@@ -350,6 +358,9 @@ variants are noted.
 
 ## Troubleshooting
 
+- **The approval never starts and the `build` job shows a failed `Show release
+  contents` step.** The reporting step fails closed on purpose, so no approval
+  happens without it. Fix the failing command and re-run the workflow.
 - **Standalone signing times out (15 min).** This is expected when Mozilla
   takes longer than the job's `timeout-minutes: 15`. It does **not** affect AMO.
   Re-run the `publish-release.yml` run after signing completes; it will pick up

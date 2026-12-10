@@ -237,6 +237,143 @@ jobs:
             echo '__NOTES_EOF__'
           } >> "$GITHUB_OUTPUT"
 
+      # Show the reviewer what the release contains. The `approve-release` job
+      # needs this one and waits for the `release-approval` environment
+      # approval, so the annotations and the job summary are visible before
+      # anyone approves. Values arrive via `env:` so tag- and
+      # changelog-derived strings are never interpolated into the shell. An
+      # empty changelog section only drops the excerpt; the step still
+      # succeeds. A real failure stops the release on purpose: an approval must
+      # not proceed without the annotations.
+      - name: Show release contents
+        env:
+          PRODUCT: AdGuard Browser Extension
+          SOURCE_REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+          CHANNEL: ${{ needs.resolve-version.outputs.channel }}
+          CHANGELOG_SECTION: ${{ needs.resolve-version.outputs.notes }}
+          CHANGELOG_PATH: CHANGELOG.md
+        run: |
+          set -euo pipefail
+
+          # Escape a value for a GitHub workflow command: a raw `%`, CR or LF
+          # would truncate or corrupt the annotation.
+          escape_wf() {
+            local value="$1"
+            value="${value//'%'/%25}"
+            value="${value//$'\r'/%0D}"
+            value="${value//$'\n'/%0A}"
+            printf '%s' "$value"
+          }
+
+          tag="${TAG:-unknown}"
+          # The stores receive the four-component manifest version of the built
+          # extension, which the tag hides on a release. Read it from the staged
+          # build.txt (`version=major.minor.patch.build`) instead of re-deriving
+          # it from package.json: it cannot disagree with the artifact.
+          manifest="$(sed -n 's/^version=//p' staged/static-chrome/build.txt 2>/dev/null || true)"
+          if [ -z "$manifest" ]; then
+            echo "::warning::Cannot read the manifest version from staged/static-chrome/build.txt; reporting without it"
+            manifest="unknown"
+          fi
+          # The tag is created by the `tag` job, after this one, so link the
+          # changelog by release commit instead: it always exists, and it is
+          # exactly the tree that is being released. The checkout always has a
+          # HEAD; the fallback only keeps this reporting step from failing the
+          # build on a broken git lookup.
+          commit="$(git rev-parse --verify -q HEAD || true)"
+          commit="${commit:-${GITHUB_SHA}}"
+          changelog_url="${GITHUB_SERVER_URL:-https://github.com}/${SOURCE_REPO}/blob/${commit}/${CHANGELOG_PATH}"
+
+          # On beta, the Firefox standalone and AMO packages are built and
+          # staged by build-firefox-standalone and build-firefox-amo-beta, in
+          # their own jobs; the list below can only cover this job.
+          if [ "$CHANNEL" = 'beta' ]; then
+            coverage="Chromium, Edge and Opera artifacts produced by this job; Firefox beta artifacts come from build-firefox-standalone and build-firefox-amo-beta"
+          else
+            coverage="all channel artifacts, produced by this job"
+          fi
+
+          release_files=""
+          if [ -d staged ]; then
+            # One copy per deploy target; drop the AMO reviewer notes
+            # (approval-notes.txt, generated in tools/ci/archive-source.sh):
+            # they go to Mozilla as the approval_notes field, not to users.
+            release_files="$(cd staged && find . -type f ! -name 'approval-notes.txt' | sed 's#^\./##' | sort)"
+          fi
+          file_count="$(printf '%s\n' "$release_files" | awk 'NF' | wc -l | tr -d ' ')"
+          files_inline="$(printf '%s\n' "$release_files" | awk 'NF' | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+
+          # The generated `### Standalone builds` block (STANDALONE_BUILDS_SECTION
+          # in tools/release/changelog.ts) that `resolve-version` appends to the
+          # release-channel notes is not changelog content, and the compare-link
+          # definition (formatCompareLink) that `prepare-release` adds is a
+          # reference, not a note. Drop both before the excerpt, and keep the
+          # patterns in sync with those two symbols.
+          notes="$(sed -e '/^### Standalone builds$/,$d' -e '/^\[[^]]*\]: https:\/\//d' <<< "${CHANGELOG_SECTION:-}")"
+          # Content lines shown in the excerpt.
+          excerpt_lines=12
+          # Count the content lines; read the input whole so the writer is
+          # never killed by SIGPIPE under `set -o pipefail`.
+          section_lines="$(awk 'NF { n++ } END { print n + 0 }' <<< "$notes")"
+          # Keep the first `excerpt_lines` content lines with their blank
+          # lines. Trailing blanks are held back so the `…` marker does not
+          # follow an empty line.
+          excerpt="$(awk -v limit="$excerpt_lines" '
+            NF { n++; if (n > limit) exit }
+            { if (NF) { printf "%s", hold; print; hold = "" } else { hold = hold $0 "\n" } }
+          ' <<< "$notes")"
+          if [ "$section_lines" -gt "$excerpt_lines" ]; then
+            excerpt="${excerpt}"$'\n'"…"
+          fi
+          excerpt_inline="$(printf '%s' "$excerpt" | tr '\n' ' ')"
+
+          echo "::notice title=Release contents::$(escape_wf "${manifest} (${tag}, ${CHANNEL}) | ${PRODUCT} | ${SOURCE_REPO} | release files from this job: ${files_inline:-none}")"
+          if [ -n "$excerpt_inline" ]; then
+            echo "::notice title=Release notes::$(escape_wf "$excerpt_inline")"
+          fi
+          echo "::notice title=Changelog::$(escape_wf "$changelog_url")"
+
+          {
+            echo "### Release contents"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Manifest version | \`${manifest}\` |"
+            echo "| Tag | \`${tag}\` |"
+            echo "| Channel | \`${CHANNEL}\` |"
+            echo "| Repository | \`${SOURCE_REPO}\` |"
+            echo "| Release commit | \`${commit}\` |"
+            echo "| Approval | \`release-approval\` environment |"
+            echo "| Not gated | \`tag\` (git tag push) completes before the approval; \`build-firefox-standalone\` (AMO signing on beta), \`build-firefox-amo-beta\` (AMO beta package), \`create-release\` (public draft) and \`attach-firefox-assets-beta\` on beta run without the approval (job graph: this file) |"
+            echo "| Coverage | ${coverage} |"
+            echo ""
+            echo "Staged files by deploy target (${file_count}):"
+            echo ""
+            echo '```'
+            if [ -n "$release_files" ]; then
+              printf '%s\n' "$release_files"
+            else
+              echo "(none)"
+            fi
+            echo '```'
+            echo ""
+            if [ -n "$excerpt" ]; then
+              echo "#### What is in this release"
+              echo ""
+              # Render the changelog literally: a heading, table, link or HTML
+              # line from it must not restructure this summary.
+              echo '`````text'
+              printf '%s\n' "$excerpt"
+              echo '`````'
+              echo ""
+            else
+              echo "_No changelog entries for this version._"
+              echo ""
+            fi
+            echo "[Full CHANGELOG.md at ${commit:0:12}](${changelog_url})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload static Chrome artifact
         uses: actions/upload-artifact@v7
         with:
