@@ -308,3 +308,43 @@ jobs:
       - name: Check integration tests exit code
         shell: bash
         run: bash tools/ci/check-exit-code.sh output/integration-tests/exit-code.txt "Integration tests"
+
+  # E2E runs as part of CI through the reusable e2e.yml, so one aggregate
+  # check covers the whole suite. The reusable workflow keeps its own job,
+  # runner, concurrency, and report artifact.
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    secrets: inherit
+  # Aggregate gate required by the organization ruleset. `if: always()`
+  # makes it report a final conclusion even when an upstream job fails, and
+  # it fails unless every job succeeded, so a skipped job (a called workflow
+  # that did not run) blocks the merge.
+  all-tests-passed:
+    needs:
+      - lint
+      - unit-tests
+      - dev-build
+      - chrome-crx
+      - bundle-size
+      - integration-tests
+      - e2e
+    if: always()
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verify all required jobs succeeded
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const needs = ${{ toJSON(needs) }};
+            const bad = Object.entries(needs)
+              .filter(([, v]) => v.result !== 'success')
+              .map(([k, v]) => `  - ${k}: ${v.result ?? '(no result)'}`);
+            if (bad.length > 0) {
+              core.setFailed(`Jobs that did not succeed:\n${bad.join('\n')}`);
+            } else {
+              core.info('All required CI jobs passed.');
+            }
+
