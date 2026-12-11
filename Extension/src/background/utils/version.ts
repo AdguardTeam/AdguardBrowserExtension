@@ -57,11 +57,13 @@ export class Version {
                 throw new Error(`Can not parse ${version}. Leading zeros are not allowed in the version parts`);
             }
 
-            if (Number.isNaN(Number.parseInt(part, 10))) {
+            const parsedPart = Number(part);
+
+            if (!/^\d+$/.test(part) || !Number.isFinite(parsedPart)) {
                 throw new Error(`Can not parse '${version}' string`);
             }
 
-            this.data[i] = Math.max(Number(part), 0);
+            this.data[i] = parsedPart;
         }
     }
 
@@ -79,7 +81,12 @@ export class Version {
             const leftPart = this?.data?.[i];
             const rightPart = version?.data?.[i];
 
-            if (typeof leftPart !== 'number' || typeof rightPart !== 'number') {
+            if (
+                typeof leftPart !== 'number'
+                || typeof rightPart !== 'number'
+                || Number.isNaN(leftPart)
+                || Number.isNaN(rightPart)
+            ) {
                 throw new Error('Can not compare versions');
             }
 

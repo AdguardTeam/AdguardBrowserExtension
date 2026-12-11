@@ -1185,3 +1185,68 @@ describe('CustomFilterApi.updateFilter — Last-Modified header persisted on upd
         expect(versionData!.lastUpdateTime).toBe(expectedTimestamp);
     });
 });
+
+describe('CustomFilterApi.updateFilter — non-numeric version suffixes', () => {
+    const initialFilter = `! Title: Test Filter
+! Version: 20261124035927-7554399
+!
+||ads.example.com^`;
+
+    const updatedFilter = `! Title: Test Filter
+! Version: 20261211155853-c261015
+!
+||ads.example.com^
+||tracker.example.org^`;
+
+    it('updates via checksum when version has a hyphenated suffix and skips unchanged downloads', async () => {
+        const filterId = await createTestFilter(initialFilter);
+
+        const initialMeta = customFilterMetadataStorage.getById(filterId);
+        expect(initialMeta?.checksum).toEqual(expect.any(String));
+
+        vi.spyOn(FiltersDownloader, 'downloadWithRaw')
+            .mockResolvedValue(downloadResult(updatedFilter));
+
+        const updated = await CustomFilterApi.updateFilter({
+            filterId,
+            ignorePatches: true,
+        });
+
+        expect(updated).not.toBeNull();
+        expect(updated?.version).toBe('20261211155853-c261015');
+        expect(updated?.checksum).toEqual(expect.any(String));
+        expect(updated?.checksum).not.toBe(initialMeta?.checksum);
+        expect(await FiltersStoragesAdapter.getOriginal(filterId)).toBe(updatedFilter);
+
+        // Subsequent check with identical content should be treated as up to date.
+        const unchanged = await CustomFilterApi.updateFilter({
+            filterId,
+            ignorePatches: true,
+        });
+        expect(unchanged).toBeNull();
+    });
+
+    it('recovers filters previously stored with hyphenated version and null checksum', async () => {
+        const filterId = await createTestFilter(initialFilter);
+
+        // Simulate pre-fix storage state where Version accepted the hyphenated string and skipped checksum.
+        const storedMeta = customFilterMetadataStorage.getById(filterId)!;
+        customFilterMetadataStorage.set({
+            ...storedMeta,
+            checksum: null,
+        });
+
+        vi.spyOn(FiltersDownloader, 'downloadWithRaw')
+            .mockResolvedValue(downloadResult(updatedFilter));
+
+        const updated = await CustomFilterApi.updateFilter({
+            filterId,
+            ignorePatches: true,
+        });
+
+        expect(updated).not.toBeNull();
+        expect(updated?.version).toBe('20261211155853-c261015');
+        expect(updated?.checksum).toEqual(expect.any(String));
+        expect(await FiltersStoragesAdapter.getOriginal(filterId)).toBe(updatedFilter);
+    });
+});
