@@ -279,3 +279,60 @@ jobs:
       - name: Check integration tests exit code
         shell: bash
         run: bash tools/ci/check-exit-code.sh output/integration-tests/exit-code.txt "Integration tests"
+
+  # E2E runs as part of CI through the reusable e2e.yml, so one aggregate
+  # check covers the whole suite. The reusable workflow keeps its own job,
+  # runner, concurrency, and report artifact.
+  e2e:
+    # Pull requests only. Every other event (push, workflow_dispatch, schedule)
+    # skips this job: E2E is slow and a post-merge run adds no gate value. The
+    # aggregate below accepts the skip for any event that is not a pull
+    # request, and requires a success on a pull request.
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/e2e.yml
+
+  # Aggregate gate required by the organization ruleset. `if: always()`
+  # makes it report a final conclusion even when an upstream job fails. Every
+  # job must be `success`; a skipped or missing job fails the gate, with one
+  # exception: `e2e` is skipped on any event that is not a pull request (see
+  # its `if:` above), and that skip is accepted.
+  all-tests-passed:
+    needs:
+      - lint
+      - unit-tests
+      - dev-build
+      - chrome-crx
+      - integration-tests
+      - e2e
+    if: always()
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verify all required jobs succeeded
+        uses: actions/github-script@v8
+        with:
+          script: |
+            // Reject anything that is not a clean "success": failure,
+            // cancellation, "skipped", or a missing result. The only accepted
+            // skip is `e2e` on an event that is not a pull request.
+            const needs = ${{ toJSON(needs) }};
+            // E2E runs on pull requests only. On a push it is skipped by
+            // design, and that skip must not fail the gate; on a pull
+            // request the job is required like every other one.
+            const eventName = '${{ github.event_name }}';
+            const bad = Object.entries(needs)
+              .filter(([name, job]) => {
+                if (eventName !== 'pull_request' && name === 'e2e' && job.result === 'skipped') {
+                  return false;
+                }
+                return job.result !== 'success';
+              })
+              .map(([k, v]) => `  - ${k}: ${v.result ?? '(no result)'}`);
+            if (bad.length > 0) {
+              core.setFailed(`Jobs that did not succeed:\n${bad.join('\n')}`);
+            } else {
+              core.info('All required CI jobs passed.');
+            }
+

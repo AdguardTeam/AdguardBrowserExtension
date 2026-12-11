@@ -23,7 +23,7 @@ runner. Release/deploy flows:
 | Flow | Workflow | Path |
 | --- | --- | --- |
 | PR checks + QA builds | `ci.yml` | pull_request / push to master |
-| E2E tests | `e2e.yml` | pull_request |
+| E2E tests (pull requests only) | `e2e.yml` | `workflow_call` from `ci.yml` (`e2e` job) |
 | Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override and CWS rollout percentage |
 | Publish (beta + release) | `publish-release.yml` | merged `release-bump/*` PR / manual |
 | Filters auto-update + CWS/Edge auto-publish | `auto-build.yml` | schedule 12:00/17:00 UTC + manual |

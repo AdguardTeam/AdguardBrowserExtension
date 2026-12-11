@@ -281,8 +281,11 @@ The image also preinstalls geckodriver at `/opt/geckodriver` and exposes it via
 GitHub releases during a run; set `E2E_GECKODRIVER_BIN=/path/to/geckodriver` to
 use a specific driver locally.
 
-Browser E2E tests are wired to a separate workflow (`e2e.yml`) because they
-run slower than unit and integration tests.
+Browser E2E tests live in `e2e.yml`, a reusable workflow that `ci.yml` calls
+from the `e2e` job. That job runs on pull requests only: a push or a manual
+dispatch skips it, and `all-tests-passed` accepts that skip. On a pull request
+a failing E2E run fails the gate. E2E still runs as its own job because it is
+slower than unit and integration tests.
 
 ### Nightly E2E tests
 
