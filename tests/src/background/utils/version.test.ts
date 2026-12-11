@@ -59,6 +59,11 @@ describe('version', () => {
             createFoundEmptyPartCase('.1.2'),
             createCannotParseCase('test'),
             createCannotParseCase('1.test.2.1'),
+            createCannotParseCase('20261124035927-7554399'),
+            createCannotParseCase('1.2.3-beta'),
+            createCannotParseCase('1.2a.3'),
+            createCannotParseCase('-1.0.0'),
+            createCannotParseCase('1e2'),
             createCannotParseLeadingZero('01.1.2'),
         ];
 
@@ -97,5 +102,13 @@ describe('version', () => {
         const expectedErrorMessage = 'Can not compare versions';
 
         expect(() => version.compare(invalidVersion)).toThrow(expectedErrorMessage);
+    });
+
+    it('throws error, if version data contains NaN', () => {
+        const version = new Version('1.2.3.4');
+        const invalidVersion = new Version('1.2.3.4');
+        invalidVersion.data[0] = Number.NaN;
+
+        expect(() => version.compare(invalidVersion)).toThrow('Can not compare versions');
     });
 });
