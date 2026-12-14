@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [5.6.3.10] - 2026-12-14
+## [5.6.3.11-beta] - 2026-12-14
 
 ### Added
 
@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Subscription links with `%` in the filter URL open the *Add custom filter*
   dialog with that URL.
 
-[5.6.3.10]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.2...v5.6.3
+[5.6.3.11-beta]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.2...v5.6.3-beta.11
 
 ## [5.6.2.9] - 2026-11-27
 
