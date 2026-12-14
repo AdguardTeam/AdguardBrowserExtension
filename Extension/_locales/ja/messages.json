@@ -76,7 +76,7 @@
         "message": "フィルタタグ"
     },
     "options_filters_filter_disabled_as_unused": {
-        "message": "未使用のためオフになりました",
+        "message": "未使用として自動的にオフにされています",
         "description": "Status under a language filter in the filter list: the extension turned the filter off automatically because no websites in its languages were visited for a long time."
     },
     "options_filters_back_button": {
@@ -126,6 +126,10 @@
     },
     "options_add_custom_filter_modal_error_html_content": {
         "message": "URLはフィルタリストではなくウェブページを返しました。フィルタファイルへの直接リンクを指定してください。"
+    },
+    "options_add_custom_filter_modal_website_notice": {
+        "message": "<b>%website%<\/b> がこのフィルタを追加しようとしています。このウェブサイトを信頼できる場合のみ追加してください。",
+        "description": "Notice in the Add custom filter dialog opened by a subscription link on a website. %website% is the host name of that website, e.g. example.org."
     },
     "options_add_custom_filter_modal_add_button": {
         "message": "追加する"
@@ -804,11 +808,11 @@
         "message": "ウェブサイトの言語を検出し、適切なフィルタを有効にします。"
     },
     "options_auto_disabled_one_filter_notification": {
-        "message": "%filter_name% は未使用のためオフになりました。これにより、よく使うフィルタ用の空きが確保されます",
+        "message": "%filter_name% は未使用としてオフにされました。これにより、よく使われるフィルタ用に空きが確保されます。",
         "description": "Snackbar shown for one language filter automatically disabled as unused. %filter_name% is its display name."
     },
     "options_auto_disabled_multiple_filters_notification": {
-        "message": "| %count% 個の言語フィルタが未使用のためオフになりました。これにより、よく使うフィルタ用の空きが確保されます",
+        "message": "| %count%個の言語フィルタが未使用として自動的にオフになりました。これにより、よく使われるフィルタ用に空きが確保されます。",
         "description": "Aggregated snackbar for automatically disabled language filters. %count% is the number of distinct filters. WARNING: correct number of plural forms is required. Plural forms are separated by pipes."
     },
     "options_auto_disabled_filters_review": {
@@ -1221,17 +1225,17 @@
         "message": "「AdGuard URL追跡防止フィルタ」を使ってページのURLから追跡パラメーターを取り除きます。"
     },
     "options_block_fingerprinting_title": {
-        "message": "フィンガープリントをブロック"
+        "message": "フィンガープリンティングをブロック"
     },
     "options_block_fingerprinting_desc": {
-        "message": "隠し画像をわずかに変更することで、ウェブサイトがお使いのブラウザやデバイスを特定するのを防ぎます"
+        "message": "隠し画像をわずかに変更することで、ウェブサイトがお使いのブラウザやデバイスを特定するのを防ぎます。"
     },
     "options_block_fingerprinting_developer_mode_required": {
-        "message": "フィンガープリントのブロックにはブラウザの権限が必要です。<b>デベロッパモード<\/b>をオンにするには、ブラウザの<settings-link>拡張機能設定<\/settings-link>を開いてください",
+        "message": "フィンガープリンティングのブロックにはブラウザの権限が必要です。<b>デベロッパモード<\/b>をオンにするには、ブラウザの<settings-link>拡張機能設定<\/settings-link>を開いてください。",
         "description": "Note: <settings-link> is just an <a> tag, so it would be rendered as a link."
     },
     "options_block_fingerprinting_allow_user_scripts_required": {
-        "message": "フィンガープリントのブロックにはブラウザの権限が必要です。<b>ユーザースクリプトを許可する<\/b>をオンにするには、ブラウザの<settings-link>拡張機能設定<\/settings-link>を開いてください",
+        "message": "フィンガープリンティングのブロックにはブラウザの権限が必要です。ブラウザの<settings-link>拡張機能設定<\/settings-link>で<b>「ユーザースクリプトを許可する」<\/b>を有効にしてください。",
         "description": "Note: <settings-link> is just an <a> tag, so it would be rendered as a link."
     },
     "options_block_known_trackers_title": {

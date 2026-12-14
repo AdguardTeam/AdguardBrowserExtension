@@ -9,23 +9,23 @@ importers:
   .:
     dependencies:
       '@adguard/agtree':
-        specifier: 4.4.0
-        version: 4.4.0
+        specifier: 5.0.1
+        version: 5.0.1
       '@adguard/dnr-converter':
-        specifier: 2.1.1
-        version: 2.1.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)
+        specifier: 3.0.1
+        version: 3.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)
       '@adguard/filters-downloader':
         specifier: 3.0.1
         version: 3.0.1
       '@adguard/logger':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 3.0.0
+        version: 3.0.0
       '@adguard/rules-editor':
         specifier: 2.0.4
         version: 2.0.4(@codemirror/commands@6.10.3)(@codemirror/language@6.12.3)(@codemirror/search@6.7.0)(@codemirror/state@6.6.0)(@codemirror/view@6.43.0)(@lezer/highlight@1.2.3)(vscode-oniguruma@2.0.1)
       '@adguard/scriptlets':
-        specifier: 2.6.0
-        version: 2.6.0
+        specifier: 3.0.1
+        version: 3.0.1
       '@adguard/text-encoding':
         specifier: 0.8.3
         version: 0.8.3
@@ -33,11 +33,11 @@ importers:
         specifier: 2.0.1
         version: 2.0.1
       '@adguard/tsurlfilter':
-        specifier: 6.1.0
-        version: 6.1.0
-      '@adguard/tswebextension':
         specifier: 7.0.1
-        version: 7.0.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)
+        version: 7.0.1
+      '@adguard/tswebextension':
+        specifier: 8.0.1
+        version: 8.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)
       '@codemirror/commands':
         specifier: 6.10.3
         version: 6.10.3
@@ -166,14 +166,14 @@ importers:
         version: 3.4.0(zod@3.24.4)
     devDependencies:
       '@adguard/dnr-rulesets':
-        specifier: ~6.1.20261203005515
-        version: 6.1.20261203005515(typescript@5.6.3)
+        specifier: ~7.0.20261214072853
+        version: 7.0.20261214072853(typescript@5.6.3)
       '@adguard/eslint-plugin-logger-context':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 2.0.0
+        version: 2.0.0
       '@adguard/re2-wasm':
-        specifier: 1.2.0
-        version: 1.2.0
+        specifier: 1.3.0
+        version: 1.3.0
       '@csstools/postcss-global-data':
         specifier: 4.0.0
         version: 4.0.0(postcss@8.4.49)
@@ -456,38 +456,37 @@ importers:
 
 packages:
 
-  '@adguard/agtree@4.4.0':
-    resolution: {integrity: sha512-AohAFfgkPlbvFKif0x3UQJDOM5CmnBgL6lDX/OTDuWqDWnDM0oa4i54lINq4omO9dsXOtySkc1fogyVTQYCS8w==}
-    engines: {node: '>=22'}
+  '@adguard/agtree@5.0.1':
+    resolution: {integrity: sha512-GxkOUX8JSZD6OZYqAgQYM1Kt1Czq0i1s/1zPDiRV6nz8GOgOpppZM8qrRSZQqktM2YX15+CDZhaAzqw3BrK0GQ==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
   '@adguard/assistant@4.4.13':
     resolution: {integrity: sha512-ATeccs1PSWg9yoqN/4SZ1L2UfTgEN375WEGw4uhHXVllPbjJkSjsr9Rk6tsRb6IvZT9YNOAP3R/kQfc0/opLbA==}
 
-  '@adguard/css-tokenizer@1.2.0':
-    resolution: {integrity: sha512-cUj5j/AU5z/T4//5M6KnIJBpykAY4QbDsoiQ2DaWX/r2XkepMkTb8DhIbUHJD/QLGEyLeQLpi+nlxAgf4NTRRQ==}
-
-  '@adguard/css-tokenizer@1.3.0':
-    resolution: {integrity: sha512-0i5TNN4P34KbJGtPg5+ul9JNnw+MuOwd2oCjqFaQydaxzNpTr8dbMIS4fVTZNcvMgb6/GN/y/7/wmWRdcjo/7A==}
+  '@adguard/css-tokenizer@2.0.0':
+    resolution: {integrity: sha512-iT8U3sHK3BiI6azwfizkoCvoNG7aUJv87KgaNxGpbOdCyu4M2eZi7tIPmGKe9LHtGiZk/a7x7cBJGzpFbUss5w==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
   '@adguard/diff-builder@1.1.4':
     resolution: {integrity: sha512-QccjhVenfU4rNA4NR8yxKi1BneZe7/Nc54CSA1FzURA4VrcpkqDhi/tfmqOkbzYwrcv1eRbRJBdYuYr+j90Qaw==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@adguard/dnr-converter@2.1.1':
-    resolution: {integrity: sha512-LNDxOVVqnqyttnpYq/fXA1FhIaKpmOk+b+iLAFehu0kptdKIH0+c1qg6YNB6Rk42FmYUDv4K0WqhR1uCIpddxw==}
-    engines: {node: '>=22'}
+  '@adguard/dnr-converter@3.0.1':
+    resolution: {integrity: sha512-ApUNPz7zkOq2ptNY13ns93F8ZnlFDGAIUOVnNOvWKperzTZ2Q6Gspq6AyZr+8loidSAhKJODFNpJ5qWep0Px8g==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
     hasBin: true
     peerDependencies:
-      '@adguard/re2-wasm': 1.2.0
+      '@adguard/re2-wasm': 1.3.0
 
-  '@adguard/dnr-rulesets@6.1.20261203005515':
-    resolution: {integrity: sha512-6cfbj4Wgdps7z2+nBmMXKpCm636H4kMHgddljOnif2Aebg9xoEB8T2kT/4BjYCFOxNwo5b/HxJBGmvCTa/P6jw==, tarball: https://ak.int.agrd.dev/npm/npm-internal/@adguard/dnr-rulesets/-/dnr-rulesets-6.1.20261203005515.tgz}
-    version: 6.1.20261203005515
+  '@adguard/dnr-rulesets@7.0.20261214072853':
+    resolution: {integrity: sha512-eQxFLdUbH7PAUs7uy7a3wsO0rxgaFMHDq+OgK16AKKYAtp3dcDDvvWdFMOuzBkEh+Uvdkcj7Ly3aMnss9T1SOw==, tarball: https://ak.int.agrd.dev/npm/npm-internal/@adguard/dnr-rulesets/-/dnr-rulesets-7.0.20261214072853.tgz}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
     hasBin: true
 
-  '@adguard/eslint-plugin-logger-context@1.0.1':
-    resolution: {integrity: sha512-KfHD0UrCkkHQK7cq5nBvY9cJ/kDJoMwKfq66cJngLRKnCkCYGKGBT+HPmwapkXK96UItfPswW07i1VWIaZSgpA==}
+  '@adguard/eslint-plugin-logger-context@2.0.0':
+    resolution: {integrity: sha512-gCeZvKzVvdPr+rk7pLuej3zTdkVfFUTiHs+nSoVlXKKcqBCpxmh674Dw2+1H2JAdFjH8AHDY7C6qbOiuyRuzHg==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
   '@adguard/extended-css@2.3.0':
     resolution: {integrity: sha512-NK4py7MZQiVmhObTfsGdLaIwpcnGoWGz6aAivuN8vntR0MtOrBhRnv/jVUUl+C20D+xOr9gfY6ZlzMWEP1PPsQ==}
@@ -497,17 +496,13 @@ packages:
     resolution: {integrity: sha512-Z5PclnS6rbYM2BGh1+CDNZSuw9w9frx4FN0MAgDGyAEIRAQHJkmDCy1o9PMu51gXXkYogkoBPWikTUwINMGbkQ==}
     engines: {node: ^22.21.0 || >=24.0.0, pnpm: '>=10.33.4 <11'}
 
-  '@adguard/logger@2.0.0':
-    resolution: {integrity: sha512-jOiL0gy+uhrezJwI5j1mzpXyta1AFOhpEgKrqRlLN6puArFmHDmLH06civQs12tFWjtUCX+uGgUd1i4x/PCU1g==}
-    engines: {node: '>=22'}
+  '@adguard/logger@3.0.0':
+    resolution: {integrity: sha512-Tr1jnlyO/LRtFz+QWd3BAVbTYo5DHvtZoEETdBQcc8TABHnR4bcrFbifk7pNZAsx0uuP/jXS4TAwwLT5K3rq+A==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
-  '@adguard/logger@2.0.1':
-    resolution: {integrity: sha512-ZHF6u0qN3RPjAJREOX0b9nDgkQnyIvu39yQOEl04BUXJqUSZvnOLcpaMTbqGIbT9/nuzR0hZx/nXBNuvRgTp9w==}
-    engines: {node: '>=22'}
-
-  '@adguard/re2-wasm@1.2.0':
-    resolution: {integrity: sha512-yMtEJfThxN9rEYm2Zg3X8jUKaPYq5wByc90JbMspSWJo7MXw664gTvLD7/wijl6y79VSuAs77bXUIgBXutMp7A==}
-    engines: {node: '>=10'}
+  '@adguard/re2-wasm@1.3.0':
+    resolution: {integrity: sha512-hvRWEWLi/VTg3MEvYCFabdT0oXWA6SSB2lQJ4khM8CC1dUgwv3klpGdin/y7PNchaNUOhgCQYKF1oRBAwQ5JhQ==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
   '@adguard/rules-editor@2.0.4':
     resolution: {integrity: sha512-zWrTYsTjXCSlEWzoOxUMaIiabqSdcunfyd4PTrOJdbuyGq+YbGt1NV/JkCzTDstFzoAt63y8Ov5upw2qFffgCA==}
@@ -521,9 +516,9 @@ packages:
       '@lezer/highlight': ^1.2.3
       vscode-oniguruma: ^2.0.1
 
-  '@adguard/scriptlets@2.6.0':
-    resolution: {integrity: sha512-XPvhyooHC3MqQG7NZS/NZYHnneAFHGnmxo5KxK3ec1AJHHCrODZ4fjhFDqSC22aKyDTqJBQ0E0I2r2SSb+Vi2g==}
-    engines: {pnpm: '>=10.33.4 <11'}
+  '@adguard/scriptlets@3.0.1':
+    resolution: {integrity: sha512-ZvOEuqAFGZP2ajcTUHxpO52apmG1VNebb43Qp0eYXukw0jnbCe8fK61cf/LEY0gqLZkjruCIut1RRRIAQiMmew==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1, pnpm: '>=10.33.4 <11'}
 
   '@adguard/text-encoding@0.8.3':
     resolution: {integrity: sha512-LA0bsY+YYnQqItGaYMoVL0l55JDi/uwvUca53V6M6mvKNHtaYDTlf3yAeW2PafsTfWvoYH7gObGu8eCvPh69tg==}
@@ -531,13 +526,13 @@ packages:
   '@adguard/translate@2.0.1':
     resolution: {integrity: sha512-wMtm1p6/wzsoiRteIKLtUIX9zPDEQBz7wOyt7eRNr4EGxbcCMccPN0KgNVb0DXvKtvGKzOBrrarIMaScBAMNNQ==}
 
-  '@adguard/tsurlfilter@6.1.0':
-    resolution: {integrity: sha512-zqfDZuoz6NU8B+eLuGBNSu6LCvEZWookNBObRd3aOMtGVYRiBUd1EGpoNcmtoam/rZFcAkDVKQNfMfeHNeI+Qw==}
-    engines: {node: '>=22'}
+  '@adguard/tsurlfilter@7.0.1':
+    resolution: {integrity: sha512-BaM59t3QoAY9EUHPWEn8asE2nOWylBT8QX8kPNpStHZypEGlGai1+AyjzngXq+lPdIOEmeCu+yqjjG2c8dgz0w==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
 
-  '@adguard/tswebextension@7.0.1':
-    resolution: {integrity: sha512-4g2OqDdqIe+NGAj7n/2nGiXpg66rI+MbTUqfhve5jZLbvtUYCuW0ukuR98lwSmNJG18FF92gakhNhc9J30w7Aw==}
-    engines: {node: '>=22'}
+  '@adguard/tswebextension@8.0.1':
+    resolution: {integrity: sha512-xHu8a9xaA4+vyESG/YkvfCqr2fMyNRdu985wHXJMtsTSOPE/fpA1J7h3+xOsQU5gyT0k6nAskn4e+LuzHQkqhw==}
+    engines: {node: ^22.23.5 || ^24.22.1 || >=26.12.1}
     hasBin: true
 
   '@asamuzakjp/css-color@3.1.1':
@@ -6083,9 +6078,9 @@ packages:
 
 snapshots:
 
-  '@adguard/agtree@4.4.0':
+  '@adguard/agtree@5.0.1':
     dependencies:
-      '@adguard/css-tokenizer': 1.2.0
+      '@adguard/css-tokenizer': 2.0.0
       camelcase-keys: 7.0.2
       clone-deep: 4.0.1
       glob-to-regexp: 0.4.1
@@ -6097,33 +6092,31 @@ snapshots:
 
   '@adguard/assistant@4.4.13': {}
 
-  '@adguard/css-tokenizer@1.2.0': {}
-
-  '@adguard/css-tokenizer@1.3.0': {}
+  '@adguard/css-tokenizer@2.0.0': {}
 
   '@adguard/diff-builder@1.1.4':
     dependencies:
       commander: 11.1.0
       crypto-js: 4.2.0
 
-  '@adguard/dnr-converter@2.1.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)':
+  '@adguard/dnr-converter@3.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)':
     dependencies:
-      '@adguard/agtree': 4.4.0
-      '@adguard/logger': 2.0.1
-      '@adguard/re2-wasm': 1.2.0
-      '@adguard/scriptlets': 2.6.0
+      '@adguard/agtree': 5.0.1
+      '@adguard/logger': 3.0.0
+      '@adguard/re2-wasm': 1.3.0
+      '@adguard/scriptlets': 3.0.1
       commander: 12.1.0
       punycode: 2.3.1
       valibot: 1.4.2(typescript@5.6.3)
     transitivePeerDependencies:
       - typescript
 
-  '@adguard/dnr-rulesets@6.1.20261203005515(typescript@5.6.3)':
+  '@adguard/dnr-rulesets@7.0.20261214072853(typescript@5.6.3)':
     dependencies:
-      '@adguard/agtree': 4.4.0
-      '@adguard/dnr-converter': 2.1.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)
-      '@adguard/logger': 2.0.1
-      '@adguard/re2-wasm': 1.2.0
+      '@adguard/agtree': 5.0.1
+      '@adguard/dnr-converter': 3.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)
+      '@adguard/logger': 3.0.0
+      '@adguard/re2-wasm': 1.3.0
       axios: 1.15.0
       chokidar: 4.0.3
       commander: 12.1.0
@@ -6134,7 +6127,7 @@ snapshots:
       - debug
       - typescript
 
-  '@adguard/eslint-plugin-logger-context@1.0.1': {}
+  '@adguard/eslint-plugin-logger-context@2.0.0': {}
 
   '@adguard/extended-css@2.3.0': {}
 
@@ -6143,11 +6136,9 @@ snapshots:
       '@adguard/diff-builder': 1.1.4
       crypto-js: 4.2.0
 
-  '@adguard/logger@2.0.0': {}
+  '@adguard/logger@3.0.0': {}
 
-  '@adguard/logger@2.0.1': {}
-
-  '@adguard/re2-wasm@1.2.0': {}
+  '@adguard/re2-wasm@1.3.0': {}
 
   '@adguard/rules-editor@2.0.4(@codemirror/commands@6.10.3)(@codemirror/language@6.12.3)(@codemirror/search@6.7.0)(@codemirror/state@6.6.0)(@codemirror/view@6.43.0)(@lezer/highlight@1.2.3)(vscode-oniguruma@2.0.1)':
     dependencies:
@@ -6161,9 +6152,9 @@ snapshots:
       vscode-oniguruma: 2.0.1
       vscode-textmate: 9.3.2
 
-  '@adguard/scriptlets@2.6.0':
+  '@adguard/scriptlets@3.0.1':
     dependencies:
-      '@adguard/agtree': 4.4.0
+      '@adguard/agtree': 5.0.1
       '@types/trusted-types': 2.0.7
       js-yaml: 3.14.1
 
@@ -6171,12 +6162,12 @@ snapshots:
 
   '@adguard/translate@2.0.1': {}
 
-  '@adguard/tsurlfilter@6.1.0':
+  '@adguard/tsurlfilter@7.0.1':
     dependencies:
-      '@adguard/agtree': 4.4.0
-      '@adguard/css-tokenizer': 1.3.0
-      '@adguard/logger': 2.0.1
-      '@adguard/scriptlets': 2.6.0
+      '@adguard/agtree': 5.0.1
+      '@adguard/css-tokenizer': 2.0.0
+      '@adguard/logger': 3.0.0
+      '@adguard/scriptlets': 3.0.1
       cidr-tools: 6.4.2
       is-cidr: 4.0.2
       is-ip: 3.1.0
@@ -6186,17 +6177,17 @@ snapshots:
       zod: 3.24.4
       zod-validation-error: 3.4.0(zod@3.24.4)
 
-  '@adguard/tswebextension@7.0.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)':
+  '@adguard/tswebextension@8.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)':
     dependencies:
-      '@adguard/agtree': 4.4.0
+      '@adguard/agtree': 5.0.1
       '@adguard/assistant': 4.4.13
-      '@adguard/css-tokenizer': 1.3.0
-      '@adguard/dnr-converter': 2.1.1(@adguard/re2-wasm@1.2.0)(typescript@5.6.3)
+      '@adguard/css-tokenizer': 2.0.0
+      '@adguard/dnr-converter': 3.0.1(@adguard/re2-wasm@1.3.0)(typescript@5.6.3)
       '@adguard/extended-css': 2.3.0
-      '@adguard/logger': 2.0.1
-      '@adguard/scriptlets': 2.6.0
+      '@adguard/logger': 3.0.0
+      '@adguard/scriptlets': 3.0.1
       '@adguard/text-encoding': 0.8.3
-      '@adguard/tsurlfilter': 6.1.0
+      '@adguard/tsurlfilter': 7.0.1
       bowser: 2.11.0
       chrome-types: 0.1.435
       commander: 12.1.0

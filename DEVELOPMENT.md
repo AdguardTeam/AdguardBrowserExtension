@@ -160,7 +160,7 @@ following the compiler and filter publication work in
 [AG-59359](https://jira.int.agrd.dev/browse/AG-59359) and
 [AG-59360](https://jira.int.agrd.dev/browse/AG-59360).
 
-Stable `6.0.<timestamp>` packages (Artifact Keeper dist-tag `stable-6.0`)
+Stable `7.0.<timestamp>` packages (Artifact Keeper dist-tag `stable-7.0`)
 include Edge MV3 resources and are fetched from Artifact Keeper; installing them
 requires access to the work network. Run `pnpm resources:mv3` to populate
 `Extension/filters/edge-mv3`, then build with `pnpm dev edge-mv3 --zip`
@@ -815,12 +815,12 @@ The `pnpm resources` command performs the following steps:
 The MV3-only command (`pnpm resources:mv3`) performs these steps:
 
 1. **Updates dnr-rulesets package**: Installs the latest stable
-   `@adguard/dnr-rulesets` version of the line pinned in `package.json` (`6.0`
-   for a `6.0.0` or `~6.0.<timestamp>` spec) via
+   `@adguard/dnr-rulesets` version of the line pinned in `package.json` (`7.0`
+   for a `7.0.0` or `~7.0.<timestamp>` spec) via
    `tools/resources/update-dnr-rulesets.ts`. An exactly pinned prerelease is
    retained so preparing resources cannot downgrade it, and an exact stable pin
    is left untouched on the public registry; a range pin is refreshed from npm
-   only when that line is actually published there (the 6.0 line is Artifact
+   only when that line is actually published there (the 7.0 line is Artifact
    Keeper-only). CI passes the internal Artifact
    Keeper npm registry (the `DNR_RULESETS_REGISTRY` env var) to avoid npm rate
    limiting on shared CI egress IPs; there the updater prefers the line's
@@ -1297,7 +1297,7 @@ The browser extension project includes a comprehensive bundle size monitoring sy
 
 - Tracks and compares bundle sizes across different build types (`beta`, `release`, etc.) and browser targets (`chrome`, `chrome-mv3`, `edge`, etc.)
 - Detects significant size increases using configurable thresholds (default: 10%)
-- Ensures Chrome MV3 bundle stays under the 30MB limit
+- Ensures the Chrome MV3 bundle stays under the limit set by `MAX_MV3_SIZE_BYTES` in `tools/bundle-size/constants.ts` (32 MB)
 - Checks for duplicate package versions using `pnpm`
 - Stores historical size data in `.bundle-sizes.json`
 - Designed for CI/CD integration (GitHub Actions)
@@ -1306,7 +1306,7 @@ The browser extension project includes a comprehensive bundle size monitoring sy
 #### How it works
 
 - On each beta or release build, the system compares the current bundle sizes to the reference values in `.bundle-sizes.json`.
-- If any size exceeds the configured threshold, or additionally check for 30MB limit for Chrome MV3 target or 4MB limit for Firefox targets - the check fails.
+- If any size exceeds the configured threshold, or the MV3 limit from `MAX_MV3_SIZE_BYTES` (or the Firefox `.js` limit from `MAX_FIREFOX_SIZE_BYTES`) is exceeded - the check fails.
 - Duplicate package versions are detected and reported.
 
 #### To update the bundle sizes manually

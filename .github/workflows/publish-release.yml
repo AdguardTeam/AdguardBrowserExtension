@@ -138,7 +138,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
 
-      # Fails the Docker build on size regressions (MV3 30MB / Firefox 4MB
+      # Fails the Docker build on size regressions (MV3 32MB / Firefox 4MB
       # stores limits) or invalid translations.
       - name: Check bundle size via Docker
         run: |

@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The *Add custom filter* dialog opened from a subscription link names the
   website that asked to add the filter.
 
+### Changed
+
+- Updated [@adguard/agtree] to v5.0.1.
+- Updated [@adguard/dnr-converter] to v3.0.1.
+- Updated [@adguard/dnr-rulesets] to v7.0.0.
+- Updated [@adguard/logger] to v3.0.0.
+- Updated [@adguard/re2-wasm] to v1.3.0.
+- Updated [@adguard/scriptlets] to v3.0.1.
+- Updated [@adguard/tsurlfilter] to v7.0.1.
+- Updated [@adguard/tswebextension] to v8.0.1.
+
 ### Fixed
 
 - Subscription and settings import links work only when the user clicks them:
@@ -1417,6 +1428,7 @@ The extension is now fully compatible with MV3.
 [@adguard/extended-css]: https://github.com/AdguardTeam/ExtendedCss/blob/master/CHANGELOG.md
 [@adguard/filters-downloader]: https://github.com/AdguardTeam/FiltersDownloader/blob/master/CHANGELOG.md
 [@adguard/logger]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/logger/CHANGELOG.md
+[@adguard/re2-wasm]: https://github.com/AdguardTeam/re2-wasm/blob/master/CHANGELOG.md
 [@adguard/rules-editor]: https://github.com/AdguardTeam/rules-editor/blob/master/CHANGELOG.md
 [@adguard/scriptlets]: https://github.com/AdguardTeam/Scriptlets/blob/master/CHANGELOG.md
 [@adguard/tswebextension]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/tswebextension/CHANGELOG.md

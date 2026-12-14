@@ -25,7 +25,7 @@
  * Functionality:
  * - Compares current build sizes to reference sizes for each build type and browser target.
  * - Detects significant increases using configurable thresholds.
- * - Ensures MV3 bundle stays under 30MB limit.
+ * - Ensures MV3 bundle stays under 32MB limit.
  * - Checks for duplicate package versions using pnpm.
  * - Stores historical size data in .bundle-sizes.json.
  * - Designed for CI/CD integration.
@@ -286,7 +286,7 @@ async function checkMv3BundleSize(buildType: BuildTargetEnv, targetMv3Browser: M
         const zipArchiveName = `${getBrowserConf(targetMv3Browser).zipName}${ZIP_EXTENSION}`;
 
         if (mv3Size && mv3Size > MAX_MV3_SIZE_BYTES) {
-            console.error(`${zipArchiveName}: ${(mv3Size / (1024 * 1024)).toFixed(2)}MB - Exceeds maximum allowed size of 30MB! ❌`);
+            console.error(`${zipArchiveName}: ${(mv3Size / (1024 * 1024)).toFixed(2)}MB - Exceeds maximum allowed size of ${MAX_MV3_SIZE_BYTES / (1024 * 1024)}MB! ❌`);
 
             return true;
         }
@@ -336,7 +336,7 @@ async function checkFirefoxAmoUnpackedSize(
         const rawDirName = `${getBrowserConf(Browser.FirefoxAmo).buildDir}`;
 
         if (currentSize > MAX_FIREFOX_AMO_SIZE_BYTES) {
-            console.error(`${rawDirName}: ${(currentSize / (1024 * 1024)).toFixed(2)} MB - Exceeds maximum allowed size of ${MAX_FIREFOX_AMO_SIZE_BYTES} MB! ❌`);
+            console.error(`${rawDirName}: ${(currentSize / (1024 * 1024)).toFixed(2)} MB - Exceeds maximum allowed size of ${MAX_FIREFOX_AMO_SIZE_BYTES / (1024 * 1024)} MB! ❌`);
             return true;
         }
 

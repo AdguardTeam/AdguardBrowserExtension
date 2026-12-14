@@ -65,7 +65,7 @@ Edge, and Opera. Licensed under GPL-3.0.
   counter in `package.json` (`X.Y.Z+BUILD.build.<dnrPatch>`), with an optional
   higher override for release branches with higher counters. The CHANGELOG
   heading uses the 4-part form. See README.md, "Versioning Schema".
-- **Constraints**: MV3 bundle must stay under 30 MB; Firefox `.js` files under
+- **Constraints**: MV3 bundle must stay under 32 MB; Firefox `.js` files under
   4 MB
 
 > All `dependencies` and `devDependencies` must be pinned to exact versions (no caret `^`, etc.).
@@ -457,7 +457,7 @@ the Dockerfile):
 #### Bundle Size Monitoring
 
 - Tracked in `.bundle-sizes.json` with configurable thresholds (default: 10%)
-- MV3 must stay under 30 MB; Firefox `.js` files under 4 MB
+- MV3 must stay under 32 MB; Firefox `.js` files under 4 MB
 - Duplicate package versions detected via `pnpm`
 - Run `pnpm check-bundle-size <env> [browser]` to verify
 

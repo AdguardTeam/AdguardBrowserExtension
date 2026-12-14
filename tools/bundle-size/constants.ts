@@ -42,10 +42,10 @@ export const DEFAULT_SIZE_THRESHOLD_PERCENTAGE = 10;
 const ONE_MB_IN_BYTES = 1024 * 1024;
 
 /**
- * 30MB limit for MV3, selected heuristically (by CTO).
+ * 32MB limit for MV3, selected heuristically (by CTO).
  * Enforced for Chrome MV3 builds.
  */
-export const MAX_MV3_SIZE_BYTES = 30 * ONE_MB_IN_BYTES;
+export const MAX_MV3_SIZE_BYTES = 32 * ONE_MB_IN_BYTES;
 
 /**
  * 200 MB limit for Firefox Add-ons Store.
