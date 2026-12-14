@@ -101,9 +101,11 @@ The `build` job prints the release contents before the approval: the
 `Release contents` and `Changelog` annotations plus a run summary with the
 manifest version, channel, repository and release files. The `Release notes`
 annotation (the first lines of the changelog section) appears only when that
-section has text; many sections hold only the compare-link line. Read them
-before approving; a failure of that step stops the release before the approval
-is requested.
+section has text; many sections hold only the compare-link line. Such an empty
+section also adds a `No release notes` warning annotation. The warning does
+not fail the step; only a failed step stops the release before the approval is
+requested. The annotations and the summary are produced by the shared
+`show-release-contents` action (see "Workflow files").
 
 The GitHub Release draft waits for neither step. The private GitHub Release
 never exists without the `release-approval` approval (it depends on the
@@ -115,7 +117,9 @@ Workflow files:
 - `prepare-release.yml` — opens the `release-bump/*` PR (package.json + CHANGELOG)
 - `publish-release.yml` — build, tag, publish the private GitHub Release after
   the release approval, deploy to static/stores, prepare the public GitHub
-  Release draft, notify
+  Release draft, notify. The release preview calls
+  `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
+  (maintained there; tracks `master` by project convention)
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
 - `cleanup-merged-branch.yml` — deletes a merged PR head branch through
   `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
@@ -358,9 +362,12 @@ variants are noted.
 
 ## Troubleshooting
 
-- **The approval never starts and the `build` job shows a failed `Show release
-  contents` step.** The reporting step fails closed on purpose, so no approval
-  happens without it. Fix the failing command and re-run the workflow.
+- **The approval never starts and the `build` job shows a failed `Resolve
+  release preview` or `Show release contents` step.** The reporting step fails
+  closed on purpose, so no approval happens without it. `Resolve release
+  preview` reads the manifest version and the release commit in this
+  repository; `Show release contents` is the shared `ext-shared-actions`
+  action (tracks `master`). Fix the failing step and re-run the workflow.
 - **Standalone signing times out (15 min).** This is expected when Mozilla
   takes longer than the job's `timeout-minutes: 15`. It does **not** affect AMO.
   Re-run the `publish-release.yml` run after signing completes; it will pick up
