@@ -56,7 +56,7 @@ Edge, and Opera. Licensed under GPL-3.0.
   `@adguard/tswebextension`, `@adguard/scriptlets`, Zod 3
 - **Bundler**: Rspack (via `@rspack/core`)
 - **Storage**: `chrome.storage.local`, IndexedDB (`idb`)
-- **Testing**: Vitest 4 (unit), Playwright 1.53 (integration)
+- **Testing**: Vitest 4 (unit), Playwright 1.55 (integration)
 - **Target Platform**: Browser extension (Chromium MV2/MV3, Firefox, Edge, Opera)
 - **Project Type**: Single-package repository (not a monorepo)
 - **Release versioning**: git tags are semver (`vX.Y.Z` for a release,
@@ -65,7 +65,7 @@ Edge, and Opera. Licensed under GPL-3.0.
   counter in `package.json` (`X.Y.Z+BUILD.build.<dnrPatch>`), with an optional
   higher override for release branches with higher counters. The CHANGELOG
   heading uses the 4-part form. See README.md, "Versioning Schema".
-- **Constraints**: MV3 bundle must stay under 30 MB; Firefox `.js` files under
+- **Constraints**: MV3 bundle must stay under 32 MB; Firefox `.js` files under
   4 MB
 
 > All `dependencies` and `devDependencies` must be pinned to exact versions (no caret `^`, etc.).
@@ -84,6 +84,7 @@ Edge, and Opera. Licensed under GPL-3.0.
 │       ├── content-script/     # Content scripts injected into web pages
 │       └── pages/              # UI pages (options, popup, filtering-log, etc.)
 ├── tests/
+│   ├── e2e-nightly/            # Nightly E2E suite run in real browsers (Playwright)
 │   ├── helpers/                # Test fixtures and mocks
 │   └── src/                    # Unit tests mirroring Extension/src structure
 ├── tools/
@@ -93,6 +94,7 @@ Edge, and Opera. Licensed under GPL-3.0.
 │   ├── locales/                # Locale management scripts
 │   ├── resources/              # Filter download and processing scripts
 │   ├── ci/                     # Shared CI shell scripts (Dockerfile + workflows)
+│   │   └── e2e-nightly/        # Node.js scripts of the nightly E2E workflow
 │   ├── release/                # Release version/changelog tooling
 │   └── skip-review/            # CWS skip-review tooling
 ├── specs/                      # Feature specifications
@@ -158,6 +160,7 @@ pnpm test:mv2                  # Run MV2 unit tests only
 pnpm test:mv3                  # Run MV3 unit tests only
 pnpm test <pattern>            # Run tests matching pattern
 pnpm test:integration <target> # Integration tests (dev/beta/release)
+pnpm test:e2e:nightly <env> --target <target>  # Nightly E2E suite for one target
 ```
 
 ### Lint
@@ -398,6 +401,16 @@ Descriptions must be complete sentences.
 - Use `describe.skipIf(__IS_MV3__)` or `describe.skipIf(__IS_MV2__)` to skip
   tests for a specific manifest version
 - Mock external dependencies (messenger, logger, etc.)
+- Do not write tests that read a workflow, the `Dockerfile`, a config or a
+  document as text and assert its contents (a value equals a value, a key
+  exists, a string is absent). Such a test duplicates the file and catches
+  nothing: whoever changes the value changes the test too. Test the behaviour
+  of code (functions, scripts); workflow settings are verified by running the
+  workflow
+- The nightly E2E suite lives in `tests/e2e-nightly/`: browser tests are
+  `*.vitest.ts`, one suite serves the `chrome-mv3`, `chrome-mv2` and
+  `firefox-mv2` targets. Follow the rules in DEVELOPMENT.md, "Writing nightly
+  tests"
 
 #### Configuration
 
@@ -409,8 +422,14 @@ Descriptions must be complete sentences.
 
 #### CI/CD (GitHub Actions)
 
-- Workflows: `.github/workflows/` (`ci.yml`, `e2e.yml`, `prepare-release.yml`,
-  `publish-release.yml`, `auto-build.yml`, `tsurlfilter-dev-builds.yml`)
+- Workflows: `.github/workflows/` (`ci.yml`, `cleanup-merged-branch.yml`,
+  `e2e.yml`, `e2e-nightly.yml`, `prepare-release.yml`, `publish-release.yml`,
+  `auto-build.yml`, `tsurlfilter-dev-builds.yml`)
+- `e2e-nightly.yml` runs the nightly E2E suite on a schedule and sets the
+  `e2e-nightly` commit status (see DEVELOPMENT.md, "Nightly runs on CI"). Its
+  logic lives in `tools/ci/e2e-nightly/*.mjs`: these scripts run on the
+  runner's own Node.js outside Docker, so they MUST stay plain modules without
+  dependencies and write through `process.stdout` / `process.stderr`
 - `tsurlfilter-dev-builds.yml` and the composite action
   `.github/actions/pin-tsurlfilter-dev` run CI against tsurlfilter PR dev
   builds from Artifact Keeper (see DEVELOPMENT.md, "Testing tsurlfilter PR
@@ -423,7 +442,9 @@ Descriptions must be complete sentences.
 - Static/store/GitHub deployments reuse org workflows from
   `AdGuardSoftwareLimited/actions` (deploy-to-static, deploy-to-chrome-web-store,
   deploy-to-firefox-addons, deploy-to-edge-addons, create-gh-release)
-- Secrets come from Vault via OIDC (`hashicorp/vault-action@v4`)
+- Secrets come from Vault via OIDC (`hashicorp/vault-action@v4`). The
+  exception is the TestOPS token of `e2e-nightly.yml`: it is the
+  `TOKEN_TESTOPS` repository secret
 
 **Script Conventions** (apply to `tools/ci/*.sh`, called by the workflows and
 the Dockerfile):
@@ -436,7 +457,7 @@ the Dockerfile):
 #### Bundle Size Monitoring
 
 - Tracked in `.bundle-sizes.json` with configurable thresholds (default: 10%)
-- MV3 must stay under 30 MB; Firefox `.js` files under 4 MB
+- MV3 must stay under 32 MB; Firefox `.js` files under 4 MB
 - Duplicate package versions detected via `pnpm`
 - Run `pnpm check-bundle-size <env> [browser]` to verify
 

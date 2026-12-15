@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.3.12] - 2026-12-14
+
+[5.6.3.12]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.2...v5.6.3
+
+## [5.6.3.11-beta] - 2026-12-14
+
+### Added
+
+- The *Add custom filter* dialog opened from a subscription link names the
+  website that asked to add the filter.
+
+### Changed
+
+- Updated [@adguard/agtree] to v5.0.1.
+- Updated [@adguard/dnr-converter] to v3.0.1.
+- Updated [@adguard/dnr-rulesets] to v7.0.0.
+- Updated [@adguard/logger] to v3.0.0.
+- Updated [@adguard/re2-wasm] to v1.3.0.
+- Updated [@adguard/scriptlets] to v3.0.1.
+- Updated [@adguard/tsurlfilter] to v7.0.1.
+- Updated [@adguard/tswebextension] to v8.0.1.
+
+### Fixed
+
+- Subscription and settings import links work only when the user clicks them:
+  a website can no longer open the *Add custom filter* dialog or start a
+  settings import on its own.
+- The *Add custom filter* dialog shows the full filter title from a
+  subscription link when the title contains `&`, `#` or `+`.
+- Subscription links with `%` in the filter URL open the *Add custom filter*
+  dialog with that URL.
+
+[5.6.3.11-beta]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.2...v5.6.3-beta.11
+
 ## [5.6.2.9] - 2026-11-27
 
 [5.6.2.9]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.1...v5.6.2
@@ -1402,6 +1436,7 @@ The extension is now fully compatible with MV3.
 [@adguard/extended-css]: https://github.com/AdguardTeam/ExtendedCss/blob/master/CHANGELOG.md
 [@adguard/filters-downloader]: https://github.com/AdguardTeam/FiltersDownloader/blob/master/CHANGELOG.md
 [@adguard/logger]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/logger/CHANGELOG.md
+[@adguard/re2-wasm]: https://github.com/AdguardTeam/re2-wasm/blob/master/CHANGELOG.md
 [@adguard/rules-editor]: https://github.com/AdguardTeam/rules-editor/blob/master/CHANGELOG.md
 [@adguard/scriptlets]: https://github.com/AdguardTeam/Scriptlets/blob/master/CHANGELOG.md
 [@adguard/tswebextension]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/tswebextension/CHANGELOG.md

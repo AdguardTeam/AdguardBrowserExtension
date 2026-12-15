@@ -35,6 +35,24 @@ export enum OptionsPageSections {
 export const FILTERS_GROUP_QUERY_PARAM = 'group';
 
 /**
+ * Query parameter of the Filters section with the URL of a custom filter.
+ * The page opens the Add custom filter dialog with this URL.
+ */
+export const FILTERS_SUBSCRIBE_QUERY_PARAM = 'subscribe';
+
+/**
+ * Query parameter of the Filters section with the title of the custom filter
+ * from {@link FILTERS_SUBSCRIBE_QUERY_PARAM}.
+ */
+export const FILTERS_TITLE_QUERY_PARAM = 'title';
+
+/**
+ * Query parameter of the Filters section with the host name of the website
+ * whose subscription link opened the Add custom filter dialog.
+ */
+export const FILTERS_WEBSITE_QUERY_PARAM = 'website';
+
+/**
  * Returns the options page route of a filter group.
  *
  * @param groupId Filter group id.

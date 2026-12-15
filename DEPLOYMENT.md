@@ -23,10 +23,11 @@ runner. Release/deploy flows:
 | Flow | Workflow | Path |
 | --- | --- | --- |
 | PR checks + QA builds | `ci.yml` | pull_request / push to master |
-| E2E tests | `e2e.yml` | `workflow_call` from `ci.yml` (`e2e` job) |
+| E2E tests (pull requests only) | `e2e.yml` | `workflow_call` from `ci.yml` (`e2e` job) |
 | Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override and CWS rollout percentage |
 | Publish (beta + release) | `publish-release.yml` | merged `release-bump/*` PR / manual |
 | Filters auto-update + CWS/Edge auto-publish | `auto-build.yml` | schedule 12:00/17:00 UTC + manual |
+| Merged branch cleanup | `cleanup-merged-branch.yml` | pull_request: closed |
 
 A manual run of `prepare-release.yml` now shows the workflow name and the
 dispatch values in the Actions run list, e.g.
@@ -51,15 +52,16 @@ Release flow:
    rollout: an integer from 1 to 100, 1 by default.
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
    `Chrome Web Store rollout: N%` line in the PR body before merging.
-3. `publish-release.yml` builds the main artifacts, creates the tag, and,
-   after the two approvals described below, deploys:
+3. `publish-release.yml` builds the main artifacts, creates the tag, and
+   creates the private GitHub Release after the QA/team-lead approval. The
+   deploy jobs run after the two approvals described below:
    - beta: static.adtidy.org (chromium CRX/ZIP + Edge MV3 + Firefox
      XPI/update.json), Chrome Web Store MV3, Firefox AMO beta, Firefox
-     standalone signing, GitHub Release draft (public repo, marked as
+     standalone signing, and the GitHub Release draft (public repo, marked as
      prerelease)
    - release: static.adtidy.org (chromium + Edge MV3 + Firefox), Chrome Web
      Store MV3, Firefox AMO, Edge Add-ons (draft upload; submission is manual),
-     GitHub Release draft (public repo)
+     and the GitHub Release draft (public repo)
    - Opera zips ship as GitHub Release assets and as the `opera-<channel>`
      workflow artifacts only (store submission is manual).
    - Chrome Web Store versions are staged on both channels: after review,
@@ -78,7 +80,10 @@ Release flow:
 5. After the workflow completes, review the notes and assets in the
    `AdguardTeam/AdguardBrowserExtension` GitHub Release draft and publish it
    manually. Both channels stay in draft until this step; attaching signed
-   Firefox beta assets also preserves the draft state.
+   Firefox beta assets also preserves the draft state. The private GitHub
+   Release in this repository is already published at that point (it is the
+   release of record) and needs no manual action; forward-only, so older
+   versions are not backfilled.
 
 Deploy takes two decisions by two people. Both are made in the workflow run
 (`Review deployments`) and are backed by GitHub environments with approval
@@ -92,20 +97,49 @@ rules:
    and to which targets. Each browser's static deploy has its own environment,
    so static files of one browser are deployed without the others.
 
-The GitHub Release draft waits for neither step. The complete list of
-environments is in
+The `build` job prints the release contents before the approval: the
+`Release contents` and `Changelog` annotations plus a run summary with the
+manifest version, channel, repository and release files. The `Release notes`
+annotation (the first lines of the changelog section) appears only when that
+section has text; many sections hold only the compare-link line. Such an empty
+section also adds a `No release notes` warning annotation. The warning does
+not fail the step; only a failed step stops the release before the approval is
+requested. The annotations and the summary are produced by the shared
+`show-release-contents` action (see "Workflow files").
+
+The GitHub Release draft waits for neither step. The private GitHub Release
+never exists without the `release-approval` approval (it depends on the
+`approve-release` job). The complete list of environments is in
 [Required repository configuration](#required-repository-configuration).
 
 Workflow files:
 
 - `prepare-release.yml` — opens the `release-bump/*` PR (package.json + CHANGELOG)
-- `publish-release.yml` — build, tag, deploy to static/stores, prepare GitHub Release draft, notify
+- `publish-release.yml` — build, tag, publish the private GitHub Release after
+  the release approval, deploy to static/stores, prepare the public GitHub
+  Release draft, notify. The release preview calls
+  `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
+  (maintained there; tracks `master` by project convention)
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
+- `cleanup-merged-branch.yml` — deletes a merged PR head branch through
+  `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
+  unless it matches the keep-list. The caller overrides the shared default
+  (which keeps only `release*`, `hotfix*`, and exact `master`) with
+  `(release|hotfix|stable|archive|master$)`, so the `stable/*` release lines
+  and the frozen `archive/*` snapshots survive; `delete_branch_on_merge`
+  stays disabled for the same reason
 
 ## Required repository configuration
 
 The workflows depend on these repository settings. Missing values surface as
 mid-release runtime failures, so configure them before the first run.
+
+**Repository settings**:
+
+- `Settings → General → Pull Requests → Automatically delete head branches`
+  MUST stay disabled (`delete_branch_on_merge: false`).
+  `cleanup-merged-branch.yml` performs the cleanup with a keep-list instead;
+  the built-in setting cannot preserve release branches.
 
 **Variables** (`Settings → Secrets and variables → Actions → Variables`):
 
@@ -116,6 +150,9 @@ mid-release runtime failures, so configure them before the first run.
 | `CHROME_WEBSTORE_MV3_BETA_ITEM_ID` | CWS MV3 publish (beta) |
 | `EDGE_ADDONS_PRODUCT_ID` | Edge Add-ons publish |
 | `RELEASE_BOT_NAME` / `RELEASE_BOT_EMAIL` / `RELEASE_BOT_USER_ID` | release bot identity (defaults to `adguard-octobuddy[bot]` / `285975488`) |
+
+The nightly E2E workflow has its own variables and a secret, listed in
+[Nightly runs on CI](DEVELOPMENT.md#nightly-runs-on-ci).
 
 **Vault roles** (`secret/data/ci-secrets/<role>`, via OIDC:
 
@@ -208,7 +245,7 @@ artifacts are `edge-standalone-<channel>` for the Edge static deploy,
 `firefox-<channel>` for AMO, `firefox-standalone-<channel>` for the Firefox
 static deploy, `opera-<channel>` with `opera-mv2.zip` and `opera-mv3.zip` for
 manual Opera submission, and `gh-assets-<channel>` / `gh-assets-firefox-beta`
-for the GitHub Release draft.
+for the private GitHub Release and the public draft.
 
 `tools/ci/stage-deploy-artifacts.sh` copies the Docker outputs into separate
 deployment directories without repacking them. Static filenames are permanent
@@ -250,8 +287,9 @@ Job `build-firefox-standalone` in `publish-release.yml` (beta channel only):
 2. Signs with `go-webext`, producing `firefox.xpi` and `update.json` via
    Docker target `firefox-beta-sign-output` (AMO credentials from Vault).
 3. Uploads the artifact to static.adtidy.org (`firefox-standalone-beta`) and
-   as a GitHub Release asset (`gh-assets-firefox-beta`, attached after the
-   release exists so the two never race).
+   as a GitHub Release asset (`gh-assets-firefox-beta`, attached to the
+   private release and the public draft after the releases exist so the jobs
+   never race).
 
 Signing may hit the job's 15-minute timeout while waiting for Mozilla. If so,
 re-run the **same** `publish-release.yml` run after Mozilla finishes signing to
@@ -324,6 +362,12 @@ variants are noted.
 
 ## Troubleshooting
 
+- **The approval never starts and the `build` job shows a failed `Resolve
+  release preview` or `Show release contents` step.** The reporting step fails
+  closed on purpose, so no approval happens without it. `Resolve release
+  preview` reads the manifest version and the release commit in this
+  repository; `Show release contents` is the shared `ext-shared-actions`
+  action (tracks `master`). Fix the failing step and re-run the workflow.
 - **Standalone signing times out (15 min).** This is expected when Mozilla
   takes longer than the job's `timeout-minutes: 15`. It does **not** affect AMO.
   Re-run the `publish-release.yml` run after signing completes; it will pick up
@@ -349,16 +393,16 @@ variants are noted.
   auto-creates the missing environment without approval gates.
 - **Auto-build workflow change must be back-ported to the stable branch.** The
   scheduled run takes `auto-build.yml` from `master` but every job checks out
-  `stable/v5.5`, so the Docker stages and scripts the workflow uses
+  `stable/v5.6`, so the Docker stages and scripts the workflow uses
   (`verify-cws`, `tools/ci/check-publish-state.sh`, `cws-publish.properties`)
-  must exist on `stable/v5.5` before or atomically with the workflow change.
+  must exist on `stable/v5.6` before or atomically with the workflow change.
   Otherwise every run commits the version bump and then fails on the missing
   properties file. The order is reversed for changes that alter the publish
   gating: a Docker stage that stops failing the build (for example the CWS scope
   check, which now only skips the CWS publish and records the outcome in
-  `cws-publish.properties`) must not reach `stable/v5.5` before the workflow
+  `cws-publish.properties`) must not reach `stable/v5.6` before the workflow
   that reads that outcome, or the old workflow publishes the ineligible build to
-  CWS. Land such changes on `master` first and sync `stable/v5.5` afterwards.
+  CWS. Land such changes on `master` first and sync `stable/v5.6` afterwards.
 - **Auto-build publish job failed, but the extension is in the store.** CWS
   occasionally answers HTTP 502 on the publish call after the upload already
   succeeded. The `verify-cws-*` job checks the store state right after such a
@@ -390,12 +434,12 @@ variants are noted.
   standard review), so the build is never published to the Chrome Web Store
   automatically: the auto-build skips the CWS publish jobs and still submits the
   build to Edge, which reviews every submission. Ship the change through the
-  regular release process, or revert the ruleset update on `stable/v5.5` before
+  regular release process, or revert the ruleset update on `stable/v5.6` before
   the next auto-build.
 - **Auto-build failed on the expedited scope check after an unpublished
   full-resources build.** A full-resources build commits `filters/` changes that
   only the standard review may ship, but when the CWS channel is unavailable the
-  publish job is skipped, so those changes sit on `stable/v5.5` without ever
+  publish job is skipped, so those changes sit on `stable/v5.6` without ever
   reaching the store. Every later expedited build then fails the scope check
   because the changes are not in `rule_resources` (the expedited error in
   `tools/skip-review/check-changes-for-cws.ts` points here): the auto-build
@@ -404,7 +448,7 @@ variants are noted.
   submission publishes the changes and later expedited checks pass again. To
   unblock sooner, revert only the generated `filters/` changes of that run's
   `[skip ci] Rulesets update & increment patch version (autobuild-v…)` commit
-  on `stable/v5.5` — they are recreated by the next full-resources run — and
+  on `stable/v5.6` — they are recreated by the next full-resources run — and
   keep its `package.json` version bump: reverting it too would make the next run
   rebuild a version that has already been submitted to Edge.
 - **Edge submission skipped (`InProgressSubmission`).** The product already has

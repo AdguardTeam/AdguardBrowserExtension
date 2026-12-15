@@ -58,6 +58,12 @@ vi.mock('../../../../../../../Extension/src/common/translators/translator', () =
     },
 }));
 
+vi.mock('../../../../../../../Extension/src/common/translators/reactTranslator', () => ({
+    reactTranslator: {
+        getMessage: (key: string, { website }: { website: string }) => `${key}: ${website}`,
+    },
+}));
+
 vi.mock('../../../../../../../Extension/src/common/logger', () => ({
     logger: {
         error: vi.fn(),
@@ -124,6 +130,10 @@ vi.mock(
 
 const CUSTOM_URL = 'https://example.org/filter.txt';
 
+const WEBSITE = 'example.com';
+
+const WEBSITE_NOTICE = `options_add_custom_filter_modal_website_notice: ${WEBSITE}`;
+
 const FILTER_INFO = {
     name: 'Example filter',
     description: 'Example description',
@@ -161,6 +171,8 @@ const createRootValue = (
  * @param rootValue Mocked root store value.
  * @param closeModalHandler Mocked close handler.
  * @param modalIsOpen Whether the modal is open.
+ * @param website Host name of the website whose subscription link opened the
+ * modal, if any.
  *
  * @returns React element.
  */
@@ -168,6 +180,7 @@ const createModalElement = (
     rootValue: ReturnType<typeof createRootValue>,
     closeModalHandler: () => void,
     modalIsOpen: boolean,
+    website?: string,
 ) => React.createElement(
     rootStore.Provider as any,
     { value: rootValue },
@@ -176,6 +189,7 @@ const createModalElement = (
         modalIsOpen,
         initialUrl: CUSTOM_URL,
         initialTitle: '',
+        website,
     }),
 );
 
@@ -383,5 +397,42 @@ describe('AddCustomModal approve step', () => {
 
         expect(screen.getByText('options_popup_next_button')).toBeTruthy();
         expect(screen.queryByText('options_add_custom_filter_modal_add_button')).toBeNull();
+    });
+});
+
+describe('AddCustomModal website notice', () => {
+    beforeEach(() => {
+        vi.mocked(messenger.checkCustomUrl).mockResolvedValue({ filter: FILTER_INFO } as any);
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.clearAllMocks();
+    });
+
+    it('names the website on the input and approve steps of a modal opened by a subscription link', async () => {
+        const rootValue = createRootValue(() => Promise.resolve(1));
+
+        render(createModalElement(rootValue, vi.fn(), true, WEBSITE));
+
+        expect(screen.getByText(WEBSITE_NOTICE)).toBeTruthy();
+
+        fireEvent.click(screen.getByText('options_popup_next_button'));
+        await screen.findByText('options_add_custom_filter_modal_add_button');
+
+        expect(screen.getByText(WEBSITE_NOTICE)).toBeTruthy();
+    });
+
+    it('shows no notice in a modal opened by the user', async () => {
+        const rootValue = createRootValue(() => Promise.resolve(1));
+
+        render(createModalElement(rootValue, vi.fn(), true));
+
+        expect(screen.queryByText(/options_add_custom_filter_modal_website_notice/)).toBeNull();
+
+        fireEvent.click(screen.getByText('options_popup_next_button'));
+        await screen.findByText('options_add_custom_filter_modal_add_button');
+
+        expect(screen.queryByText(/options_add_custom_filter_modal_website_notice/)).toBeNull();
     });
 });

@@ -46,6 +46,9 @@ import { StaticFiltersLimitsWarning, DynamicRulesLimitsWarning } from '../Warnin
 import {
     OptionsPageSections,
     FILTERS_GROUP_QUERY_PARAM,
+    FILTERS_SUBSCRIBE_QUERY_PARAM,
+    FILTERS_TITLE_QUERY_PARAM,
+    FILTERS_WEBSITE_QUERY_PARAM,
     getFiltersGroupPath,
 } from '../../../../common/nav';
 import { messenger } from '../../../services/messenger';
@@ -90,8 +93,9 @@ type FilterListRenderParams = {
 
 const QUERY_PARAM_NAMES = {
     GROUP: FILTERS_GROUP_QUERY_PARAM,
-    TITLE: 'title',
-    SUBSCRIBE: 'subscribe',
+    TITLE: FILTERS_TITLE_QUERY_PARAM,
+    SUBSCRIBE: FILTERS_SUBSCRIBE_QUERY_PARAM,
+    WEBSITE: FILTERS_WEBSITE_QUERY_PARAM,
 };
 
 const Filters = observer(() => {
@@ -105,10 +109,9 @@ const Filters = observer(() => {
     const query = useMemo(() => new URLSearchParams(location.search), [location.search]);
 
     const [modalIsOpen, setModalIsOpen] = useState(false);
-    const [urlToSubscribe, setUrlToSubscribe] = useState(decodeURIComponent(
-        query.get(QUERY_PARAM_NAMES.SUBSCRIBE) || '',
-    ));
+    const [urlToSubscribe, setUrlToSubscribe] = useState(query.get(QUERY_PARAM_NAMES.SUBSCRIBE) || '');
     const [customFilterTitle, setCustomFilterTitle] = useState(query.get(QUERY_PARAM_NAMES.TITLE));
+    const [subscribeWebsite, setSubscribeWebsite] = useState(query.get(QUERY_PARAM_NAMES.WEBSITE) || '');
 
     // This state used to remove blinking while filters to render were not selected
     const [groupDetermined, setGroupDetermined] = useState(false);
@@ -354,12 +357,14 @@ const Filters = observer(() => {
         setModalIsOpen(false);
         setUrlToSubscribe('');
         setCustomFilterTitle('');
+        setSubscribeWebsite('');
 
         // clear querystring params
         if (query.has(QUERY_PARAM_NAMES.TITLE) || query.has(QUERY_PARAM_NAMES.SUBSCRIBE)) {
             query.delete(QUERY_PARAM_NAMES.TITLE);
             query.delete(QUERY_PARAM_NAMES.SUBSCRIBE);
-            navigate(`${location.pathname}?${decodeURIComponent(query.toString())}`);
+            query.delete(QUERY_PARAM_NAMES.WEBSITE);
+            navigate(`${location.pathname}?${query.toString()}`);
         }
     };
 
@@ -551,6 +556,7 @@ const Filters = observer(() => {
                             modalIsOpen={modalIsOpen}
                             initialUrl={urlToSubscribe}
                             initialTitle={customFilterTitle}
+                            website={subscribeWebsite}
                         />
                     </>
                 )}

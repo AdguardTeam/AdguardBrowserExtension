@@ -25,6 +25,7 @@ import {
     type TelemetryScreenName,
     type TelemetryTheme,
     type TelemetryActionToScreenMap,
+    type TelemetryRetentionCohort,
 } from '../../../common/telemetry';
 
 /**
@@ -126,6 +127,11 @@ export type TelemetryProps = {
     theme: TelemetryTheme;
 
     /**
+     * Retention cohort based on the time elapsed since installation.
+     */
+    retention_cohort: TelemetryRetentionCohort;
+
+    /**
      * Filter update interval source.
      */
     update_interval?: TelemetryFilterUpdateIntervalMode | null;
@@ -199,7 +205,7 @@ export type TelemetryBaseData = {
     app_type: string;
 
     /**
-     * Short version of application, e.g. "5.2.300.4".
+     * Short version of the application, without the build number, e.g. "5.6.2".
      */
     version: string;
 
@@ -211,7 +217,7 @@ export type TelemetryBaseData = {
     /**
      * {@link TelemetryProps}.
      */
-    props?: TelemetryProps;
+    props: TelemetryProps;
 };
 
 export type TelemetryEventData = TelemetryPageViewData | TelemetryCustomEventData;

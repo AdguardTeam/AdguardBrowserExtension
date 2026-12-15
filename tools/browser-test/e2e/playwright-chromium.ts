@@ -61,7 +61,7 @@ const CHROMIUM_MV2_DISABLED_FEATURES = [
     'ExtensionManifestV2DeprecationWarning',
 ].join(',');
 
-const CHROMIUM_MV2_FLAGS = [
+export const CHROMIUM_MV2_FLAGS = [
     `--disable-features=${CHROMIUM_MV2_DISABLED_FEATURES}`,
     '--enable-features=ExtensionManifestV2Availability',
 ];
