@@ -30,6 +30,7 @@ import {
 
 import {
     UsageError,
+    allowExoticSubdeps,
     devPinOverrides,
     findConflicts,
     parseNumberedVersion,
@@ -38,22 +39,23 @@ import {
     readArgFromArgs,
     selectRunSet,
     stripDevPins,
+    upsertOverrides,
 } from '../../tools/ci/use-dev-builds';
 import type { PackageVersions } from '../../tools/ci/use-dev-builds';
 
 const DEV_TARBALL = 'https://ak.int.agrd.dev/npm/npm-internal-dev/@adguard/tsurlfilter/-/tsurlfilter-6.1.0-dev.pr26.123.tgz';
 
 /**
- * Create a throwaway checkout dir with the given package.json contents and
- * return its path (the caller is responsible for cleanup).
+ * Create a throwaway checkout dir with the given pnpm-workspace.yaml content
+ * and return its path (the caller is responsible for cleanup).
  *
- * @param manifest Package.json contents to write (JSON-serializable object).
+ * @param workspace pnpm-workspace.yaml contents to write.
  *
  * @returns Absolute path to the temp checkout directory.
  */
-const withFixture = (manifest: object): string => {
+const withWorkspaceFixture = (workspace: string): string => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'udb-test-'));
-    fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(manifest, null, 4)}\n`);
+    fs.writeFileSync(path.join(dir, 'pnpm-workspace.yaml'), workspace);
     return dir;
 };
 
@@ -237,55 +239,328 @@ describe('readArgFromArgs', () => {
 
 describe('devPinOverrides', () => {
     it('lists only -dev.pr overrides, ignoring stable and non-bridged pins', () => {
-        const manifest = {
-            pnpm: {
-                overrides: {
-                    '@adguard/tsurlfilter': DEV_TARBALL,
-                    '@adguard/agtree': '4.2.1',
-                    'some-other-pkg': DEV_TARBALL,
-                },
-            },
-        };
-        expect(devPinOverrides(manifest)).toEqual(['@adguard/tsurlfilter', 'some-other-pkg']);
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            "  '@adguard/agtree': '4.2.1'",
+            `  'some-other-pkg': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        expect(devPinOverrides(workspace)).toEqual(['@adguard/tsurlfilter', 'some-other-pkg']);
+    });
+
+    it('keeps scanning past column-zero comments and ignores inline comments after overrides:', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides: # keep in sync',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            '# between entries',
+            `  '@adguard/agtree': '${DEV_TARBALL}'`,
+            '',
+            'allowBuilds:',
+            '  esbuild: true',
+            '',
+        ].join('\n');
+        expect(devPinOverrides(workspace)).toEqual(['@adguard/tsurlfilter', '@adguard/agtree']);
+    });
+});
+
+describe('upsertOverrides', () => {
+    it('creates the overrides key and keeps the existing settings', () => {
+        const workspace = 'minimumReleaseAge: 10080\n';
+        expect(upsertOverrides(workspace, { '@adguard/tsurlfilter': DEV_TARBALL })).toBe(
+            'minimumReleaseAge: 10080\n'
+            + '\n'
+            + 'overrides:\n'
+            + `  '@adguard/tsurlfilter': '${DEV_TARBALL}'\n`,
+        );
+    });
+
+    it('replaces an existing pin and adds a new one without touching other keys', () => {
+        const workspace = [
+            'overrides:',
+            "  '@adguard/agtree': '4.2.1'",
+            '',
+            'minimumReleaseAge: 10080',
+            '',
+        ].join('\n');
+        const result = upsertOverrides(workspace, {
+            '@adguard/agtree': DEV_TARBALL,
+            '@adguard/tsurlfilter': DEV_TARBALL,
+        });
+        expect(result).toContain(`'@adguard/agtree': '${DEV_TARBALL}'`);
+        expect(result).toContain(`'@adguard/tsurlfilter': '${DEV_TARBALL}'`);
+        expect(result).toContain('minimumReleaseAge: 10080');
+        expect(result.indexOf('@adguard/tsurlfilter')).toBeLessThan(result.indexOf('minimumReleaseAge'));
+    });
+
+    it('converts an inline empty map into a block map', () => {
+        const workspace = 'overrides: {}\nminimumReleaseAge: 10080\n';
+        expect(upsertOverrides(workspace, { '@adguard/tsurlfilter': DEV_TARBALL })).toBe(
+            'overrides:\n'
+            + `  '@adguard/tsurlfilter': '${DEV_TARBALL}'\n`
+            + 'minimumReleaseAge: 10080\n',
+        );
+    });
+
+    it('accepts an inline comment after overrides: and after an empty map', () => {
+        const blockWorkspace = [
+            'overrides: # keep in sync',
+            "  '@adguard/agtree': '4.2.1'",
+            '',
+        ].join('\n');
+        const blockResult = upsertOverrides(blockWorkspace, { '@adguard/tsurlfilter': DEV_TARBALL });
+        expect(blockResult).toContain("  '@adguard/agtree': '4.2.1'");
+        expect(blockResult).toContain(`  '@adguard/tsurlfilter': '${DEV_TARBALL}'`);
+
+        const emptyWorkspace = 'overrides: {} # none yet\nminimumReleaseAge: 10080\n';
+        expect(upsertOverrides(emptyWorkspace, { '@adguard/tsurlfilter': DEV_TARBALL })).toBe(
+            'overrides:\n'
+            + `  '@adguard/tsurlfilter': '${DEV_TARBALL}'\n`
+            + 'minimumReleaseAge: 10080\n',
+        );
+    });
+
+    it('reuses quoted top-level overrides keys instead of duplicating them', () => {
+        for (const quotedKey of ['"overrides"', "'overrides'"]) {
+            const workspace = [
+                `${quotedKey}:`,
+                "  '@adguard/tsurlfilter': '6.0.3'",
+                '',
+            ].join('\n');
+            const result = upsertOverrides(workspace, { '@adguard/tsurlfilter': DEV_TARBALL });
+            const overrideHeaders = result
+                .split('\n')
+                .filter((line) => /^(?:'overrides'|"overrides"|overrides)\s*:/.test(line));
+            expect(overrideHeaders).toEqual([`${quotedKey}:`]);
+            expect(result).toContain(`  '@adguard/tsurlfilter': '${DEV_TARBALL}'`);
+        }
+    });
+
+    it('inserts a new key into a block map after a column-zero comment and before the next key', () => {
+        const workspace = [
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            '# keep this comment',
+            "  '@adguard/agtree': '4.2.1'",
+            'minimumReleaseAge: 10080',
+            '',
+        ].join('\n');
+        const result = upsertOverrides(workspace, { '@adguard/dnr-converter': DEV_TARBALL });
+        const lines = result.split('\n');
+        const newEntryIndex = lines.indexOf(`  '@adguard/dnr-converter': '${DEV_TARBALL}'`);
+        const commentIndex = lines.indexOf('# keep this comment');
+        const nextKeyIndex = lines.indexOf('minimumReleaseAge: 10080');
+        expect(commentIndex).toBeGreaterThanOrEqual(0);
+        expect(newEntryIndex).toBeGreaterThan(commentIndex);
+        expect(newEntryIndex).toBeLessThan(nextKeyIndex);
+        expect(result).toContain(`  '@adguard/tsurlfilter': '${DEV_TARBALL}'`);
+        expect(result).toContain("  '@adguard/agtree': '4.2.1'");
+    });
+
+    it('rejects an inline map that already has entries', () => {
+        const workspace = "overrides: {'@adguard/agtree': '4.2.1'}\n";
+        expect(() => upsertOverrides(workspace, { '@adguard/tsurlfilter': DEV_TARBALL })).toThrow(UsageError);
+    });
+
+    it('preserves CRLF line endings', () => {
+        const workspace = 'minimumReleaseAge: 10080\r\n';
+        const result = upsertOverrides(workspace, { '@adguard/tsurlfilter': DEV_TARBALL });
+        expect(result).toContain('\r\n');
+        expect(result.replace(/\r\n/g, '\n')).toBe(
+            'minimumReleaseAge: 10080\n'
+            + '\n'
+            + 'overrides:\n'
+            + `  '@adguard/tsurlfilter': '${DEV_TARBALL}'\n`,
+        );
+    });
+});
+
+describe('allowExoticSubdeps', () => {
+    it('adds the temporary opt-out when the setting is absent', () => {
+        expect(allowExoticSubdeps('minimumReleaseAge: 10080\n')).toBe(
+            'minimumReleaseAge: 10080\n'
+            + '# Added by use-dev-builds.ts: dev overrides use tarball URLs.\n'
+            + 'blockExoticSubdeps: false\n',
+        );
+    });
+
+    it('keeps an existing false setting without adding the marker', () => {
+        const workspace = 'blockExoticSubdeps: false\nminimumReleaseAge: 10080\n';
+        expect(allowExoticSubdeps(workspace)).toBe(workspace);
+    });
+
+    it('rejects a stricter existing setting', () => {
+        expect(() => allowExoticSubdeps('blockExoticSubdeps: true\n')).toThrow(UsageError);
+    });
+
+    it('reads quoted top-level blockExoticSubdeps keys', () => {
+        const disabled = "'blockExoticSubdeps': false\nminimumReleaseAge: 10080\n";
+        expect(allowExoticSubdeps(disabled)).toBe(disabled);
+        expect(() => allowExoticSubdeps('"blockExoticSubdeps": true\n')).toThrow(UsageError);
+    });
+
+    it('preserves CRLF line endings', () => {
+        expect(allowExoticSubdeps('minimumReleaseAge: 10080\r\n')).toBe(
+            'minimumReleaseAge: 10080\r\n'
+            + '# Added by use-dev-builds.ts: dev overrides use tarball URLs.\r\n'
+            + 'blockExoticSubdeps: false\r\n',
+        );
     });
 });
 
 describe('stripDevPins', () => {
     it('removes every dev pin and returns true', () => {
-        const dir = withFixture({
-            name: 'fixture',
-            pnpm: {
-                overrides: {
-                    '@adguard/tsurlfilter': DEV_TARBALL,
-                    '@adguard/agtree': DEV_TARBALL,
-                    '@adguard/dnr-converter': '1.1.2',
-                },
-            },
-        });
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            `  '@adguard/agtree': '${DEV_TARBALL}'`,
+            "  '@adguard/dnr-converter': '1.1.2'",
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
         try {
             expect(stripDevPins(dir)).toBe(true);
-            const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
-                pnpm: { overrides: Record<string, string> };
-            };
-            expect(manifest.pnpm.overrides['@adguard/dnr-converter']).toBe('1.1.2');
-            expect(manifest.pnpm.overrides['@adguard/tsurlfilter']).toBeUndefined();
-            expect(manifest.pnpm.overrides['@adguard/agtree']).toBeUndefined();
+            const result = fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8');
+            expect(result).toContain('minimumReleaseAge: 10080');
+            expect(result).toContain("'@adguard/dnr-converter': '1.1.2'");
+            expect(result).not.toContain('@adguard/tsurlfilter');
+            expect(result).not.toContain('@adguard/agtree');
+            expect(devPinOverrides(result)).toEqual([]);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
     });
 
-    it('returns false and leaves the manifest untouched when no pins are present', () => {
-        const dir = withFixture({
-            name: 'fixture',
-            pnpm: { overrides: { '@adguard/tsurlfilter': '6.0.3' } },
-        });
+    it('returns false and leaves the workspace untouched when no pins are present', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides:',
+            "  '@adguard/tsurlfilter': '6.0.3'",
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
         try {
             expect(stripDevPins(dir)).toBe(false);
-            const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
-                pnpm: { overrides: Record<string, string> };
-            };
-            expect(manifest.pnpm.overrides['@adguard/tsurlfilter']).toBe('6.0.3');
+            expect(fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8')).toBe(workspace);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('removes the temporary blockExoticSubdeps setting added with the pins', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            '# Added by use-dev-builds.ts: dev overrides use tarball URLs.',
+            'blockExoticSubdeps: false',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            const result = fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8');
+            expect(result).toContain('minimumReleaseAge: 10080');
+            expect(result).not.toContain('blockExoticSubdeps');
+            expect(result).not.toContain('# Added by use-dev-builds.ts');
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('restores the original workspace byte-for-byte after pin and remove', () => {
+        const original = 'minimumReleaseAge: 10080\n';
+        const pinned = upsertOverrides(allowExoticSubdeps(original), {
+            '@adguard/tsurlfilter': DEV_TARBALL,
+            '@adguard/agtree': DEV_TARBALL,
+        });
+        const dir = withWorkspaceFixture(pinned);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            expect(fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8')).toBe(original);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('removes the temporary setting even when no dev entries remain', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            '# Added by use-dev-builds.ts: dev overrides use tarball URLs.',
+            'blockExoticSubdeps: false',
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            expect(fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8')).toBe('minimumReleaseAge: 10080\n');
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('removes every dev pin when a column-zero comment sits between entries', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            '# note',
+            `  '@adguard/agtree': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            const result = fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8');
+            expect(devPinOverrides(result)).toEqual([]);
+            expect(result).not.toContain('@adguard/tsurlfilter');
+            expect(result).not.toContain('@adguard/agtree');
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('preserves non-dev selector overrides when removing dev pins', () => {
+        const workspace = [
+            'minimumReleaseAge: 10080',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            "  qar@1>zoo: '2'",
+            "  foo@^1.0.0: '3'",
+            'allowBuilds:',
+            '  esbuild: true',
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            const result = fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8');
+            expect(result).toContain('overrides:');
+            expect(result).toContain("  qar@1>zoo: '2'");
+            expect(result).toContain("  foo@^1.0.0: '3'");
+            expect(result).not.toContain('@adguard/tsurlfilter');
+            expect(result).toContain('allowBuilds:');
+            expect(devPinOverrides(result)).toEqual([]);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('keeps a pre-existing blockExoticSubdeps setting without the marker', () => {
+        const workspace = [
+            'blockExoticSubdeps: false',
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        const dir = withWorkspaceFixture(workspace);
+        try {
+            expect(stripDevPins(dir)).toBe(true);
+            const result = fs.readFileSync(path.join(dir, 'pnpm-workspace.yaml'), 'utf8');
+            expect(result).toContain('blockExoticSubdeps: false');
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
@@ -296,28 +571,39 @@ describe('findConflicts', () => {
     const bridged = ['dnr-converter', 'css-tokenizer', 'agtree', 'tsurlfilter', 'dnr-rulesets', 'tswebextension'];
 
     it('reports non-dev overrides of the bridged set', () => {
-        const manifest = {
-            pnpm: {
-                overrides: {
-                    '@adguard/tsurlfilter': '6.0.3',
-                    '@adguard/agtree': DEV_TARBALL,
-                },
-            },
-        };
-        const conflicts = findConflicts(manifest, bridged);
+        const workspace = [
+            'overrides:',
+            "  '@adguard/tsurlfilter': '6.0.3'",
+            `  '@adguard/agtree': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        const conflicts = findConflicts(workspace, bridged);
         expect(conflicts).toHaveLength(1);
         expect(conflicts[0]).toContain('@adguard/tsurlfilter');
     });
 
     it('reports no conflicts when the bridged set only carries dev pins', () => {
-        const manifest = {
-            pnpm: {
-                overrides: {
-                    '@adguard/tsurlfilter': DEV_TARBALL,
-                    '@adguard/agtree': DEV_TARBALL,
-                },
-            },
-        };
-        expect(findConflicts(manifest, bridged)).toEqual([]);
+        const workspace = [
+            'overrides:',
+            `  '@adguard/tsurlfilter': '${DEV_TARBALL}'`,
+            `  '@adguard/agtree': '${DEV_TARBALL}'`,
+            '',
+        ].join('\n');
+        expect(findConflicts(workspace, bridged)).toEqual([]);
+    });
+
+    it('reports non-dev overrides under a quoted top-level overrides key', () => {
+        const workspace = [
+            '"overrides":',
+            "  '@adguard/tsurlfilter': '6.0.3'",
+            '',
+        ].join('\n');
+        const conflicts = findConflicts(workspace, bridged);
+        expect(conflicts).toHaveLength(1);
+        expect(conflicts[0]).toContain('@adguard/tsurlfilter');
+    });
+
+    it('reports no conflicts when the workspace has no overrides', () => {
+        expect(findConflicts('minimumReleaseAge: 10080\n', bridged)).toEqual([]);
     });
 });

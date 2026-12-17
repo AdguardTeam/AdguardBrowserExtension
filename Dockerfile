@@ -1,5 +1,5 @@
 # ENV NODE_VERSION=22.23.5
-FROM docker.io/adguard/playwright-runner-1.55.1:22.23--1.55.1--0 AS base
+FROM docker.io/adguard/playwright-runner-1.55.1:22.23--1.55.1--1 AS base
 SHELL ["/bin/bash", "-lc"]
 
 # Install dependencies
@@ -7,7 +7,7 @@ RUN apt-get update \
     && apt-get install -y git curl zip xz-utils \
     # clean up
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g pnpm@10.33.4
+    && npm install -g pnpm@12.26.0
 
 # Prevent "dubious ownership" error in git
 RUN git config --global --add safe.directory '*'
@@ -74,11 +74,11 @@ RUN curl -fsSL \
 
 # ============================================================================
 # Stage: deps
-# Cached until package.json/pnpm-lock.yaml changes
+# Cached until package.json/pnpm-lock.yaml/pnpm-workspace.yaml changes
 # ============================================================================
 FROM base AS deps
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN --mount=type=cache,target=/pnpm-store,id=browser-extension-pnpm \
     # Set cache directory.
@@ -581,7 +581,7 @@ COPY --from=firefox-beta-build /out/ /
 # Expects artifacts via named build context: --build-context firefox-artifacts=artifacts
 # Uses adguard/extension-builder image which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.23--0.4.1--0 AS firefox-beta-sign
+FROM adguard/extension-builder:22.23--0.4.1--1 AS firefox-beta-sign
 
 WORKDIR /sign
 
@@ -684,7 +684,7 @@ COPY --from=release-build /out/ /
 # Checks Chrome Web Store availability for beta and release channels
 # Uses adguard/extension-builder which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.23--0.4.1--0 AS check-cws
+FROM adguard/extension-builder:22.23--0.4.1--1 AS check-cws
 
 WORKDIR /check
 
@@ -752,7 +752,7 @@ COPY --from=check-cws /out/ /
 # auto-build workflow can tell a benign publish failure from a real one.
 # Uses adguard/extension-builder which has go-webext pre-installed
 # ============================================================================
-FROM adguard/extension-builder:22.23--0.4.1--0 AS verify-cws
+FROM adguard/extension-builder:22.23--0.4.1--1 AS verify-cws
 
 WORKDIR /verify
 
@@ -829,10 +829,9 @@ ARG BETA_CHANNEL_AVAILABLE
 ARG RELEASE_CHANNEL_AVAILABLE
 # Registry used by `pnpm resources:mv3` (tools/resources/update-dnr-rulesets.ts)
 # to fetch the latest @adguard/dnr-rulesets. CI passes the internal Artifact
-# Keeper npm registry here because npm throttles the shared CI egress IPs; the
-# npm registry merely mirrors the @adguard scope, so only the dnr-rulesets
-# tarball is pulled from it and the rest of the tree resolves from npm; empty
-# falls back to the public npm registry.
+# Keeper npm registry here because npm throttles the shared CI egress IPs;
+# Artifact Keeper hosts the dnr-rulesets tarball while the rest of the tree
+# resolves from npm; empty falls back to the public npm registry.
 ARG DNR_RULESETS_REGISTRY
 # TokenGuard endpoint and model for the dangerous-rules check
 # (tools/resources/dangerous-rules/safety-checker.ts). CI passes repository

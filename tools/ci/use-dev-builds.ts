@@ -40,9 +40,16 @@
  * `--with-<pkg>` flags.
  *
  * Pin mode resolves the dev versions of the `--with-<pkg>` packages for this
- * PR and upserts pnpm.overrides entries in the extension's package.json
+ * PR and upserts `overrides` entries in the extension's pnpm-workspace.yaml
  * pointing at the AK tarball URLs (dependencies stay untouched), then
- * refreshes pnpm-lock.yaml with a single `pnpm install`.
+ * refreshes pnpm-lock.yaml with a single `pnpm install`. pnpm 11 and later
+ * read overrides from pnpm-workspace.yaml only, so package.json is no longer
+ * modified. pnpm 12 blocks tarball URL overrides used as subdependencies by
+ * default (`blockExoticSubdeps`), so pin mode also sets
+ * `blockExoticSubdeps: false` temporarily with the marker comment
+ * `# Added by use-dev-builds.ts: dev overrides use tarball URLs.`; `--remove`
+ * deletes both, while a pre-existing `blockExoticSubdeps: false` is preserved
+ * and a stricter value fails the pin.
  *
  * Every workflow run of the tsurlfilter PR publishes the packages under a
  * run-scoped version `<next-patch>-dev.pr<N>.<run_number>`, where the run
@@ -62,7 +69,7 @@
  * dev builds), the pin FAILS with an explicit instruction rather than silently
  * mixing stable and PR-built packages.
  *
- * Requires pnpm on PATH (extension repo pins pnpm >=10.33.4 <11).
+ * Requires pnpm on PATH (extension repo pins pnpm >=12.26.0 <13).
  *
  * The pin is TEMPORARY: never merge a branch carrying `-dev.pr` overrides.
  * Restore registry versions with `--remove` before committing/merging.
@@ -76,16 +83,35 @@ import { pathToFileURL } from 'node:url';
 
 const DEFAULT_REGISTRY = 'https://ak.int.agrd.dev/npm/npm-internal-dev';
 const DEV_MARK = '-dev.pr';
+const WORKSPACE_FILE = 'pnpm-workspace.yaml';
+const OVERRIDES_KEY = 'overrides';
+const BLOCK_EXOTIC_SUBDEPS_KEY = 'blockExoticSubdeps';
+const TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT = '# Added by use-dev-builds.ts: dev overrides use tarball URLs.';
 
 /**
- * The subset of the extension's package.json the tool touches, plus an index
- * signature so a rewrite never loses unrelated fields.
+ * One parsed entry of the top-level `overrides` map in pnpm-workspace.yaml.
  */
-interface ExtensionManifest {
-    pnpm?: {
-        overrides?: Record<string, string>;
-    };
-    [key: string]: unknown;
+interface OverrideEntry {
+    /** Override key, e.g. `@adguard/tsurlfilter`. */
+    key: string;
+    /** Override value, e.g. an Artifact Keeper tarball URL. */
+    value: string;
+    /** Zero-based index of the entry line in the normalized file. */
+    lineIndex: number;
+    /** Indentation of the entry line. */
+    indentation: string;
+}
+
+/**
+ * The `overrides` section of pnpm-workspace.yaml.
+ */
+interface OverridesBlock {
+    /** Zero-based index of the `overrides:` line. */
+    start: number;
+    /** Exclusive index of the last line that belongs to the section. */
+    end: number;
+    /** Inline value after the colon, or an empty string for a block map. */
+    inline: string;
 }
 
 /**
@@ -155,87 +181,438 @@ export const readArgFromArgs = (args: string[], name: string): string => {
 };
 
 /**
- * Read and parse the extension's package.json, preserving formatting.
+ * Read pnpm-workspace.yaml and remember its line-ending style.
  *
- * @param packageJsonPath Path to the extension's package.json.
+ * @param workspacePath Path to pnpm-workspace.yaml.
  *
- * @returns The parsed manifest plus the indentation string and line-ending
- *   style of the original file (so a rewrite never normalizes the whole file).
+ * @returns The file content and whether it uses CRLF line endings.
  */
-const readManifest = (packageJsonPath: string): { manifest: ExtensionManifest; indentation: string; crlf: boolean } => {
-    const source = fs.readFileSync(packageJsonPath, 'utf8');
-    // Tolerate CRLF manifests (the shared set-dev-version action uses the same
-    // /^{\r?\n(...)/ probe when preserving indentation).
-    const indentMatch = source.match(/^{\r?\n([ \t]+)/);
-    let manifest: ExtensionManifest;
-    try {
-        manifest = JSON.parse(source) as ExtensionManifest;
-    } catch (error) {
-        return fail(`${packageJsonPath} is not valid JSON: ${(error as Error).message}`);
+const readWorkspace = (workspacePath: string): { text: string; crlf: boolean } => {
+    if (!fs.existsSync(workspacePath)) {
+        fail(`${workspacePath} does not exist — the extension checkout must contain pnpm-workspace.yaml`);
     }
+    const text = fs.readFileSync(workspacePath, 'utf8');
+    return { text, crlf: text.includes('\r\n') };
+};
+
+/**
+ * Remove YAML quotes from a scalar value.
+ *
+ * @param raw Raw scalar text, including optional quotes.
+ *
+ * @returns The unquoted value.
+ */
+const unquoteYaml = (raw: string): string => {
+    const value = raw.trim();
+    if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
+        return value.slice(1, -1).replace(/''/g, "'");
+    }
+    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
+        try {
+            return JSON.parse(value) as string;
+        } catch {
+            return value.slice(1, -1);
+        }
+    }
+    return value;
+};
+
+/**
+ * Format one entry for the `overrides` block map.
+ *
+ * @param key Override key.
+ * @param value Override value.
+ * @param indentation Indentation of the entry line.
+ *
+ * @returns The YAML line.
+ */
+const formatOverrideEntry = (key: string, value: string, indentation: string): string => {
+    const quote = (scalar: string): string => scalar.replace(/'/g, "''");
+    return `${indentation}'${quote(key)}': '${quote(value)}'`;
+};
+
+/**
+ * Strip a YAML trailing comment from a scalar or inline value, respecting
+ * quoted strings.
+ *
+ * @param raw Raw line fragment after a mapping colon.
+ *
+ * @returns The fragment without its trailing comment.
+ */
+const stripYamlComment = (raw: string): string => {
+    let quote: "'" | '"' | null = null;
+    for (let index = 0; index < raw.length; index += 1) {
+        const char = raw[index]!;
+        if (quote === '"') {
+            if (char === '\\') {
+                index += 1;
+            } else if (char === '"') {
+                quote = null;
+            }
+        } else if (quote === "'") {
+            if (char === "'") {
+                if (raw[index + 1] === "'") {
+                    index += 1;
+                } else {
+                    quote = null;
+                }
+            }
+        } else if (char === '"' || char === "'") {
+            quote = char;
+        } else if (char === '#' && (index === 0 || /\s/.test(raw[index - 1]!))) {
+            return raw.slice(0, index);
+        }
+    }
+    return raw;
+};
+
+/**
+ * Match a top-level YAML mapping line for the given key, accepting plain,
+ * single-quoted, or double-quoted key forms.
+ *
+ * @param line Normalized line from pnpm-workspace.yaml.
+ * @param key Top-level key to match (unquoted).
+ *
+ * @returns The raw value after the colon, or `null` when the line is not the key.
+ */
+const matchTopLevelKey = (line: string, key: string): string | null => {
+    const match = new RegExp(`^(?:'${key}'|"${key}"|${key})\\s*:(.*)$`).exec(line);
+    return match ? match[1]! : null;
+};
+
+/**
+ * Find a top-level scalar setting in pnpm-workspace.yaml.
+ *
+ * @param lines Normalized file lines.
+ * @param key Top-level key to find.
+ *
+ * @returns The line index and unquoted value, or `null` when the key is absent.
+ */
+const findTopLevelScalar = (lines: string[], key: string): { lineIndex: number; value: string } | null => {
+    const lineIndex = lines.findIndex((line) => matchTopLevelKey(line, key) !== null);
+    if (lineIndex === -1) {
+        return null;
+    }
+    const raw = matchTopLevelKey(lines[lineIndex]!, key) ?? '';
     return {
-        manifest,
-        indentation: indentMatch ? indentMatch[1]! : '  ',
-        crlf: source.includes('\r\n'),
+        lineIndex,
+        value: unquoteYaml(stripYamlComment(raw).trim()),
     };
 };
 
 /**
- * Rewrite the extension's package.json preserving its original formatting.
+ * Find the top-level `overrides` section.
  *
- * @param packageJsonPath Path to the extension's package.json.
- * @param manifest The manifest to serialize.
- * @param indentation Indentation string captured by {@link readManifest}.
- * @param crlf Whether the original file used CRLF line endings.
+ * @param lines Normalized file lines.
+ *
+ * @returns The section bounds and inline value, or `null` when the key is absent.
  */
-const writeManifest = (
-    packageJsonPath: string,
-    manifest: ExtensionManifest,
-    indentation: string,
-    crlf: boolean,
-): void => {
-    // Preserve the manifest's original line endings (CRLF vs LF) so a rewrite
-    // never normalizes the whole file and pollutes the diff.
-    const content = `${JSON.stringify(manifest, null, indentation)}\n`;
-    fs.writeFileSync(packageJsonPath, crlf ? content.replace(/\n/g, '\r\n') : content);
+const findOverridesBlock = (lines: string[]): OverridesBlock | null => {
+    const start = lines.findIndex((line) => matchTopLevelKey(line, OVERRIDES_KEY) !== null);
+    if (start === -1) {
+        return null;
+    }
+    const rawInline = matchTopLevelKey(lines[start]!, OVERRIDES_KEY) ?? '';
+    const inline = stripYamlComment(rawInline).trim();
+    let end = start + 1;
+    while (end < lines.length) {
+        const line = lines[end]!;
+        // Blank lines and comments (including column-zero ones) stay inside the
+        // block map; only the next top-level key closes it.
+        if (line.trim() !== '' && !/^\s/.test(line) && !line.startsWith('#')) {
+            break;
+        }
+        end += 1;
+    }
+    return {
+        start,
+        end,
+        inline,
+    };
 };
 
 /**
- * Every override in the manifest that carries a `-dev.pr` URL — the complete
- * set of dev pins the tool installs. `--remove` strips all of them, so it does
- * not need the `--with-<pkg>` flags.
+ * Parse one indented mapping line of the `overrides` block. Accepts quoted
+ * keys and plain YAML keys with pnpm selector characters (for example
+ * `qar@1>zoo`), ending the key at a colon followed by whitespace or EOL.
  *
- * @param manifest Parsed extension manifest.
+ * @param line Normalized line from pnpm-workspace.yaml.
+ * @param lineIndex Zero-based index of the line in the normalized file.
+ *
+ * @returns The parsed entry, or `null` when the line is not a mapping entry.
+ */
+const parseOverrideEntryLine = (line: string, lineIndex: number): OverrideEntry | null => {
+    const indentationMatch = /^[ \t]+/.exec(line);
+    if (!indentationMatch) {
+        return null;
+    }
+    const indentation = indentationMatch[0];
+    const content = line.slice(indentation.length);
+    if (content === '' || content.startsWith('#')) {
+        return null;
+    }
+
+    let rawKey: string;
+    let rawValue: string;
+    if (content.startsWith("'") || content.startsWith('"')) {
+        const quote = content[0]!;
+        let quoteEnd = 1;
+        while (quoteEnd < content.length) {
+            if (quote === '"' && content[quoteEnd] === '\\') {
+                quoteEnd += 2;
+                continue;
+            }
+            if (content[quoteEnd] === quote) {
+                if (quote === "'" && content[quoteEnd + 1] === "'") {
+                    quoteEnd += 2;
+                    continue;
+                }
+                break;
+            }
+            quoteEnd += 1;
+        }
+        if (quoteEnd >= content.length) {
+            return null;
+        }
+        const afterQuote = content.slice(quoteEnd + 1);
+        const separator = /^[ \t]*:([ \t]*)(.*)$/.exec(afterQuote);
+        if (!separator) {
+            return null;
+        }
+        rawKey = content.slice(0, quoteEnd + 1);
+        rawValue = separator[2]!;
+    } else {
+        let colonIndex = -1;
+        for (let index = 0; index < content.length; index += 1) {
+            const char = content[index]!;
+            if (char === '#' && (index === 0 || /\s/.test(content[index - 1]!))) {
+                break;
+            }
+            if (char === ':' && (index + 1 === content.length || /\s/.test(content[index + 1]!))) {
+                colonIndex = index;
+                break;
+            }
+        }
+        if (colonIndex <= 0) {
+            return null;
+        }
+        rawKey = content.slice(0, colonIndex).trimEnd();
+        if (rawKey === '') {
+            return null;
+        }
+        rawValue = content.slice(colonIndex + 1);
+    }
+
+    return {
+        key: unquoteYaml(rawKey),
+        value: unquoteYaml(stripYamlComment(rawValue).trim()),
+        lineIndex,
+        indentation,
+    };
+};
+
+/**
+ * Parse the entries of the top-level `overrides` map.
+ *
+ * @param lines Normalized file lines.
+ * @param block Bounds returned by {@link findOverridesBlock}.
+ *
+ * @returns The parsed entries, in file order.
+ */
+const parseOverrideEntries = (lines: string[], block: OverridesBlock): OverrideEntry[] => {
+    const entries: OverrideEntry[] = [];
+    for (let lineIndex = block.start + 1; lineIndex < block.end; lineIndex += 1) {
+        const entry = parseOverrideEntryLine(lines[lineIndex]!, lineIndex);
+        if (entry) {
+            entries.push(entry);
+        }
+    }
+    return entries;
+};
+
+/**
+ * Every override in pnpm-workspace.yaml that carries a `-dev.pr` URL — the
+ * complete set of dev pins the tool installs. `--remove` strips all of them,
+ * so it does not need the `--with-<pkg>` flags.
+ *
+ * @param workspaceText Raw pnpm-workspace.yaml content.
  *
  * @returns Override keys whose value is a `-dev.pr` URL.
  */
-export const devPinOverrides = (manifest: ExtensionManifest): string[] => {
-    const overrides = manifest.pnpm?.overrides ?? {};
-    return Object.keys(overrides).filter((name) => {
-        const url = overrides[name];
-        return typeof url === 'string' && url.includes(DEV_MARK);
-    });
+export const devPinOverrides = (workspaceText: string): string[] => {
+    const lines = workspaceText.replace(/\r\n/g, '\n').split('\n');
+    const block = findOverridesBlock(lines);
+    if (!block) {
+        return [];
+    }
+    return parseOverrideEntries(lines, block)
+        .filter((entry) => entry.value.includes(DEV_MARK))
+        .map((entry) => entry.key);
 };
 
 /**
- * Remove every dev pin the tool previously installed.
+ * Upsert override entries in pnpm-workspace.yaml while keeping the rest of the
+ * file and its formatting intact.
+ *
+ * @param workspaceText Raw pnpm-workspace.yaml content.
+ * @param overrides Override key -> tarball URL map to add or replace.
+ *
+ * @returns The rewritten file content.
+ *
+ * @throws {UsageError} When the `overrides` key holds an unsupported inline map.
+ */
+export const upsertOverrides = (workspaceText: string, overrides: Record<string, string>): string => {
+    const crlf = workspaceText.includes('\r\n');
+    const lines = workspaceText.replace(/\r\n/g, '\n').split('\n');
+    const block = findOverridesBlock(lines);
+    const existingEntries = block ? parseOverrideEntries(lines, block) : [];
+
+    if (block && block.inline !== '' && block.inline !== '{}') {
+        fail(
+            `pnpm-workspace.yaml has an inline ${OVERRIDES_KEY} map (${block.inline});`
+            + ' convert it to a block map before pinning dev builds',
+        );
+    }
+
+    const indentation = existingEntries[0]?.indentation ?? '  ';
+    const formatted = new Map(
+        Object.entries(overrides).map(([key, value]) => [key, formatOverrideEntry(key, value, indentation)]),
+    );
+
+    if (!block) {
+        // Keep a blank line between the existing settings and the new map.
+        if (lines[lines.length - 1] === '') {
+            lines.pop();
+        }
+        if (lines.length > 0 && lines[lines.length - 1]!.trim() !== '') {
+            lines.push('');
+        }
+        lines.push(`${OVERRIDES_KEY}:`);
+        lines.push(...formatted.values());
+    } else if (block.inline !== '') {
+        // `overrides: {}` becomes a block map with all requested entries.
+        lines.splice(block.start, 1, `${OVERRIDES_KEY}:`, ...formatted.values());
+    } else {
+        const byKey = new Map(existingEntries.map((entry) => [entry.key, entry]));
+        const additions: string[] = [];
+        for (const [key, line] of formatted) {
+            const existing = byKey.get(key);
+            if (existing) {
+                lines[existing.lineIndex] = line;
+            } else {
+                additions.push(line);
+            }
+        }
+        // Insert before the blank lines that separate the map from the next
+        // top-level key, so the new entries stay inside the block.
+        let insertAt = block.end;
+        while (insertAt > block.start + 1 && lines[insertAt - 1]!.trim() === '') {
+            insertAt -= 1;
+        }
+        lines.splice(insertAt, 0, ...additions);
+    }
+
+    if (lines[lines.length - 1] !== '') {
+        lines.push('');
+    }
+    const result = lines.join('\n');
+    return crlf ? result.replace(/\n/g, '\r\n') : result;
+};
+
+/**
+ * Allow exotic subdependencies in pnpm-workspace.yaml while the temporary dev
+ * pins are active. pnpm 12 blocks tarball URL overrides in subdependencies by
+ * default and fails the install with `ERR_PNPM_EXOTIC_SUBDEP`.
+ *
+ * The tool adds the setting with a marker comment so `--remove` can delete the
+ * exact lines it added. A pre-existing `blockExoticSubdeps: false` stays in
+ * place and a stricter value fails the pin.
+ *
+ * @param workspaceText Raw pnpm-workspace.yaml content.
+ *
+ * @returns The rewritten file content, or the original content when the
+ *   setting is already disabled.
+ *
+ * @throws {UsageError} When `blockExoticSubdeps` is set to a value other than
+ *   `false`.
+ */
+export const allowExoticSubdeps = (workspaceText: string): string => {
+    const crlf = workspaceText.includes('\r\n');
+    const lines = workspaceText.replace(/\r\n/g, '\n').split('\n');
+    const existing = findTopLevelScalar(lines, BLOCK_EXOTIC_SUBDEPS_KEY);
+    if (existing) {
+        if (existing.value === 'false') {
+            return workspaceText;
+        }
+        fail(
+            `${WORKSPACE_FILE} sets ${BLOCK_EXOTIC_SUBDEPS_KEY}: ${existing.value};`
+            + ' set it to false or remove it before pinning dev builds',
+        );
+    }
+    if (lines[lines.length - 1] === '') {
+        lines.pop();
+    }
+    lines.push(TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT);
+    lines.push(`${BLOCK_EXOTIC_SUBDEPS_KEY}: false`);
+    if (lines[lines.length - 1] !== '') {
+        lines.push('');
+    }
+    const result = lines.join('\n');
+    return crlf ? result.replace(/\n/g, '\r\n') : result;
+};
+
+/**
+ * Remove every dev pin and the temporary `blockExoticSubdeps` setting from
+ * pnpm-workspace.yaml.
  *
  * @param extensionDir Path to the browser-extension checkout.
  *
- * @returns `true` when at least one pin was removed and the manifest was
- *   rewritten; `false` when no dev pins were present.
+ * @returns `true` when at least one dev pin or the temporary setting was
+ *   removed and the file was rewritten; `false` otherwise.
  */
 export const stripDevPins = (extensionDir: string): boolean => {
-    const packageJsonPath = path.join(extensionDir, 'package.json');
-    const { manifest, indentation, crlf } = readManifest(packageJsonPath);
-    const present = devPinOverrides(manifest);
-    if (present.length === 0) {
+    const workspacePath = path.join(extensionDir, WORKSPACE_FILE);
+    const { text, crlf } = readWorkspace(workspacePath);
+    const lines = text.replace(/\r\n/g, '\n').split('\n');
+    let changed = false;
+
+    const block = findOverridesBlock(lines);
+    const devEntries = block
+        ? parseOverrideEntries(lines, block).filter((entry) => entry.value.includes(DEV_MARK))
+        : [];
+    if (devEntries.length > 0) {
+        // Remove from the bottom so the earlier line indexes stay valid.
+        for (const entry of [...devEntries].reverse()) {
+            lines.splice(entry.lineIndex, 1);
+        }
+        changed = true;
+
+        // Drop the now-empty overrides key and the separator blank line added
+        // by upsertOverrides so pin + remove restores the original workspace.
+        const remainingBlock = findOverridesBlock(lines);
+        if (remainingBlock && remainingBlock.inline === '') {
+            const remainingEntries = parseOverrideEntries(lines, remainingBlock);
+            if (remainingEntries.length === 0) {
+                lines.splice(remainingBlock.start, 1);
+                if (remainingBlock.start > 0 && lines[remainingBlock.start - 1] === '') {
+                    lines.splice(remainingBlock.start - 1, 1);
+                }
+            }
+        }
+    }
+
+    const markerIndex = lines.indexOf(TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT);
+    if (markerIndex !== -1) {
+        const keyLine = `${BLOCK_EXOTIC_SUBDEPS_KEY}: false`;
+        lines.splice(markerIndex, lines[markerIndex + 1] === keyLine ? 2 : 1);
+        changed = true;
+    }
+
+    if (!changed) {
         return false;
     }
-    for (const name of present) {
-        delete manifest.pnpm!.overrides![name];
-    }
-    writeManifest(packageJsonPath, manifest, indentation, crlf);
+    const result = lines.join('\n');
+    fs.writeFileSync(workspacePath, crlf ? result.replace(/\n/g, '\r\n') : result);
     return true;
 };
 
@@ -246,7 +623,7 @@ export const stripDevPins = (extensionDir: string): boolean => {
  */
 const pnpmInstall = (extensionDir: string): void => {
     console.log('> pnpm install --no-frozen-lockfile --ignore-scripts');
-    // --no-frozen-lockfile: package.json just changed and the lockfile must be
+    // --no-frozen-lockfile: pnpm-workspace.yaml just changed and the lockfile must be
     // regenerated (pnpm defaults to frozen when a lockfile exists).
     try {
         execFileSync('pnpm', ['install', '--no-frozen-lockfile', '--ignore-scripts'], {
@@ -484,21 +861,27 @@ export const selectRunSet = (
 };
 
 /**
- * The `-dev.pr` overrides for the bridged set that are NOT dev pins — the set
- * must be pinned as a whole, so these block the pin until moved aside.
+ * The overrides for the bridged set that are NOT dev pins — the set must be
+ * pinned as a whole, so these block the pin until moved aside.
  *
- * @param manifest Parsed extension manifest.
+ * @param workspaceText Raw pnpm-workspace.yaml content.
  * @param bridgedPackages The `--with-<pkg>` set being pinned.
  *
  * @returns Human-readable `name=value` strings of the conflicting overrides.
  */
-export const findConflicts = (manifest: ExtensionManifest, bridgedPackages: string[]): string[] => {
-    const overrides = manifest.pnpm?.overrides ?? {};
+export const findConflicts = (workspaceText: string, bridgedPackages: string[]): string[] => {
+    const lines = workspaceText.replace(/\r\n/g, '\n').split('\n');
+    const block = findOverridesBlock(lines);
+    if (!block) {
+        return [];
+    }
+    const overrides = new Map(
+        parseOverrideEntries(lines, block).map((entry) => [entry.key, entry.value]),
+    );
     return bridgedPackages
         .map((dir) => `@adguard/${dir}`)
-        .filter((name) => overrides[name] !== undefined
-            && !(typeof overrides[name] === 'string' && overrides[name].includes(DEV_MARK)))
-        .map((name) => `${name}=${JSON.stringify(overrides[name])}`);
+        .filter((name) => overrides.has(name) && !overrides.get(name)!.includes(DEV_MARK))
+        .map((name) => `${name}=${JSON.stringify(overrides.get(name))}`);
 };
 
 /**
@@ -589,25 +972,21 @@ const main = (): void => {
 
     // Indivisible-set preflight: the packages must be pinned as a whole. If any
     // of them already carries a non-dev override, fail BEFORE touching the
-    // manifest so the developer is not left with a mixed stable/PR combination
-    // that the final summary would then misreport as "all pinned".
-    const { manifest, indentation, crlf } = readManifest(packageJsonPath);
-    const conflicts = findConflicts(manifest, BRIDGED_PACKAGES);
+    // workspace file so the developer is not left with a mixed stable/PR
+    // combination that the final summary would then misreport as "all pinned".
+    const workspacePath = path.join(extensionDir, WORKSPACE_FILE);
+    const workspaceText = readWorkspace(workspacePath).text;
+    const conflicts = findConflicts(workspaceText, BRIDGED_PACKAGES);
     if (conflicts.length > 0) {
         fail(
             `cannot pin: ${conflicts.length} bridged override(s) are not dev pins — the set must be pinned as a whole:\n`
             + `  ${conflicts.join('\n  ')}\n`
-            + 'Move these aside (or delete them) in the extension package.json, then re-run.'
+            + 'Move these aside (or delete them) in pnpm-workspace.yaml, then re-run.'
             + " (--remove only strips dev pins, so it won't drop a manual override.)",
         );
     }
 
-    manifest.pnpm = manifest.pnpm ?? {};
-    manifest.pnpm.overrides = manifest.pnpm.overrides ?? {};
-    for (const [name, url] of Object.entries(urls)) {
-        manifest.pnpm.overrides[name] = url;
-    }
-    writeManifest(packageJsonPath, manifest, indentation, crlf);
+    fs.writeFileSync(workspacePath, upsertOverrides(allowExoticSubdeps(workspaceText), urls));
     // A single install is enough: every run carries a fresh run-scoped
     // tarball URL, so refreshing the overrides (rather than strip-then-
     // reinstall) is sufficient to record the new integrity in pnpm-lock.yaml.
@@ -617,7 +996,7 @@ const main = (): void => {
     for (const [name, url] of Object.entries(urls)) {
         console.log(`  ${name} -> ${url.split('/').pop()}`);
     }
-    console.log('\nTemporary dev pins applied. Do NOT commit package.json/pnpm-lock.yaml as-is, and never');
+    console.log('\nTemporary dev pins applied. Do NOT commit pnpm-workspace.yaml/pnpm-lock.yaml as-is, and never');
     console.log('let -dev overrides reach master/release. Restore registry versions before merging:');
     console.log(`  pnpm tsx tools/ci/use-dev-builds.ts --remove --extension ${extensionDir}`);
     console.log('Re-run this command after every push to the tsurlfilter PR.');
