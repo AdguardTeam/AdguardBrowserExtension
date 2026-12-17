@@ -23,7 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Ref to publish manually (defaults to the merged PR commit)
+        description: >-
+          Ref to publish manually: master, a vX.Y.Z[-beta.N] tag, stable/vX.Y,
+          or release/vX.Y. Empty uses the selected workflow ref.
         required: false
         type: string
       rollout-percentage:
@@ -62,15 +64,71 @@ jobs:
     permissions:
       contents: read
     outputs:
+      sha: ${{ steps.sha.outputs.sha }}
       tag: ${{ steps.resolve.outputs.tag }}
       channel: ${{ steps.resolve.outputs.channel }}
       notes: ${{ steps.resolve.outputs.notes }}
       cws-rollout-percentage: ${{ steps.rollout.outputs.rollout-percentage }}
     steps:
+      - name: Resolve and validate publish ref
+        id: ref
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            if [[ -n "${INPUT_REF}" ]]; then
+              REF="${INPUT_REF}"
+              SOURCE="the ref input"
+            else
+              REF="${SELECTED_REF}"
+              SOURCE="the selected workflow ref"
+            fi
+            # Resolve to a fully qualified ref so a branch named like a version
+            # tag cannot satisfy the tag rule: actions/checkout resolves a short
+            # ref as a branch before a tag.
+            if [[ "${REF}" == "master" || "${REF}" == "refs/heads/master" ]]; then
+              REF="refs/heads/master"
+            elif [[ "${REF}" =~ ^(refs/heads/)?(stable|release)/v[0-9]+\.[0-9]+$ ]]; then
+              REF="refs/heads/${REF#refs/heads/}"
+            elif [[ "${REF}" =~ ^(refs/tags/)?v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+              REF="refs/tags/${REF#refs/tags/}"
+            else
+              # Arbitrary SHAs/branches would run unreviewed Dockerfiles with
+              # CRX/AMO secrets mounted. Allow master, supported stable/release
+              # branches, and version tags only (vX.Y.Z, optionally with a
+              # -beta.N suffix). The release-wip/* refs are excluded.
+              # Strip CR/LF so the raw input cannot inject workflow commands.
+              SAFE_REF="${REF//$'\r'/}"
+              SAFE_REF="${SAFE_REF//$'\n'/}"
+              echo "::error::workflow_dispatch ref from ${SOURCE} must be master, a vX.Y.Z[-beta.N] tag, stable/vX.Y, or release/vX.Y (or refs/heads/master, refs/heads/stable/vX.Y, refs/heads/release/vX.Y, or refs/tags/vX.Y.Z[-beta.N]); empty input uses the selected workflow ref (got '${SAFE_REF}')"
+              exit 1
+            fi
+          else
+            REF="${MERGE_SHA:-${SELECTED_REF}}"
+          fi
+          echo "Resolved publish ref: ${REF}"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ steps.ref.outputs.ref }}
+
+      # Downstream jobs run at different times; pin every checkout to the
+      # commit resolved here so the build, CHANGELOG check and tag job agree.
+      - name: Resolve checked-out commit
+        id: sha
+        shell: bash
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          echo "Resolved publish commit: ${HEAD_SHA}"
+          echo "sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -136,7 +194,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       # Fails the Docker build on size regressions (MV3 32MB / Firefox 4MB
       # stores limits) or invalid translations.
@@ -170,7 +228,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       # Only beta builds the CRX, and only beta needs the production
       # certificate. Release builds never touch the signing material.
@@ -402,12 +460,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       # Create the tag only after the main build succeeds. If it already
       # exists at the release commit, a re-run continues without touching it.
       # If it exists at another commit, fail instead of moving it. A manual
-      # retry must use the tag or its release commit, not a moved master.
+      # retry must use the tag, not a moved master.
       # The remote check is authoritative. Force only the local tag because a
       # previous attempt can leave it on the shared runner before a failed push.
       - name: Create git tag
@@ -415,11 +473,15 @@ jobs:
           TAG: ${{ needs.resolve-version.outputs.tag }}
         run: |
           set -euo pipefail
-          EXISTING_TAG_SHA=$(git ls-remote --tags --refs origin "refs/tags/${TAG}" | awk '{print $1}')
+          TAG_REF="refs/tags/${TAG}"
+          # An annotated tag has a tag object SHA; its peeled ^{} line carries
+          # the commit SHA. Lightweight tags have only the direct line.
+          EXISTING_TAG_SHA=$(git ls-remote --tags origin "${TAG_REF}" "${TAG_REF}^{}" |
+            awk -v tag="${TAG_REF}" '$2 == tag { direct = $1 } $2 == tag "^{}" { peeled = $1 } END { print (peeled != "" ? peeled : direct) }')
           if [ -n "${EXISTING_TAG_SHA}" ]; then
             HEAD_SHA=$(git rev-parse HEAD)
             if [ "${EXISTING_TAG_SHA}" != "${HEAD_SHA}" ]; then
-              echo "::error::Tag ${TAG} already exists at ${EXISTING_TAG_SHA}, not at ${HEAD_SHA}. For a manual retry, dispatch on ${TAG} or ${EXISTING_TAG_SHA}. Otherwise bump the patch version instead of re-releasing ${TAG}. Tags are never force-moved."
+              echo "::error::Tag ${TAG} already exists at ${EXISTING_TAG_SHA}, not at ${HEAD_SHA}. For a manual retry, dispatch on ${TAG}. Otherwise bump the patch version instead of re-releasing ${TAG}. Tags are never force-moved."
               exit 1
             fi
             echo "Tag ${TAG} already points to the release commit; keeping it as is."
@@ -453,7 +515,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       - name: Generate find excludes
         run: ./tools/ci/generate-find-excludes.sh gitignore-excludes.txt
@@ -531,7 +593,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       - name: Generate find excludes
         run: ./tools/ci/generate-find-excludes.sh gitignore-excludes.txt

@@ -192,17 +192,27 @@ CHANGELOG heading (`## [M.m.p.BUILD[-beta]] - YYYY-MM-DD`) and verifies it
 matches `package.json`. It builds the main channel artifacts through the
 existing Docker stages before it creates the semver tag. The tag is never moved:
 a re-run whose tag already points to the release commit keeps it, while a tag at
-another commit fails the run. For a manual retry, dispatch on the existing tag
-or its release commit and repeat the rollout percentage in the
-`rollout-percentage` input: a dispatch has no release PR body, so an empty
-input gives the default 1%. A ref that predates
-`tools/release/resolve-rollout.ts` cannot read the input: such a dispatch
-warns and submits the release at 1%. Retry a tag cut before the current
-`publish-release.yml` with the workflow from that tag (**Use workflow from** in
-the dispatch dialog): the run checks out the tag's own
-`tools/ci/stage-deploy-artifacts.sh`, which may not stage every path the newer
-workflow uploads, and a failed upload skips tagging and deployment. Otherwise
-bump the patch instead of re-releasing.
+another commit fails the run. A manual dispatch accepts only `master`, a
+`vX.Y.Z[-beta.N]` tag, or a `stable/vX.Y` or `release/vX.Y` branch.
+`release-wip/*` and all other refs are rejected. A branch whose name looks
+like a version tag is rejected. An invalid ref fails in the `resolve-version`
+job before the build jobs start. The rejection of other refs is enforced by
+the workflow file on `master`; an older workflow on another ref does not run
+this check. If a run fails before the tag exists (for example in
+`resolve-version`, `preflight`, or `build`), use **Re-run failed jobs** on
+that run. If a fresh run is needed instead, dispatch on `master`,
+`stable/vX.Y`, or `release/vX.Y` while one of them points to the release
+commit; bump the patch version and release again if none does. For a manual
+retry with an existing tag, dispatch on the tag and repeat the rollout
+percentage in the `rollout-percentage` input: a dispatch has no release PR
+body, so an empty input gives the default 1%.
+A ref that predates `tools/release/resolve-rollout.ts` cannot read the
+input: such a dispatch warns and submits the release at 1%. Retry a tag cut
+before the current `publish-release.yml` with the workflow from that tag
+(**Use workflow from** in the dispatch dialog): the run checks out the tag's
+own `tools/ci/stage-deploy-artifacts.sh`, which may not stage every path the
+newer workflow uploads, and a failed upload skips tagging and deployment.
+Otherwise bump the patch instead of re-releasing.
 
 - Beta tags (`v5.6.0-beta.7`) build the signed CRX (cert delivered as the
   `CHROME_CERT` BuildKit secret from Vault, never written to the workspace or an
