@@ -73,7 +73,7 @@ the extension build from source.
 ### Prerequisites
 
 The only prerequisite is [Docker](https://docs.docker.com/get-docker/).
-All build tools (Node.js v22, pnpm v10.33.4) are pre-installed in the Docker image.
+All build tools (Node.js v22, pnpm v12.26.0) are pre-installed in the Docker image.
 
 ### Building the release version
 
@@ -83,7 +83,7 @@ You can build the release version by running a single command:
 docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
-    adguard/extension-builder:22.23--0.4.1--0 \
+    adguard/extension-builder:22.23--0.4.1--1 \
     bash -c "pnpm install && pnpm release firefox-amo"
 ```
 
@@ -100,7 +100,7 @@ To build the beta extension with ID `adguardadblockeramobeta@adguard.com`:
 docker run --rm \
   -v "$(pwd)":/workspace \
   -w /workspace \
-  adguard/extension-builder:22.23--0.4.1--0 \
+  adguard/extension-builder:22.23--0.4.1--1 \
   bash -c "pnpm install && pnpm beta firefox-amo"
 ```
 
@@ -113,7 +113,7 @@ To build the beta extension with ID `adguardadblockerbeta@adguard.com`:
 docker run --rm \
   -v "$(pwd)":/workspace \
   -w /workspace \
-  adguard/extension-builder:22.23--0.4.1--0 \
+  adguard/extension-builder:22.23--0.4.1--1 \
   bash -c "pnpm install && pnpm beta firefox-standalone"
 ```
 
@@ -136,7 +136,7 @@ cat > "$APPROVAL_NOTES_FILE" << 'APPROVAL_EOF'
 Build reproduction instructions for Firefox Add-ons Review Team.
 
 Prerequisites: Docker (https://docs.docker.com/get-docker/)
-All build tools (Node.js v22, pnpm v10.33.4) are pre-installed in the Docker image.
+All build tools (Node.js v22, pnpm v12.26.0) are pre-installed in the Docker image.
 
 To build the RELEASE version:
 
@@ -144,7 +144,7 @@ To build the RELEASE version:
 docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
-    adguard/extension-builder:22.23--0.4.1--0 \
+    adguard/extension-builder:22.23--0.4.1--1 \
     bash -c "pnpm install && pnpm release firefox-amo"
 ```
 
@@ -157,7 +157,7 @@ To build the beta extension with ID adguardadblockeramobeta@adguard.com:
 docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
-    adguard/extension-builder:22.23--0.4.1--0 \
+    adguard/extension-builder:22.23--0.4.1--1 \
     bash -c "pnpm install && pnpm beta firefox-amo"
 ```
 
@@ -170,7 +170,7 @@ To build the beta extension with ID adguardadblockerbeta@adguard.com:
 docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
-    adguard/extension-builder:22.23--0.4.1--0 \
+    adguard/extension-builder:22.23--0.4.1--1 \
     bash -c "pnpm install && pnpm beta firefox-standalone"
 ```
 

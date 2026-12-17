@@ -29,8 +29,9 @@ import { pathToFileURL } from 'node:url';
  * Composite action entry point — see `.github/actions/pin-tsurlfilter-dev/action.yml`.
  *
  * Pins the six bridged @adguard/* packages to the Artifact Keeper (AK) dev
- * builds of a tsurlfilter PR, workspace-local via pnpm.overrides, so the whole
- * CI pipeline builds the extension against unmerged tsurlfilter work.
+ * builds of a tsurlfilter PR, workspace-local via overrides in
+ * pnpm-workspace.yaml, so the whole CI pipeline builds the extension against
+ * unmerged tsurlfilter work.
  *
  * The run-numbered dev versions (`<next-patch>-dev.pr<N>.<run_number>`) are
  * resolved by the pin tool itself: it selects the highest run number visible
@@ -45,8 +46,8 @@ import { pathToFileURL } from 'node:url';
  *
  * The resolved PR number is written to `GITHUB_OUTPUT` so the calling workflow
  * can name its artifacts. Runs with the runner's built-in Node (no deps);
- * pnpm + tsx are installed to a user-local prefix, exactly like the previous
- * shell implementation. Kept as a plain Node script instead of a composite
+ * pnpm, tsx and yaml are installed to a user-local prefix, exactly like the
+ * previous shell implementation. Kept as a plain Node script instead of a composite
  * action `run:` block because actionlint cannot parse action.yml files — CI
  * `node --check`s this file instead.
  */
@@ -62,11 +63,19 @@ const BRIDGED_PACKAGES = [
 ];
 
 /**
- * The user-local prefix the pinned pnpm/tsx are installed into.
+ * The user-local node_modules directory the pinned pnpm, tsx and yaml are
+ * installed into.
+ *
+ * @returns The local node_modules dir, e.g. `~/.local/node_modules`.
+ */
+const localNodeModulesDir = () => path.join(os.homedir(), '.local', 'node_modules');
+
+/**
+ * The user-local prefix the pinned pnpm/tsx/yaml are installed into.
  *
  * @returns The local node_modules/.bin dir, e.g. `~/.local/node_modules/.bin`.
  */
-const localBinDir = () => path.join(os.homedir(), '.local', 'node_modules', '.bin');
+const localBinDir = () => path.join(localNodeModulesDir(), '.bin');
 
 /**
  * Print a fatal `::error::` annotation and exit non-zero.
@@ -108,19 +117,23 @@ const readPrFromFile = () => {
 };
 
 /**
- * Install the pinned pnpm + tsx to a user-local prefix.
+ * Install the pinned pnpm, tsx and yaml to a user-local prefix.
  *
  * The team-extensions runner user cannot write to the global npm prefix, so the
- * tools go into `~/.local` (used only via PATH inside the tool invocation).
- * Pin the exact versions the repo/Docker use (pnpm 10.33.4 rewrites the
- * lockfile here and consumes it in Docker; tsx 4.19.2 is in package.json) so a
- * version skew cannot surface as a confusing frozen-lockfile failure inside
- * Docker.
+ * tools go into `~/.local` (used only via PATH and NODE_PATH inside the tool
+ * invocation). Pin the exact versions the repo/Docker use (pnpm 12.26.0
+ * rewrites the lockfile here and consumes it in Docker; tsx 4.19.2 and yaml
+ * 2.7.1 are in package.json) so a version skew cannot surface as a confusing
+ * frozen-lockfile failure inside Docker.
+ *
+ * The host checkout has no workspace node_modules before the tool runs, so
+ * `yaml@2.7.1` is installed into `~/.local/node_modules` and resolved by the
+ * pin tool through NODE_PATH (set in {@link runPinTool}).
  */
 const installTools = () => {
     execFileSync(
         'npm',
-        ['install', '--prefix', path.join(os.homedir(), '.local'), 'pnpm@10.33.4', 'tsx@4.19.2'],
+        ['install', '--prefix', path.join(os.homedir(), '.local'), 'pnpm@12.26.0', 'tsx@4.19.2', 'yaml@2.7.1'],
         { stdio: 'inherit' },
     );
 };
@@ -134,7 +147,9 @@ const installTools = () => {
  *
  * The pinned tsx is invoked by absolute path, but the tool it runs spawns
  * `pnpm` from PATH — prepend the local bin dir so the pinned pnpm (the exact
- * repo version) is the one that refreshes the lockfile.
+ * repo version) is the one that refreshes the lockfile. NODE_PATH points at the
+ * local node_modules dir so the tool's `yaml` import resolves without workspace
+ * dependencies in the host checkout.
  *
  * @param pr PR number (as a string).
  *
@@ -145,6 +160,7 @@ const runPinTool = (pr, run) => {
     const env = {
         ...process.env,
         PATH: `${localBinDir()}${path.delimiter}${process.env.PATH}`,
+        NODE_PATH: [localNodeModulesDir(), process.env.NODE_PATH].filter(Boolean).join(path.delimiter),
     };
     const args = [
         'tools/ci/use-dev-builds.ts',

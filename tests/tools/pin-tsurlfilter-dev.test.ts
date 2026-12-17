@@ -43,13 +43,29 @@ const NPM_STUB = [
     '#!/usr/bin/env bash',
     'set -e',
     'if [[ "$1" == "install" ]]; then',
+    '    echo "npm $*" >> "$RECORD"',
     '    bin="$3/node_modules/.bin"',
     '    mkdir -p "$bin"',
-    '    printf \'#!/usr/bin/env bash\necho "tsx $*" >> "$RECORD"\n'
+    '    if [[ -n "$FAKE_YAML_SOURCE" ]]; then',
+    '        ln -s "$FAKE_YAML_SOURCE" "$3/node_modules/yaml"',
+    '    fi',
+    '    if [[ -n "$REAL_TSX" ]]; then',
+    '        printf \'#!/usr/bin/env bash\nexec "%s" "$@"\n\' "$REAL_TSX" > "$bin/tsx"',
+    '    else',
+    '        printf \'#!/usr/bin/env bash\necho "tsx $*" >> "$RECORD"\n'
     + 'if [[ -n "$FAKE_TSX_FAIL" ]]; then echo "::error::pin tool failed" >&2; exit 1; fi\n'
     + 'exec pnpm install --no-frozen-lockfile --ignore-scripts\n\' > "$bin/tsx"',
+    '    fi',
     '    printf \'#!/usr/bin/env bash\necho "pinned-pnpm $*" >> "$RECORD"\n\' > "$bin/pnpm"',
     '    chmod +x "$bin/tsx" "$bin/pnpm"',
+    '    exit 0',
+    'fi',
+    'if [[ "$1" == "view" ]]; then',
+    '    if [[ "$3" == "versions" ]]; then',
+    '        echo \'["6.1.0-dev.pr26.123"]\'',
+    '    else',
+    '        echo "https://ak.int.agrd.dev/npm/npm-internal-dev/$2/-/$2.tgz"',
+    '    fi',
     '    exit 0',
     'fi',
     'exit 1',
@@ -162,6 +178,65 @@ describe('pin.mjs end-to-end (npm/pnpm stubs)', () => {
             expect(recordLines).toContain('pinned-pnpm install --no-frozen-lockfile --ignore-scripts');
             expect(recordLines).not.toContain('decoy-pnpm');
         } finally {
+            fs.rmSync(fakeHome, { recursive: true, force: true });
+            fs.rmSync(fakeBin, { recursive: true, force: true });
+        }
+    }, 30000);
+
+    it('installs pinned yaml into the checkout where the pin tool resolves it', () => {
+        const result = runPin();
+        expect(result.status, result.stderr).toBe(0);
+        expect(result.record).toContain('npm install --prefix');
+        expect(result.record).toContain('yaml@2.7.1');
+    });
+
+    it('runs the real pin tool with yaml resolvable from the action install in an ESM checkout', () => {
+        const repoRoot = path.resolve(__dirname, '../..');
+        const realTsx = path.join(repoRoot, 'node_modules/.bin/tsx');
+        const realYaml = path.join(repoRoot, 'node_modules/yaml');
+        expect(fs.existsSync(realTsx), `missing tsx at ${realTsx}`).toBe(true);
+        expect(fs.existsSync(realYaml), `missing yaml at ${realYaml}`).toBe(true);
+
+        const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-test-checkout-'));
+        const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-test-home-'));
+        const fakeBin = withFakeBin();
+        const record = path.join(fakeHome, 'record.txt');
+        const output = path.join(fakeHome, 'github-output.txt');
+        try {
+            fs.mkdirSync(path.join(checkout, 'tools/ci'), { recursive: true });
+            fs.copyFileSync(
+                path.join(repoRoot, 'tools/ci/use-dev-builds.ts'),
+                path.join(checkout, 'tools/ci/use-dev-builds.ts'),
+            );
+            fs.writeFileSync(path.join(checkout, 'package.json'), '{"type":"module"}\n');
+            fs.writeFileSync(path.join(checkout, 'pnpm-workspace.yaml'), 'minimumReleaseAge: 10080\n');
+
+            const result = spawnSync(process.execPath, [PIN_PATH], {
+                cwd: checkout,
+                env: {
+                    ...process.env,
+                    HOME: fakeHome,
+                    PATH: `${fakeBin}:${process.env.PATH}`,
+                    RECORD: record,
+                    PR_INPUT: '26',
+                    RUN_INPUT: '',
+                    GITHUB_OUTPUT: output,
+                    GITHUB_EVENT_NAME: 'pull_request',
+                    REAL_TSX: realTsx,
+                    FAKE_YAML_SOURCE: realYaml,
+                },
+                encoding: 'utf8',
+            });
+
+            expect(result.status, result.stderr).toBe(0);
+            expect(fs.readFileSync(output, 'utf8')).toContain('pr=26');
+            const workspace = fs.readFileSync(path.join(checkout, 'pnpm-workspace.yaml'), 'utf8');
+            expect(workspace).toContain('overrides:');
+            expect(workspace).toContain('@adguard/tsurlfilter');
+            expect(workspace).toContain('blockExoticSubdeps: false');
+            expect(fs.readFileSync(record, 'utf8')).toContain('pinned-pnpm install');
+        } finally {
+            fs.rmSync(checkout, { recursive: true, force: true });
             fs.rmSync(fakeHome, { recursive: true, force: true });
             fs.rmSync(fakeBin, { recursive: true, force: true });
         }

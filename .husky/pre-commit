@@ -11,7 +11,7 @@ npx cross-env FORCE_COLOR=1 pnpm lint-staged
 if git diff --cached --name-only | grep -q "package.json"; then
     echo "package.json is being committed. Checking if packageManager field is present..."
 
-    if pnpm pkg get packageManager > /dev/null 2>&1; then
+    if [ -n "$(node -p 'require("./package.json").packageManager ?? ""')" ]; then
         echo "packageManager field in package.json is present, need to remove it before committing"
 
         PACKAGE_JSON_HASH=$(git hash-object -w package.json)
