@@ -449,9 +449,14 @@ Descriptions must be complete sentences.
 **Script Conventions** (apply to `tools/ci/*.sh`, called by the workflows and
 the Dockerfile):
 
-- Every script starts with `set -ex` and includes the standard comment block
-  explaining `-e` and `-x`
-- Use `exec 2>&1` after `set -ex` to fix mixed stdout/stderr logs in CI
+- Every script starts with `set -ex` (or `set -euxo pipefail` when the script
+  uses pipelines or checks unset variables) and includes the standard comment
+  block explaining the options
+- Use `exec 2>&1` after `set` to fix mixed stdout/stderr logs in CI
+- Exception: a machine-readable script MUST NOT use `exec 2>&1` when its
+  stdout is the single data line read by the caller (for example
+  `cws-summary-status.sh`, which the Dockerfile redirects to a file). Such a
+  script writes diagnostics to stderr and keeps stdout clean
 - Scripts should not be sourced for `set` options (they don't propagate)
 
 #### Bundle Size Monitoring

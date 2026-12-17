@@ -42,7 +42,8 @@ set -euxo pipefail
 exec 2>&1
 
 # Shared helpers for the `go-webext status` invocation, the API-failure
-# pattern and the field parsing (also used by check-extension-status.sh).
+# pattern and the field parsing (also used by check-extension-status.sh and
+# cws-summary-status.sh).
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=tools/ci/cws-status-lib.sh
 . "$SCRIPT_DIR/cws-status-lib.sh"
@@ -97,8 +98,9 @@ is_tolerated() {
     local submitted_state
     local published_version
 
-    # Unanchored greps, matching check-extension-status.sh: both scripts must
-    # agree on the `go-webext status` field format.
+    # Read through the shared trimmed-remainder parser; all three CWS status
+    # scripts (this one, check-extension-status.sh and cws-summary-status.sh)
+    # must agree on the `go-webext status` field format.
     submitted_state="$(cws_field "${status_output}" 'Submitted State:')"
     if [ "${submitted_state}" = "PENDING_REVIEW" ] || [ "${submitted_state}" = "STAGED" ]; then
         echo "✅ Submitted state is ${submitted_state}: the publish call landed"

@@ -159,8 +159,8 @@ jobs:
       # Reads the rollout from the merged release-bump PR body or the manual
       # dispatch input, appends rollout-percentage= to $GITHUB_OUTPUT, and
       # reports a malformed PR-body line as a warning. The release publish job
-      # and the success notification consume this output; the beta channel
-      # resolves to an empty percentage.
+      # and the release summary consume this output; the beta channel resolves
+      # to an empty percentage.
       - name: Resolve CWS rollout
         id: rollout
         env:
@@ -886,69 +886,112 @@ jobs:
       contents: write
       id-token: write
 
-  notify-success:
-    name: Notify (success)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
-    # Skipped channel-specific jobs count as success; any failure or
-    # cancellation switches to the failure notification.
-    if: >-
-      always() &&
-      needs.resolve-version.result == 'success' &&
-      needs.tag.result == 'success' &&
-      !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled')
+  # The single notification job for the release pipeline. A closed PR without
+  # a release-bump branch skips `resolve-version`, so the job must not start
+  # for it. `Decide notification` computes whether the run is a successful
+  # release (post one summary and resolve the alert state) or a failed or
+  # cancelled run (post one alert, including cancelled runs). The summary
+  # preparation steps run fail-open: a failed checkout, Vault fetch or live
+  # store read must not redden a successful release run, and `Send alert` has
+  # no step `if:` so the summary still posts and resolves the state.
+  notify:
+    name: Notify
+    needs: [resolve-version, preflight, build, tag, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
+    # A non-release closed PR skips `resolve-version` and must not start this
+    # job; every other outcome, failures and cancellations included, is
+    # reported.
+    if: always() && needs.resolve-version.result != 'skipped'
     runs-on: team-extensions
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
+      checks: read
       id-token: write
+      pull-requests: read
     steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
-        with:
-          channel: '#adguard-extension-vcs'
-          message: ":white_check_mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* (${{ needs.resolve-version.outputs.channel }}) deployed to static.adtidy.org + stores; ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}; GitHub Releases ready — <${{ needs.gh-release.outputs.release-url }}|private release> | <${{ needs.create-release.outputs.release-url }}|public draft> | <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>"
-          color: good
+      - name: Decide notification
+        id: decide
+        env:
+          SUMMARY: ${{ needs.resolve-version.result == 'success' && needs.tag.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: |
+          set -euo pipefail
+          echo "summary=${SUMMARY}" >> "$GITHUB_OUTPUT"
+          echo "Post release summary: ${SUMMARY}"
 
-  notify-failure:
-    name: Notify (failure)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
-    # resolve-version must succeed so we have a tag to report; build jobs are
-    # included so a build failure is never hidden behind "deploy: skipped".
-    # Cancellation (manual cancel or a lost runner) is reported too so a
-    # cancelled publish is never silent.
-    if: >-
-      always() &&
-      needs.resolve-version.result == 'success' &&
-      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
-    runs-on: team-extensions
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+      - name: Checkout
+        if: steps.decide.outputs.summary == 'true'
+        continue-on-error: true
+        uses: actions/checkout@v6
         with:
-          channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* deploy failed (preflight: ${{ needs.preflight.result }}, tag: ${{ needs.tag.result }}, build: ${{ needs.build.result }}, build-ff: ${{ needs.build-firefox-standalone.result }}, build-ff-amo: ${{ needs.build-firefox-amo-beta.result }}, approval: ${{ needs.approve-release.result }}, static-chrome: ${{ needs.deploy-static-chrome.result }}, static-edge: ${{ needs.deploy-static-edge.result }}, static-ff-beta: ${{ needs.deploy-static-firefox-beta.result }}, static-ff-release: ${{ needs.deploy-static-firefox-release.result }}, cws-mv3-beta: ${{ needs.publish-cws-mv3-beta.result }}, cws-mv3-release: ${{ needs.publish-cws-mv3-release.result }}, amo-release: ${{ needs.publish-amo-release.result }}, amo-beta: ${{ needs.publish-amo-beta.result }}, edge: ${{ needs.publish-edge-release.result }}, gh-release-private: ${{ needs.gh-release.result }}, gh-release-public: ${{ needs.create-release.result }}, ff-assets: ${{ needs.attach-firefox-assets-beta.result }}, ff-assets-private: ${{ needs.gh-release-firefox-beta.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
-          color: danger
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
-  notify-resolve-failure:
-    name: Notify (resolve failure)
-    needs: [resolve-version]
-    if: >-
-      always() &&
-      (needs.resolve-version.result == 'failure' || needs.resolve-version.result == 'cancelled')
-    runs-on: team-extensions
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+      - name: Fetch Chrome Web Store credentials from Vault
+        id: vault
+        if: steps.decide.outputs.summary == 'true'
+        continue-on-error: true
+        uses: hashicorp/vault-action@v4
+        with:
+          url: ${{ vars.VAULT_URL }}
+          method: jwt
+          path: jwt
+          role: chrome-webstore-deployer
+          secrets: |
+            secret/data/ci-secrets/chrome-webstore-deployer client-id | CHROME_CLIENT_ID ;
+            secret/data/ci-secrets/chrome-webstore-deployer client-secret | CHROME_CLIENT_SECRET ;
+            secret/data/ci-secrets/chrome-webstore-deployer refresh-token | CHROME_REFRESH_TOKEN ;
+            secret/data/ci-secrets/chrome-webstore-deployer publisher-id | CHROME_PUBLISHER_ID ;
+
+      - name: Fetch CWS status
+        id: cws-status
+        if: steps.decide.outputs.summary == 'true'
+        continue-on-error: true
+        env:
+          CHROME_CLIENT_ID: ${{ steps.vault.outputs.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ steps.vault.outputs.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ steps.vault.outputs.CHROME_REFRESH_TOKEN }}
+          CHROME_PUBLISHER_ID: ${{ steps.vault.outputs.CHROME_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ needs.resolve-version.outputs.channel == 'beta' && (vars.CHROME_WEBSTORE_MV3_BETA_ITEM_ID || 'apjcbfpjihpedihablmalmbbhjpklbdf') || (vars.CHROME_WEBSTORE_MV3_ITEM_ID || 'bgnkhhnnamicmpeenaelnjfhikgbkllg') }}
+        run: |
+          set -euo pipefail
+          status_file="output/cws-summary/artifacts/cws-status.txt"
+          cws_status="unavailable"
+          if ! DOCKER_BUILDKIT=1 docker build --progress plain \
+            --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --build-arg CWS_ITEM_ID="${CWS_ITEM_ID}" \
+            --secret id=CHROME_CLIENT_ID,env=CHROME_CLIENT_ID \
+            --secret id=CHROME_PUBLISHER_ID,env=CHROME_PUBLISHER_ID \
+            --secret id=CHROME_CLIENT_SECRET,env=CHROME_CLIENT_SECRET \
+            --secret id=CHROME_REFRESH_TOKEN,env=CHROME_REFRESH_TOKEN \
+            --target cws-summary-output \
+            --output type=local,dest=output/cws-summary .; then
+            echo "::warning::Chrome Web Store status unavailable for the release summary"
+          elif [ ! -s "${status_file}" ]; then
+            echo "::warning::Chrome Web Store status unavailable for the release summary"
+          else
+            read_status="$(tr -d '\r\n' < "${status_file}")"
+            if [ -n "${read_status}" ] && [ "${read_status}" != "unavailable" ]; then
+              cws_status="${read_status}"
+            else
+              echo "::warning::Chrome Web Store status unavailable for the release summary"
+            fi
+          fi
+          echo "cws-status=${cws_status}" >> "$GITHUB_OUTPUT"
+
+      - name: Send alert
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/alert@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* release failed at resolve-version (result: ${{ needs.resolve-version.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
-          color: danger
+          status: ${{ steps.decide.outputs.summary == 'true' && 'summary' || 'failed' }}
+          workflow: ${{ github.workflow }}
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          pr: ${{ github.event.pull_request.number }}
+          mention_github: ${{ github.event_name == 'pull_request' && (github.event.pull_request.merged_by.login || github.actor) || github.triggering_actor }}
+          treat_cancelled: alert
+          message: |
+            Release: ${{ needs.resolve-version.outputs.tag }} (${{ needs.resolve-version.outputs.channel }})
+            Rollout: ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('{0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}
+            GitHub Releases: <${{ needs.gh-release.outputs.release-url }}|private> | <${{ needs.create-release.outputs.release-url }}|public draft>
+            CWS: ${{ steps.cws-status.outputs.cws-status || 'unavailable' }}
+            AMO: ${{ (needs.publish-amo-release.result == 'success' || needs.publish-amo-beta.result == 'success') && 'success' || 'skipped' }}
+            Edge: ${{ needs.publish-edge-release.result }}

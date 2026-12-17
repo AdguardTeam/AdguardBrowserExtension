@@ -780,6 +780,40 @@ RUN --mount=type=secret,id=CHROME_CLIENT_ID,required=true \
     ./check-publish-state.sh "${CWS_ITEM_ID}" "${CWS_EXPECTED_VERSION}"
 
 # ============================================================================
+# Stage: cws-summary
+# Reads the live Chrome Web Store status (published state, submitted state and
+# rollout) for the release summary. A failed read prints `unavailable` and
+# exits 0: this is a status read, not a publish gate.
+# Uses adguard/extension-builder which has go-webext pre-installed.
+# ============================================================================
+FROM adguard/extension-builder:22.23--0.4.1--0 AS cws-summary
+
+WORKDIR /cws-summary
+
+COPY tools/ci/cws-summary-status.sh ./
+COPY tools/ci/cws-status-lib.sh ./
+
+# CHROME_CLIENT_ID / CHROME_PUBLISHER_ID arrive as BuildKit secrets (no ARG).
+ARG CWS_ITEM_ID
+ARG TEST_RUN_ID
+
+RUN --mount=type=secret,id=CHROME_CLIENT_ID,required=true \
+    --mount=type=secret,id=CHROME_PUBLISHER_ID,required=true \
+    --mount=type=secret,id=CHROME_CLIENT_SECRET,required=true \
+    --mount=type=secret,id=CHROME_REFRESH_TOKEN,required=true \
+    echo "${TEST_RUN_ID}" > /tmp/.test-run-id && \
+    mkdir -p /out/artifacts && \
+    CHROME_CLIENT_ID="$(cat /run/secrets/CHROME_CLIENT_ID)" \
+    CHROME_CLIENT_SECRET="$(cat /run/secrets/CHROME_CLIENT_SECRET)" \
+    CHROME_REFRESH_TOKEN="$(cat /run/secrets/CHROME_REFRESH_TOKEN)" \
+    CHROME_PUBLISHER_ID="$(cat /run/secrets/CHROME_PUBLISHER_ID)" \
+    CHROME_API_VERSION=v2 \
+    ./cws-summary-status.sh "${CWS_ITEM_ID}" > /out/artifacts/cws-status.txt
+
+FROM scratch AS cws-summary-output
+COPY --from=cws-summary /out/ /
+
+# ============================================================================
 # Stage: auto-build
 # Updates filter rulesets, increments version, builds beta+release chrome-mv3
 # and release edge-mv3
