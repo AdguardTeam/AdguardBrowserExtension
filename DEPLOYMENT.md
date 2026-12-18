@@ -52,9 +52,10 @@ Release flow:
    rollout: an integer from 1 to 100, 1 by default.
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
    `Chrome Web Store rollout: N%` line in the PR body before merging.
-3. `publish-release.yml` builds the main artifacts, creates the tag, and
-   creates the private GitHub Release after the QA/team-lead approval. The
-   deploy jobs run after the two approvals described below:
+3. `publish-release.yml` builds the main artifacts and creates the tag after
+   the build and before the QA/team-lead approval. The private GitHub Release
+   is created after approval. The deploy jobs run after the two approvals
+   described below:
    - beta: static.adtidy.org (chromium CRX/ZIP + Edge MV3 + Firefox
      XPI/update.json), Chrome Web Store MV3, Firefox AMO beta, Firefox
      standalone signing, and the GitHub Release draft (public repo, marked as
@@ -117,9 +118,11 @@ Workflow files:
 - `prepare-release.yml` — opens the `release-bump/*` PR (package.json + CHANGELOG)
 - `publish-release.yml` — build, tag, publish the private GitHub Release after
   the release approval, deploy to static/stores, prepare the public GitHub
-  Release draft, notify. The release preview calls
+  Release draft, notify. The `tag` job calls
+  `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master`
+  for the lightweight tag, and the release preview calls
   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
-  (maintained there; tracks `master` by project convention)
+  (both maintained there; track `master` by project convention)
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
 - `cleanup-merged-branch.yml` — deletes a merged PR head branch through
   `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
@@ -190,10 +193,17 @@ They are removed separately, once nothing references them.
 `publish-release.yml` resolves the version from the first full 4-component
 CHANGELOG heading (`## [M.m.p.BUILD[-beta]] - YYYY-MM-DD`) and verifies it
 matches `package.json`. It builds the main channel artifacts through the
-existing Docker stages before it creates the semver tag. The tag is never moved:
-a re-run whose tag already points to the release commit keeps it, while a tag at
-another commit fails the run. A manual dispatch accepts only `master`, a
-`vX.Y.Z[-beta.N]` tag, or a `stable/vX.Y` or `release/vX.Y` branch.
+existing Docker stages before it creates the semver tag. The workflow follows
+`tag after build, never move a tag`: after the `build` job succeeds, the `tag`
+job calls
+`AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master`.
+The action receives only the tag name, so the tag is lightweight. A missing tag
+is created and pushed without force. An existing tag that already points to the
+release commit is kept as is without a push, so a re-run or a dispatch on the
+same commit succeeds without changing the tag. An existing tag at another
+commit fails the run without moving the tag; the error names the tag, both
+commits, and states `Tags are never force-moved.` A manual dispatch accepts only
+`master`, a `vX.Y.Z[-beta.N]` tag, or a `stable/vX.Y` or `release/vX.Y` branch.
 `release-wip/*` and all other refs are rejected. A branch whose name looks
 like a version tag is rejected. An invalid ref fails in the `resolve-version`
 job before the build jobs start. The rejection of other refs is enforced by
@@ -212,7 +222,8 @@ before the current `publish-release.yml` with the workflow from that tag
 (**Use workflow from** in the dispatch dialog): the run checks out the tag's
 own `tools/ci/stage-deploy-artifacts.sh`, which may not stage every path the
 newer workflow uploads, and a failed upload skips tagging and deployment.
-Otherwise bump the patch instead of re-releasing.
+A new commit requires a new tag or a new patch release; the existing tag is
+never moved.
 
 - Beta tags (`v5.6.0-beta.7`) build the signed CRX (cert delivered as the
   `CHROME_CERT` BuildKit secret from Vault, never written to the workspace or an

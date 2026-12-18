@@ -462,33 +462,16 @@ jobs:
         with:
           ref: ${{ needs.resolve-version.outputs.sha }}
 
-      # Create the tag only after the main build succeeds. If it already
-      # exists at the release commit, a re-run continues without touching it.
-      # If it exists at another commit, fail instead of moving it. A manual
-      # retry must use the tag, not a moved master.
-      # The remote check is authoritative. Force only the local tag because a
-      # previous attempt can leave it on the shared runner before a failed push.
-      - name: Create git tag
-        env:
-          TAG: ${{ needs.resolve-version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          TAG_REF="refs/tags/${TAG}"
-          # An annotated tag has a tag object SHA; its peeled ^{} line carries
-          # the commit SHA. Lightweight tags have only the direct line.
-          EXISTING_TAG_SHA=$(git ls-remote --tags origin "${TAG_REF}" "${TAG_REF}^{}" |
-            awk -v tag="${TAG_REF}" '$2 == tag { direct = $1 } $2 == tag "^{}" { peeled = $1 } END { print (peeled != "" ? peeled : direct) }')
-          if [ -n "${EXISTING_TAG_SHA}" ]; then
-            HEAD_SHA=$(git rev-parse HEAD)
-            if [ "${EXISTING_TAG_SHA}" != "${HEAD_SHA}" ]; then
-              echo "::error::Tag ${TAG} already exists at ${EXISTING_TAG_SHA}, not at ${HEAD_SHA}. For a manual retry, dispatch on ${TAG}. Otherwise bump the patch version instead of re-releasing ${TAG}. Tags are never force-moved."
-              exit 1
-            fi
-            echo "Tag ${TAG} already points to the release commit; keeping it as is."
-          else
-            git tag -f "${TAG}"
-            git push origin "${TAG}"
-          fi
+      # Call the shared action only after the main build succeeds. The tag is
+      # created once and never moved: a missing tag is created and pushed
+      # without force, an existing tag at the release commit is kept as is
+      # without a push, and an existing tag at another commit fails the job.
+      # Only the tag name is passed, so the tag is lightweight. A manual retry
+      # must use the tag, not a moved master.
+      - name: Create immutable tag
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master
+        with:
+          tag: ${{ needs.resolve-version.outputs.tag }}
 
       # A tag pushed with GITHUB_TOKEN does not start workflow runs, so
       # mirror.yml's `push: tags` trigger never fires for release tags.
