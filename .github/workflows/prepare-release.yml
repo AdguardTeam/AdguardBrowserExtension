@@ -1,12 +1,12 @@
 name: Prepare release
 
-# The run list shows the requested tag, build, rollout percentage and store
-# inputs together with the workflow name. `github.workflow` repeats the `name`
-# value from one place, so a rename of the workflow also updates the run name.
-# The optional `build` and rollout inputs can be left empty: `build` shows
-# `auto` and the rollout shows `1`, matching what the job does with an empty
-# value.
-run-name: "${{ github.workflow }} ${{ inputs.tag }} build ${{ inputs.build || 'auto' }}, rollout percentage ${{ inputs.rollout-percentage || '1' }}%, stores CWS=${{ inputs.store-cws }} AMO=${{ inputs.store-amo }} Edge=${{ inputs.store-edge }}"
+# The run list shows the requested tag, build, rollout percentage, resource
+# update and store inputs together with the workflow name. `github.workflow`
+# repeats the `name` value from one place, so a rename of the workflow also
+# updates the run name. Optional inputs can be left empty: `build` shows
+# `auto`, the rollout shows `1`, and resources show `off`, matching what the
+# job does with an empty value.
+run-name: "${{ github.workflow }} ${{ inputs.tag }} build ${{ inputs.build || 'auto' }}, rollout percentage ${{ inputs.rollout-percentage || '1' }}%, resources ${{ inputs.update-resources && 'on' || 'off' }}, stores CWS=${{ inputs.store-cws }} AMO=${{ inputs.store-amo }} Edge=${{ inputs.store-edge }}"
 
 # Opens a release-bump PR that sets package.json to the requested version and
 # finalizes CHANGELOG.md. After the PR is merged, publish-release.yml takes
@@ -45,6 +45,15 @@ on:
         required: false
         type: string
         default: '1'
+      update-resources:
+        description: >-
+          Run pnpm resources:mv3 and pnpm resources before the freshness guard
+          and version bump so the release-bump PR carries refreshed DNR
+          rulesets and filter metadata. The guard fails on stale resources
+          when false.
+        required: false
+        type: boolean
+        default: false
       store-cws:
         description: >-
           Include the Chrome Web Store publish in the release. The release-bump
@@ -88,7 +97,7 @@ jobs:
   create-release-pr:
     name: Create release PR
     runs-on: team-extensions
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -117,6 +126,57 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # Fail loudly when vars.ARTIFACT_KEEPER_URL is not visible to this
+      # repository. The freshness guard and the dnr-rulesets update derive the
+      # internal Artifact Keeper npm registry path from it.
+      - name: Check Artifact Keeper URL
+        env:
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ARTIFACT_KEEPER_URL}" ]; then
+            echo "::error::vars.ARTIFACT_KEEPER_URL is not visible to browser-extension; ask infra to grant the org variable to this repository"
+            exit 1
+          fi
+
+      # Optional resources refresh before the freshness guard below: the
+      # TokenGuard key lets pnpm resources run the dangerous-rules check, and
+      # the Artifact Keeper npm registry lets resources:mv3 update the pinned
+      # dnr-rulesets line (see auto-build.yml).
+      - name: Fetch TokenGuard API key from Vault
+        if: inputs.update-resources
+        id: vault-tokenguard
+        uses: hashicorp/vault-action@v4
+        with:
+          url: ${{ vars.VAULT_URL }}
+          method: jwt
+          path: jwt
+          role: extensions-private-browser-extension
+          secrets: |
+            secret/data/ci-secrets/extensions-private-browser-extension tokenguard_api_key | TOKENGUARD_API_KEY ;
+
+      - name: Update resources
+        if: inputs.update-resources
+        env:
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+          TOKENGUARD_API_KEY: ${{ steps.vault-tokenguard.outputs.TOKENGUARD_API_KEY }}
+          TOKENGUARD_BASE_URL: ${{ vars.TOKENGUARD_BASE_URL || 'https://tokenguard.int.agrd.dev/api/v1/' }}
+          TOKENGUARD_MODEL: ${{ vars.TOKENGUARD_MODEL || 'deepseek-v4-flash' }}
+        run: |
+          set -euo pipefail
+          : "${TOKENGUARD_API_KEY:?TOKENGUARD_API_KEY secret not provided}"
+          pnpm resources:mv3
+          pnpm resources
+
+      # The freshness guard always runs before the bump; with
+      # update-resources=true it checks the refreshed tree after the update.
+      # Transport failures are warnings (fail-open); explicitly stale resources
+      # fail the run.
+      - name: Check resources freshness
+        env:
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: pnpm tsx tools/release/check-resources-freshness.ts
 
       # Checks that the requested tag and, for a beta, its plain release tag do
       # not exist on origin. Allocates the build number, sets package.json to
@@ -171,9 +231,21 @@ jobs:
             git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" push origin "HEAD:${BRANCH}"
           fi
 
-      # Commits package.json + CHANGELOG.md and pushes the branch with the
-      # company-shared protected-push action (Octopass token + force-with-lease
-      # safety) instead of a hand-rolled delete-then-push.
+      # Collects every file changed by the bump and, with update-resources=true,
+      # by the resources update, so protected-push commits the whole
+      # release-bump change set. Mirrors the auto-build commit preparation.
+      - name: Prepare release-bump commit
+        id: commit
+        run: |
+          set -euo pipefail
+          # protected-push stages and commits exactly this (tracked + untracked)
+          # file set; names here are safe to space-separate.
+          files="$( { git diff --name-only; git ls-files --others --exclude-standard; } | sort -u | tr '\n' ' ' )"
+          echo "files=${files}" >> "$GITHUB_OUTPUT"
+
+      # Commits the bump (and refreshed resources) and pushes the branch with
+      # the company-shared protected-push action (Octopass token +
+      # force-with-lease safety) instead of a hand-rolled delete-then-push.
       - name: Push release-bump branch
         uses: AdGuardSoftwareLimited/actions/actions/protected-push@master
         with:
@@ -183,7 +255,7 @@ jobs:
           repository: ${{ github.repository }}
           branch: release-bump/${{ inputs.tag }}
           commit-message: Release ${{ inputs.tag }}
-          files: package.json CHANGELOG.md
+          files: ${{ steps.commit.outputs.files || 'package.json CHANGELOG.md' }}
 
       # A re-run for a tag whose release-bump PR is still open fails in
       # create-pr (a pull request for the branch already exists). To change the

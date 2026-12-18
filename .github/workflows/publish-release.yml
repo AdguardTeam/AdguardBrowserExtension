@@ -189,6 +189,41 @@ jobs:
           set -euo pipefail
           pnpm tsx tools/release/resolve-version.ts >> "$GITHUB_OUTPUT"
 
+      # Fail loudly when vars.ARTIFACT_KEEPER_URL is not visible to this
+      # repository before the freshness guard derives the internal registry.
+      - name: Check Artifact Keeper URL
+        env:
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ARTIFACT_KEEPER_URL}" ]; then
+            echo "::error::vars.ARTIFACT_KEEPER_URL is not visible to browser-extension; ask infra to grant the org variable to this repository"
+            exit 1
+          fi
+
+      # Refuse to build a release whose MV2 filters or MV3 DNR rulesets are
+      # older than upstream. This runs in resolve-version where Node, pnpm and
+      # the dependencies are already installed. A tag that already exists on
+      # origin belongs to an existing release, so re-runs and re-tagging are
+      # not blocked by newer upstream resources. The guard is also skipped when
+      # the checked-out ref predates the freshness script (old stable/* or
+      # release/* branches).
+      - name: Check resources freshness
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]; then
+            echo "Tag ${TAG} already exists on origin; skipping the resources freshness guard."
+            exit 0
+          fi
+          if [ ! -f tools/release/check-resources-freshness.ts ]; then
+            echo "::notice::tools/release/check-resources-freshness.ts is missing at the checked-out ref; skipping the resources freshness guard."
+            exit 0
+          fi
+          pnpm tsx tools/release/check-resources-freshness.ts
+
       # Reads the rollout from the merged release-bump PR body or the manual
       # dispatch input, appends rollout-percentage= to $GITHUB_OUTPUT, and
       # reports a malformed PR-body line as a warning. The release publish job

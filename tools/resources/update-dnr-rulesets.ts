@@ -23,43 +23,21 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { NPM_REGISTRY, resolveDnrRulesetsRegistry } from './dnr-rulesets-registry';
+import {
+    isPinExemptFromUpdate,
+    PRERELEASE_PIN_RE,
+    resolveLatestStableVersion,
+    resolveTargetLine,
+    resolveTargetVersion,
+    wouldDowngrade,
+    type PackageMetadata,
+} from './dnr-rulesets-version';
+
 const PACKAGE_NAME = '@adguard/dnr-rulesets';
 const PACKAGE_TARBALL_NAME = PACKAGE_NAME.replace(/^@[^/]+\//, '');
-const NPM_REGISTRY = 'https://registry.npmjs.org';
 const PACKAGE_JSON_PATH = 'package.json';
 const LOCKFILE_PATH = 'pnpm-lock.yaml';
-
-/**
- * Matches a stable `<major>.<minor>.<UTC timestamp>` release of the given line
- * (e.g. `6.0.20261007011026`); dev/prerelease builds such as
- * `5.0.2-dev.pr30.…` are excluded.
- *
- * @param line Target line, e.g. `6.0`.
- *
- * @returns Version-matching regular expression.
- */
-const buildStableVersionRe = (line: string): RegExp => {
-    const escapedLine = line.replace(/\./g, '\\.');
-    return new RegExp(`^${escapedLine}\\.(\\d+)$`);
-};
-
-/**
- * Derives the target rulesets line (`major.minor`) from the dependency spec
- * pinned in package.json, e.g. `6.0.0` or `~6.0.20261007011026` -> `6.0`.
- *
- * @param spec Pinned dependency spec.
- *
- * @returns Target line.
- *
- * @throws Error when the spec carries no `major.minor` version.
- */
-export const resolveTargetLine = (spec: string): string => {
-    const match = /^[~^]?(\d+)\.(\d+)\./.exec(spec);
-    if (!match) {
-        throw new Error(`Cannot derive the dnr-rulesets line from the pinned spec "${spec}": expected a major.minor version`);
-    }
-    return `${match[1]}.${match[2]}`;
-};
 
 /**
  * Rewrites tarball URLs recorded in pnpm-lock.yaml back to the public npm
@@ -90,92 +68,6 @@ export const rewriteDnrRulesetsTarballUrls = (lockfileContent: string, registryB
         new RegExp(`https?://${escapedBase}(?=[/"'])`, 'g'),
         NPM_REGISTRY,
     );
-};
-
-/**
- * Picks the version published under the `stable-<line>` dist-tag when it
- * matches the requested line. Artifact Keeper publishes the 6.0 line under
- * `stable-6.0`.
- *
- * @param distTags Registry `dist-tags` object, if any.
- * @param line Target line, e.g. `6.0`.
- *
- * @returns The tagged version, or `undefined` when the tag is missing or
- * points at another line.
- */
-export const resolveStableDistTagVersion = (
-    distTags: Record<string, string> | undefined,
-    line: string,
-): string | undefined => {
-    const version = distTags?.[`stable-${line}`];
-    if (!version || !buildStableVersionRe(line).test(version)) {
-        return undefined;
-    }
-    return version;
-};
-
-/**
- * Picks the highest stable `<line>.<timestamp>` version out of a registry's
- * published-version list (e.g. AK metadata `versions` keys). This is what
- * pnpm's `@adguard/dnr-rulesets@~<line>` would resolve to.
- *
- * @param versions Published version strings.
- * @param line Target line, e.g. `6.0`.
- *
- * @returns The highest matching version, or `undefined` when none matches.
- */
-export const resolveLatestStableVersion = (versions: string[], line: string): string | undefined => {
-    const versionRe = buildStableVersionRe(line);
-    let latest: string | undefined;
-    let latestTimestamp = -1;
-    for (const version of versions) {
-        const match = versionRe.exec(version);
-        if (!match) {
-            continue;
-        }
-        const timestamp = Number(match[1]);
-        if (timestamp > latestTimestamp) {
-            latestTimestamp = timestamp;
-            latest = version;
-        }
-    }
-    return latest;
-};
-
-/**
- * Extracts the numeric build component of a stable `<line>.<timestamp>`
- * version (e.g. `6.0.20261008010951` -> `20261008010951`), used to compare
- * two versions of the same line.
- *
- * @param version Version string to parse.
- * @param line Target line, e.g. `6.0`.
- *
- * @returns The numeric component, or `undefined` when the version is not a
- * stable version of the line.
- */
-const versionTimestamp = (version: string, line: string): number | undefined => {
-    const match = buildStableVersionRe(line).exec(version);
-    return match ? Number(match[1]) : undefined;
-};
-
-/**
- * Reports whether installing `candidate` would roll the pinned spec backwards
- * within the same line. Registry pointers (the `stable-<line>` dist-tag, the
- * npm `latest`) can lag behind a pin resolved from a newer build, and the
- * resources update must never downgrade the rulesets.
- *
- * @param candidate Resolved candidate version, e.g. `6.0.20261007011026`.
- * @param pinnedSpec Pinned dependency spec, e.g. `~6.0.20261008010951`.
- * @param line Target line, e.g. `6.0`.
- *
- * @returns `true` when the candidate is strictly older than the pin.
- */
-export const wouldDowngrade = (candidate: string, pinnedSpec: string, line: string): boolean => {
-    const pinnedTimestamp = versionTimestamp(pinnedSpec.replace(/^[~^]/, ''), line);
-    const candidateTimestamp = versionTimestamp(candidate, line);
-    return pinnedTimestamp !== undefined
-        && candidateTimestamp !== undefined
-        && candidateTimestamp < pinnedTimestamp;
 };
 
 /**
@@ -260,27 +152,6 @@ export const normalizeUrlDependency = (
 
 const pnpmBin = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 
-interface PackageMetadata {
-    versions?: Record<string, { dist?: { tarball?: string } }>;
-    'dist-tags'?: Record<string, string>;
-}
-
-/**
- * Resolves the version to install from registry metadata: the `stable-<line>`
- * dist-tag when the registry publishes one, otherwise the newest published
- * stable version of the line.
- *
- * @param metadata Registry package metadata.
- * @param line Target line, e.g. `6.0`.
- *
- * @returns The resolved version, or `undefined` when the registry has no
- * stable version of the line.
- */
-export const resolveTargetVersion = (metadata: PackageMetadata, line: string): string | undefined => {
-    return resolveStableDistTagVersion(metadata['dist-tags'], line)
-        ?? resolveLatestStableVersion(Object.keys(metadata.versions ?? {}), line);
-};
-
 const fetchJson = async (url: string): Promise<PackageMetadata> => {
     const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!response.ok) {
@@ -301,11 +172,14 @@ const sha512Integrity = async (tarballUrl: string): Promise<string> => {
  * Updates @adguard/dnr-rulesets to the latest stable version of the line
  * pinned in package.json (`major.minor`), preserving exact prerelease pins.
  *
- * When DNR_RULESETS_REGISTRY points at the internal Artifact Keeper, the
- * package tarball is fetched from there (npm throttles the shared CI egress
- * IPs) while the rest of the dependency tree still resolves from npm — the AK
- * npm registry only mirrors the @adguard scope, so pnpm cannot resolve the
- * whole tree from it. The committed files then use the pinned
+ * When the environment selects the internal Artifact Keeper npm registry
+ * (`ARTIFACT_KEEPER_URL` maps to `${ARTIFACT_KEEPER_URL}/npm/npm-internal`, or
+ * an explicit `DNR_RULESETS_REGISTRY` overrides it), the package tarball is
+ * fetched from there (npm throttles the shared CI egress IPs) while the rest
+ * of the dependency tree still resolves from npm — the AK npm registry only
+ * mirrors the @adguard scope, so pnpm cannot resolve the whole tree from it.
+ * CI workflows set `ARTIFACT_KEEPER_URL`; without either variable the public
+ * npm registry is used. The committed files then use the pinned
  * `~<line>.<version>` form with tarball URLs pointing back at npm once the
  * fresh version is confirmed there. An exact pin on the public registry is the
  * version the release flow selected and is left untouched.
@@ -319,26 +193,24 @@ export const updateDnrRulesets = async (): Promise<void> => {
         devDependencies: Record<string, string>;
     };
     const pinnedVersion = currentPackage.devDependencies[PACKAGE_NAME]!;
-    // Prerelease packages are selected explicitly and must not be replaced by the stable channel.
-    if (/^\d+\.\d+\.\d+-/.test(pinnedVersion)) {
-        console.log(`Keeping pinned ${PACKAGE_NAME}@${pinnedVersion}`);
+    const registry = resolveDnrRulesetsRegistry(process.env);
+
+    if (isPinExemptFromUpdate(pinnedVersion, registry)) {
+        if (PRERELEASE_PIN_RE.test(pinnedVersion)) {
+            console.log(`Keeping pinned ${PACKAGE_NAME}@${pinnedVersion}`);
+        } else {
+            console.log(`Keeping exact pin ${PACKAGE_NAME}@${pinnedVersion} on the public registry`);
+        }
         return;
     }
 
-    const registry = (process.env.DNR_RULESETS_REGISTRY ?? '').replace(/\/+$/, '') || NPM_REGISTRY;
     const line = resolveTargetLine(pinnedVersion);
     console.log(`Updating ${PACKAGE_NAME}@${line} from ${registry}`);
 
-    // Public registry: an exact pin is the version selected by the release
-    // flow and is kept as is. A range pin is refreshed only when the public
-    // registry actually carries the line — the 6.0 line is published to
-    // Artifact Keeper only, so there is nothing to resolve from npm.
+    // Public registry: a range pin is refreshed only when the public registry
+    // actually carries the line — the 6.0 line is published to Artifact Keeper
+    // only, so there is nothing to resolve from npm.
     if (registry === NPM_REGISTRY) {
-        if (!/^[~^]/.test(pinnedVersion)) {
-            console.log(`Keeping exact pin ${PACKAGE_NAME}@${pinnedVersion} on the public registry`);
-            return;
-        }
-
         // The metadata check is best-effort: npm throttles shared CI egress
         // IPs (HTTP 429), and a failed check must not abort a resources update
         // — keep the pin and let the next run retry.

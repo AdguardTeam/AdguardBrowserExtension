@@ -835,28 +835,37 @@ The MV3-only command (`pnpm resources:mv3`) performs these steps:
    retained so preparing resources cannot downgrade it, and an exact stable pin
    is left untouched on the public registry; a range pin is refreshed from npm
    only when that line is actually published there (the 7.0 line is Artifact
-   Keeper-only). CI passes the internal Artifact
-   Keeper npm registry (the `DNR_RULESETS_REGISTRY` env var) to avoid npm rate
-   limiting on shared CI egress IPs; there the updater prefers the line's
-   `stable-<line>` dist-tag and falls back to the newest `<line>.<timestamp>`
-   version. A registry pointer that resolves older than the pin (for example a
-   lagging `stable-<line>` tag) keeps the pin and warns instead of rolling the
-   rulesets back. When the variable is not set, the public npm registry is used (set
-   the variable locally only while on the VPN). The Artifact Keeper
-   `npm-internal` repository hosts the `@adguard/dnr-rulesets` tarball, so only
-   that package is fetched from it — the rest of the dependency tree resolves
-   from npm. The workspace declares the Artifact Keeper registry URL in
-   `pnpm-workspace.yaml` so pnpm 12 can verify and fetch locked tarballs hosted
-   there. Its `prefix: ak` only adds an explicit alias for `ak:` specifiers and
-   does not route the `@adguard` scope, so ordinary range resolution of
-   `@adguard/dnr-rulesets` and every other package stays on npm. When resolving
-   from AK (for example in CI or for the Artifact-Keeper-only 7.0 line), the
-   resources updater and the committed lockfile use AK tarball URLs; the
-   tarball URL recorded in `pnpm-lock.yaml` is rewritten back to
-   `registry.npmjs.org` once the fresh version is confirmed published there, so
-   installs keep working where Artifact Keeper is unreachable (e.g. the public
-   mirror). A frozen install whose lockfile still records an AK tarball URL
-   needs work-network access until that rewrite happens.
+   Keeper-only). `auto-build.yml` still sets `DNR_RULESETS_REGISTRY` explicitly
+   (`${ARTIFACT_KEEPER_URL}/npm/npm-internal`, also passed to the Docker build
+   as `--build-arg`). Both release workflows require a non-empty
+   `ARTIFACT_KEEPER_URL` and fail fast otherwise; they run the freshness guard
+   (`prepare-release.yml`, `publish-release.yml`) and may run the updater
+   (`prepare-release.yml` `update-resources`) against Artifact Keeper. For
+   local/CLI runs, `check-resources-freshness` and `update-dnr-rulesets` use
+   the `${ARTIFACT_KEEPER_URL}/npm/npm-internal` fallback when
+   `ARTIFACT_KEEPER_URL` is in the environment; an explicit
+   `DNR_RULESETS_REGISTRY` still overrides it. Without either variable, the
+   public npm registry is used (export `ARTIFACT_KEEPER_URL` locally only while
+   on the VPN). Artifact Keeper avoids npm rate limiting on shared CI egress
+   IPs; there the updater prefers the line's `stable-<line>` dist-tag and falls
+   back to the newest `<line>.<timestamp>` version. A registry pointer that
+   resolves older than the pin (for example a lagging `stable-<line>` tag)
+   keeps the pin and warns instead of rolling the rulesets back. The Artifact
+   Keeper `npm-internal` repository hosts the
+   `@adguard/dnr-rulesets` tarball, so only that package is fetched from it —
+   the rest of the dependency tree resolves from npm. The workspace declares the
+   Artifact Keeper registry URL in `pnpm-workspace.yaml` so pnpm 12 can verify
+   and fetch locked tarballs hosted there. Its `prefix: ak` only adds an
+   explicit alias for `ak:` specifiers and does not route the `@adguard` scope,
+   so ordinary range resolution of `@adguard/dnr-rulesets` and every other
+   package stays on npm. When resolving from AK (for example in CI or for the
+   Artifact-Keeper-only 7.0 line), the resources updater and the committed
+   lockfile use AK tarball URLs; the tarball URL recorded in `pnpm-lock.yaml`
+   is rewritten back to `registry.npmjs.org` once the fresh version is
+   confirmed published there, so installs keep working where Artifact Keeper is
+   unreachable (e.g. the public mirror). A frozen install whose lockfile still
+   records an AK tarball URL needs work-network access until that rewrite
+   happens.
 2. **Copies MV3 resources**: Loads the prebuilt filters, metadata and declarative rulesets for Chrome, Opera and Edge from the updated package.
 3. **Updates local test script rules**: Fetches script rules from test cases.
 4. **Updates local resources for MV3**: Prepares bundled local script resources for all three MV3 targets.

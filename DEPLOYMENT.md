@@ -26,17 +26,18 @@ runner. Release/deploy flows:
 | --- | --- | --- |
 | PR checks + QA builds | `ci.yml` | pull_request / push to master |
 | E2E tests (pull requests only) | `e2e.yml` | `workflow_call` from `ci.yml` (`e2e` job) |
-| Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override, CWS rollout percentage and `store-cws`/`store-amo`/`store-edge` store selection |
+| Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override, CWS rollout percentage, `update-resources` and `store-cws`/`store-amo`/`store-edge` store selection |
 | Publish (beta + release) | `publish-release.yml` | merged `release-bump/*` PR / manual |
 | Filters auto-update + CWS/Edge auto-publish | `auto-build.yml` | schedule 12:00/17:00 UTC + manual |
 | Merged branch cleanup | `cleanup-merged-branch.yml` | pull_request: closed |
 
 A manual run of `prepare-release.yml` now shows the workflow name and the
 dispatch values in the Actions run list, e.g.
-`Prepare release v5.6.0-beta.7 build 7, rollout percentage 1%, stores CWS=true AMO=true Edge=true`.
-The run name shows the raw store inputs: Edge is excluded on beta later in
-`tools/release/store-selection.ts` regardless of the `store-edge` input. A
-skipped build override shows `build auto`, and an empty rollout field shows `1`.
+`Prepare release v5.6.0-beta.7 build 7, rollout percentage 1%, resources off, stores CWS=true AMO=true Edge=true`.
+A skipped build override shows `build auto`, an empty rollout field shows `1`,
+and an unchecked `update-resources` checkbox shows `resources off`. The run
+name shows the raw store inputs: Edge is excluded on beta later in
+`tools/release/store-selection.ts` regardless of the `store-edge` input.
 
 Release flow:
 
@@ -56,6 +57,16 @@ Release flow:
    rollout: an integer from 1 to 100, 1 by default. The `store-cws`,
    `store-amo` and `store-edge` boolean inputs select the stores; all three
    default to `true`. See [Store selection](#store-selection).
+   When the `update-resources` checkbox is enabled (default off), the workflow
+   first runs `pnpm resources:mv3` and then `pnpm resources` in the same job, so
+   the `release-bump` PR includes the refreshed DNR rulesets and filters. Next,
+   the resources freshness guard runs before the bump: it compares the MV2
+   filter metadata with `filters.adtidy.org` and the pinned
+   `@adguard/dnr-rulesets` version with Artifact Keeper. Both release workflows
+   require a non-empty `ARTIFACT_KEEPER_URL` and fail fast otherwise, so the
+   release guard always reads Artifact Keeper; the npm fallback applies only to
+   local CLI runs. Only then the bump runs. Stale resources fail the run; an
+   unreachable source is only a warning.
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
    `Chrome Web Store rollout: N%` line in the PR body before merging. To
    exclude a store, edit the three store marker lines in the PR body before
@@ -126,10 +137,16 @@ never exists without the `release-approval` approval (it depends on the
 
 Workflow files:
 
-- `prepare-release.yml` — opens the `release-bump/*` PR (package.json + CHANGELOG)
-- `publish-release.yml` — build, tag, publish the private GitHub Release after
-  the release approval, deploy to static/stores, prepare the public GitHub
-  Release draft, notify. The `tag` job calls
+- `prepare-release.yml` — optionally updates resources with
+  `update-resources` (`pnpm resources:mv3` and `pnpm resources`), then checks
+  resources freshness, then bumps the version and opens the `release-bump/*` PR
+  (package.json + CHANGELOG + refreshed resources when updated)
+- `publish-release.yml` — resolves the version and runs the resources
+  freshness guard in `resolve-version` (stale resources fail before
+  `preflight` starts; `preflight` runs only the bundle-size and locale checks),
+  builds, tags, publishes the private GitHub Release after the release
+  approval, deploys to static/stores, prepares the public GitHub Release draft,
+  and notifies. The `tag` job calls
   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master`
   for the lightweight tag, and the release preview calls
   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
@@ -163,7 +180,10 @@ mid-release runtime failures, so configure them before the first run.
 
 | Variable | Used by |
 | --- | --- |
-| `VAULT_URL` | Vault OIDC in publish / auto-build |
+| `VAULT_URL` | Vault OIDC in publish, auto-build, and prepare-release |
+| `ARTIFACT_KEEPER_URL` | internal Artifact Keeper npm registry for the dnr-rulesets update in auto-build (and prepare-release `update-resources`) and for the resources freshness guard in prepare-release and publish-release; required non-empty by both release workflows |
+| `TOKENGUARD_BASE_URL` | optional TokenGuard base URL for the dangerous-rules check in auto-build and prepare-release (default `https://tokenguard.int.agrd.dev/api/v1/`) |
+| `TOKENGUARD_MODEL` | optional TokenGuard model for the dangerous-rules check in auto-build and prepare-release (default `deepseek-v4-flash`) |
 | `CHROME_WEBSTORE_MV3_ITEM_ID` | CWS MV3 publish (release) |
 | `CHROME_WEBSTORE_MV3_BETA_ITEM_ID` | CWS MV3 publish (beta) |
 | `EDGE_ADDONS_PRODUCT_ID` | Edge Add-ons publish |
@@ -175,7 +195,8 @@ The nightly E2E workflow has its own variables and a secret, listed in
 **Vault roles** (`secret/data/ci-secrets/<role>`, via OIDC:
 
 - `extensions-private-browser-extension` — `UNTRUSTED_certificate` (CRX signing),
-  `tokenguard_api_key` (dangerous-rules check in auto-build)
+  `tokenguard_api_key` (dangerous-rules check in auto-build and in the
+  prepare-release `update-resources` run)
 - `firefox-amo-deployer` — `client-id`, `client-secret` (Firefox signing / AMO)
 - `chrome-webstore-deployer` — `client-id`, `client-secret`, `refresh-token`,
   `publisher-id` (CWS status + auto-publish)
@@ -223,11 +244,22 @@ commits, and states `Tags are never force-moved.` A manual dispatch accepts only
 `master`, a `vX.Y.Z[-beta.N]` tag, or a `stable/vX.Y` or `release/vX.Y` branch.
 `release-wip/*` and all other refs are rejected. A branch whose name looks
 like a version tag is rejected. An invalid ref fails in the `resolve-version`
-job before the build jobs start. The rejection of other refs is enforced by
-the workflow file on `master`; an older workflow on another ref does not run
-this check. If a run fails before the tag exists (for example in
-`resolve-version`, `preflight`, or `build`), use **Re-run failed jobs** on
-that run. If a fresh run is needed instead, dispatch on `master`,
+job before the build jobs start. The `resolve-version` job runs the resources
+freshness guard after resolving the version and before `preflight` starts:
+stale MV2 filter metadata or a newer MV3 DNR ruleset version on the pinned
+line fails the run. The `preflight` job runs only the bundle-size and locale
+checks. The guard is skipped when the release tag already exists on origin,
+regardless of the trigger or the selected ref. A re-run, a re-tag, or a manual
+dispatch on `master` for an
+already released version is not blocked by newer upstream resources. A merged
+`release-bump/*` PR and a manual dispatch on `master` for a new version have no
+tag yet, so the guard runs for them. The guard is also skipped with a notice
+when the checked-out ref has no `tools/release/check-resources-freshness.ts`
+(old `stable/*` or `release/*` branches). The rejection of other refs is
+enforced by the workflow file on `master`; an older workflow on another ref
+does not run this check. If a run fails before the tag
+exists (for example in `resolve-version`, `preflight`, or `build`), use
+**Re-run failed jobs** on that run. If a fresh run is needed instead, dispatch on `master`,
 `stable/vX.Y`, or `release/vX.Y` while one of them points to the release
 commit; bump the patch version and release again if none does. For a manual
 retry with an existing tag, use the tag in **Use workflow from** and either
@@ -538,8 +570,8 @@ variants are noted.
 
 2. **Run `pnpm dev`** to ensure scriptlets are up to date.
 
-3. **Run `pnpm resources && pnpm resources:mv3`** to update filters, public
-   suffix list, and DNR rulesets.
+3. **Run `pnpm resources:mv3` and then `pnpm resources`** to update DNR
+   rulesets and filters.
 
 4. **Build and check bundle size:**
    - Beta: `pnpm beta --zip`, then `pnpm check-bundle-size beta`
@@ -559,7 +591,11 @@ variants are noted.
    build override greater than the highest counter on both branches and use it
    as the beta suffix. Set `rollout-percentage` to the Chrome Web Store
    release-channel rollout (1 to 100, default `1`) and choose the stores with
-   `store-cws`, `store-amo` and `store-edge` (default `true`).
+   `store-cws`, `store-amo` and `store-edge` (default `true`). Enable
+   `update-resources` to run `pnpm resources:mv3` and then `pnpm resources`
+   inside the workflow before the freshness guard and commit the refreshed
+   resources in the same PR; otherwise the freshness guard fails if the
+   checked-out filters or DNR rulesets are stale.
 
 7. **Merge the `release-bump/*` PR.** `publish-release.yml` takes over: it
    builds the main artifacts, tags the merge commit, and waits for the release
