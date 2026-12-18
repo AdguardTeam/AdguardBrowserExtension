@@ -6,6 +6,8 @@ Firefox beta variants), plus the manual steps for preparing a new release.
 
 - [Pipelines (GitHub Actions)](#pipelines-github-actions)
 - [Release flow](#release-flow)
+- [Store selection](#store-selection)
+  - [Workflow-run verification](#workflow-run-verification)
 - [Artifact naming and compatibility](#artifact-naming-and-compatibility)
 - [Firefox beta pipelines](#firefox-beta-pipelines)
   - [Why two Firefox beta pipelines](#why-two-firefox-beta-pipelines)
@@ -24,15 +26,17 @@ runner. Release/deploy flows:
 | --- | --- | --- |
 | PR checks + QA builds | `ci.yml` | pull_request / push to master |
 | E2E tests (pull requests only) | `e2e.yml` | `workflow_call` from `ci.yml` (`e2e` job) |
-| Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override and CWS rollout percentage |
+| Release prep | `prepare-release.yml` | manual, semver tag `vX.Y.Z[-beta.N]` + optional build override, CWS rollout percentage and `store-cws`/`store-amo`/`store-edge` store selection |
 | Publish (beta + release) | `publish-release.yml` | merged `release-bump/*` PR / manual |
 | Filters auto-update + CWS/Edge auto-publish | `auto-build.yml` | schedule 12:00/17:00 UTC + manual |
 | Merged branch cleanup | `cleanup-merged-branch.yml` | pull_request: closed |
 
 A manual run of `prepare-release.yml` now shows the workflow name and the
 dispatch values in the Actions run list, e.g.
-`Prepare release v5.6.0-beta.7 build 7, rollout percentage 1%`. A skipped build
-override shows `build auto`, and an empty rollout field shows `1`.
+`Prepare release v5.6.0-beta.7 build 7, rollout percentage 1%, stores CWS=true AMO=true Edge=true`.
+The run name shows the raw store inputs: Edge is excluded on beta later in
+`tools/release/store-selection.ts` regardless of the `store-edge` input. A
+skipped build override shows `build auto`, and an empty rollout field shows `1`.
 
 Release flow:
 
@@ -49,13 +53,19 @@ Release flow:
    manifest build is the next counter value, so a release prepared after
    `v5.6.0-beta.7` gets the `5.6.0.8` manifest.
    The `rollout-percentage` input sets the Chrome Web Store release-channel
-   rollout: an integer from 1 to 100, 1 by default.
+   rollout: an integer from 1 to 100, 1 by default. The `store-cws`,
+   `store-amo` and `store-edge` boolean inputs select the stores; all three
+   default to `true`. See [Store selection](#store-selection).
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
-   `Chrome Web Store rollout: N%` line in the PR body before merging.
+   `Chrome Web Store rollout: N%` line in the PR body before merging. To
+   exclude a store, edit the three store marker lines in the PR body before
+   merging; keep all three lines exactly as written.
 3. `publish-release.yml` builds the main artifacts and creates the tag after
    the build and before the QA/team-lead approval. The private GitHub Release
-   is created after approval. The deploy jobs run after the two approvals
-   described below:
+   is created after approval. It reads the store selection from the merged PR
+   body, skips excluded and already submitted stores, and runs the pending
+   store jobs only. The deploy jobs run after the two approvals described
+   below:
    - beta: static.adtidy.org (chromium CRX/ZIP + Edge MV3 + Firefox
      XPI/update.json), Chrome Web Store MV3, Firefox AMO beta, Firefox
      standalone signing, and the GitHub Release draft (public repo, marked as
@@ -77,7 +87,8 @@ Release flow:
      Developer Dashboard. If it is not the expected one, cancel the review and
      submit the version again from the dashboard. Raise a published
      percentage toward 100 in the Developer Dashboard.
-4. Slack notifications go to `#adguard-extension-vcs`.
+4. Slack notifications go to `#adguard-extension-vcs`. The release summary
+   reports only selected stores; see [Store selection](#store-selection).
 5. After the workflow completes, review the notes and assets in the
    `AdguardTeam/AdguardBrowserExtension` GitHub Release draft and publish it
    manually. Both channels stay in draft until this step; attaching signed
@@ -196,8 +207,10 @@ They are removed separately, once nothing references them.
 
 `publish-release.yml` resolves the version from the first full 4-component
 CHANGELOG heading (`## [M.m.p.BUILD[-beta]] - YYYY-MM-DD`) and verifies it
-matches `package.json`. It builds the main channel artifacts through the
-existing Docker stages before it creates the semver tag. The workflow follows
+matches `package.json`. A retry on an existing tag reads the version from
+`CHANGELOG.md` and `package.json` at that tag; `prepare-release.ts` is never
+run again. The workflow builds the main channel artifacts through the existing
+Docker stages before it creates the semver tag. The workflow follows
 `tag after build, never move a tag`: after the `build` job succeeds, the `tag`
 job calls
 `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master`.
@@ -217,17 +230,21 @@ this check. If a run fails before the tag exists (for example in
 that run. If a fresh run is needed instead, dispatch on `master`,
 `stable/vX.Y`, or `release/vX.Y` while one of them points to the release
 commit; bump the patch version and release again if none does. For a manual
-retry with an existing tag, dispatch on the tag and repeat the rollout
-percentage in the `rollout-percentage` input: a dispatch has no release PR
-body, so an empty input gives the default 1%.
-A ref that predates `tools/release/resolve-rollout.ts` cannot read the
-input: such a dispatch warns and submits the release at 1%. Retry a tag cut
-before the current `publish-release.yml` with the workflow from that tag
-(**Use workflow from** in the dispatch dialog): the run checks out the tag's
-own `tools/ci/stage-deploy-artifacts.sh`, which may not stage every path the
-newer workflow uploads, and a failed upload skips tagging and deployment.
-A new commit requires a new tag or a new patch release; the existing tag is
-never moved.
+retry with an existing tag, use the tag in **Use workflow from** and either
+repeat it in the `ref` input or leave that input empty, repeat the rollout
+percentage in the `rollout-percentage` input, and select the stores with
+`store-cws`, `store-amo` and `store-edge`: a dispatch has no release PR body,
+so an empty rollout input gives the default 1%. A ref that predates
+`tools/release/resolve-rollout.ts` cannot read the input: such a dispatch
+warns and submits the release at 1%. The store selection step has no fallback
+for an older ref: a ref that predates `tools/release/resolve-store-selection.ts`
+fails in `resolve-version` before `preflight`, `build` and the approvals.
+Retry a tag cut before the current `publish-release.yml` with the workflow
+from that tag (**Use workflow from** in the dispatch dialog): the run checks
+out the tag's own `tools/ci/stage-deploy-artifacts.sh`, which may not stage
+every path the newer workflow uploads, and a failed upload skips tagging and
+deployment. A new commit requires a new tag or a new patch release; the
+existing tag is never moved.
 
 - Beta tags (`v5.6.0-beta.7`) build the signed CRX (cert delivered as the
   `CHROME_CERT` BuildKit secret from Vault, never written to the workspace or an
@@ -242,6 +259,174 @@ never moved.
   `deploy-to-static.yml`, `deploy-to-chrome-web-store.yml`,
   `deploy-to-firefox-addons.yml`, `deploy-to-edge-addons.yml`,
   `create-gh-release.yml`.
+
+## Store selection
+
+`prepare-release.yml` and `publish-release.yml` each accept three optional
+boolean inputs with `default: true`: `store-cws`, `store-amo` and `store-edge`.
+A value of `true` includes the store and a value of `false` excludes it. Edge
+has no beta channel: on beta it is always excluded.
+
+`prepare-release.yml` writes the selection to the release-bump PR body as three
+mandatory task-list lines preceded by the `<!-- adguard-store-selection -->` HTML
+comment: `- [x] CWS`, `- [x] AMO` and `- [x] Edge`, or their `[ ]` variants.
+Change `[x]` to `[ ]` in the PR body before merge to exclude a store. All three
+lines are always written; for a beta, Edge is `- [ ] Edge`. Removing a line,
+removing all three lines while the sentinel remains, leaving one or two markers,
+duplicating a marker, changing `[x]` to `[X]`, or adding text or wrong spaces to
+a marker is rejected.
+
+`publish-release.yml` resolves the selection as follows:
+
+- a merged release-bump PR uses the PR body; a legacy PR body with neither the
+  sentinel nor store markers selects all stores, and a body with the sentinel
+  but no markers is rejected;
+- a `workflow_dispatch` run uses the three dispatch inputs;
+- three `[ ]` markers are a valid empty selection; a partial set of marker
+  lines is rejected;
+- Edge is disabled on beta regardless of the source.
+
+The `resolve-version` job exposes the `stores` step outputs as job outputs:
+
+- `selected` — the resolved selection;
+- `submitted` — selected stores already submitted to the store;
+- `pending` — selected stores that still need a publish job.
+
+Each output is a compact JSON object with keys `cws`, `amo` and `edge`, for
+example `{"cws":true,"amo":false,"edge":true}`.
+
+The `Resolve store selection` step runs
+`pnpm tsx tools/release/resolve-store-selection.ts` in `resolve-version` with
+these environment variables:
+
+- `REF_INPUT`, `TAG`, `CHANNEL` and `PR_BODY`;
+- `STORE_CWS_INPUT`, `STORE_AMO_INPUT` and `STORE_EDGE_INPUT`;
+- `GITHUB_TOKEN`.
+
+The `resolve-version` job has `deployments: read` permission. The resolver uses
+`GITHUB_API_URL` when set (default `https://api.github.com`). It always queries
+GitHub Deployments for the selected store's `environment` with
+`ref=release-bump/<tag>`. When the tag exists, it also queries
+`environment` with `sha=<peeled-tag-commit>`. The peeled commit comes from
+`git rev-parse 'HEAD^{commit}'`; it does not use `github.sha`, which refers to
+the tag object on a tag dispatch. Results from both keys are merged with OR
+semantics. The store environments are:
+
+| Store | Release environment | Beta environment |
+| --- | --- | --- |
+| CWS | `chrome-webstore-release` | `chrome-webstore-beta` |
+| AMO | `firefox-amo-release` | `firefox-amo-beta` |
+| Edge | `edge-addons-release` | none |
+
+Deployment statuses are read from newest to oldest. GitHub has no `cancelled`
+Deployment status; the terminal statuses are `failure`, `error` and `inactive`.
+For each selected supported store:
+
+- a `success` status in any attempt or key means `submitted: true`,
+  `pending: false`; a later terminal status does not change it;
+- without a `success`, a terminal status newer than an `in_progress` status of
+  the same Deployment makes the state unknown: the resolver fails before
+  forming outputs, the run stops before approvals, and a retry is forbidden;
+- without a `success` or terminal sequence, an active `in_progress` status (an
+  `in_progress` without a newer terminal status of the same Deployment) means
+  `submitted: false`, `pending: false` and no resolver error;
+- otherwise `submitted: false`, `pending: true`. This includes an empty
+  Deployment list, `waiting`, `pending` or `queued` before the job starts, and
+  a terminal status without a preceding `in_progress` in the same Deployment
+  and without an active `in_progress` in another Deployment.
+
+There is no override for an unknown failure state. Manual recovery is the only
+recovery for a rejected or cancelled store submission and for an unknown state.
+Dispatch a retry only for a terminal status without a preceding `in_progress`,
+after checking the store dashboard and the Deployment state. For an unknown
+state after `in_progress`, recover manually and do not retry that tag. Check
+the release with `verify-cws`, check AMO manually, and review the Edge draft
+in Edge Partner Center. Manual Opera upload is unchanged.
+
+The five store jobs (`publish-cws-mv3-beta`, `publish-cws-mv3-release`,
+`publish-amo-beta`, `publish-amo-release`, `publish-edge-release`) have a
+job-level `if` with the channel and the matching `pending` flag. An excluded or
+submitted store is skipped before its environment approval and creates no new
+Deployment. Their `tag` and `approve-release` dependencies, environments and
+artifact inputs are unchanged.
+
+Slack notifications go to `#adguard-extension-vcs` through the shared alert
+action. The release summary shows only selected stores with channel-specific
+labels (`cws-mv3-beta`, `cws-mv3-release`, `amo-beta`, `amo-release`, `edge`).
+A selected submitted store renders `already completed`; a selected pending
+store renders the corresponding store-job result. An empty selection renders
+`stores: none selected`. `CWS beta waits for a manual publish` appears only for
+a pending CWS beta, and `CWS release waits for a manual publish at {0}%` only
+for a pending CWS release with a resolved rollout output. Unselected stores are
+omitted, and the live CWS store status is requested and shown only when CWS is
+selected. On failure the shared alert action lists the failed jobs: an
+excluded or submitted store job does not run, so it does not appear, while a
+failed pending store job is kept in the failed jobs list. No `already completed`
+text appears in a failure alert.
+
+`publish-release-${{ github.repository }}` allows one active and one pending
+run. Finish or cancel the active run before a retry. A third dispatch displaces
+the second pending run; check the Actions queue before dispatching a retry.
+The concurrency group prevents two store submissions from running in parallel.
+
+### Workflow-run verification
+
+Record the run URL and the observed result for each scenario when the scenario
+occurs. Do not close the checklist from the workflow configuration alone.
+Check rare scenarios during normal releases when they naturally occur; do not
+create store submissions only to fill the checklist. Observed results are
+required for the first tag dispatch and for a partial retry.
+
+- [ ] **Normal prepare** — run `prepare-release.yml` with all three store
+  inputs at their defaults and with one store set to `false`. Check the three
+  inputs, the defaults, and the exact PR marker lines. For a beta, check
+  `- [ ] Edge`. Run: `______` Observed: `______`
+- [ ] **Normal publish** — run `publish-release.yml` from a merged
+  release-bump PR. Check the three dispatch inputs and the `stores` step outputs
+  at the `resolve-version` job level. Check the resolver context and the CWS,
+  AMO and Edge selection for the channel. Run: `______` Observed: `______`
+- [ ] **Store gates** — check the channel and `pending` condition on all five
+  store jobs. Confirm that `tag`, `approve-release` and the existing artifact
+  dependencies are preserved. Confirm that an excluded or submitted store is
+  skipped before its environment approval and creates no new Deployment.
+  Run: `______` Observed: `______`
+- [ ] **Success notification** — check that only selected stores appear, that a
+  submitted store says `already completed`, and that a pending store shows its
+  job result. Check that the rollout text appears only for a pending CWS of the
+  matching channel and only when the rollout output exists. Run: `______`
+  Observed: `______`
+- [ ] **Failure notification** — for an ordinary failure, check that only
+  selected pending store jobs and the other failed jobs appear, that the failed
+  store result is kept, and that no unselected or submitted store and no
+  `already completed` text appears. Check the non-store result fields.
+  Run: `______` Observed: `______`
+- [ ] **Empty selection** — check `stores: none selected`, no store jobs and
+  no new Deployments, while the shared approvals and static deploys still run.
+  Run: `______` Observed: `______`
+- [ ] **Partial retry** — record the observed maps of completed and remaining
+  stores. Only remaining stores have `pending: true`. Compare the tag and the
+  4-component build with the first run. Confirm that `prepare-release.ts` does
+  not run and completed stores are not submitted again. Check `already
+  completed` for completed stores and job results for remaining stores.
+  Run: `______` Observed: `______`
+- [ ] **First tag dispatch** — record the observed resolver logs and the
+  response of `gh api repos/AdGuardSoftwareLimited/browser-extension/deployments`.
+  Check `environment`, `ref`, `sha`, `statuses[]` and the peeled HEAD. If they
+  differ, stop the approvals and fix the resolver before continuing.
+  Run: `______` Observed: `______`
+- [ ] **Old ref** — check that the run fails without
+  `tools/release/resolve-store-selection.ts` before `preflight`, `build` and
+  the approvals. There is no fallback. Run: `______` Observed: `______`
+- [ ] **Existing lightweight tag** — check that the direct SHA matches
+  `HEAD^{commit}` and the tag is kept. Run: `______` Observed: `______`
+- [ ] **Existing annotated tag** — check that the peeled SHA matches
+  `HEAD^{commit}` and the tag is kept. Run: `______` Observed: `______`
+- [ ] **Tag on another commit** — check that the run fails and does not move
+  the tag. Run: `______` Observed: `______`
+- [ ] **Release preview** — check that `show-release-contents` is unchanged and
+  shows only artifact data and release notes. Confirm that it contains no
+  `selected`, `submitted` or `pending` output and no Deployment state.
+  Run: `______` Observed: `______`
 
 ## Artifact naming and compatibility
 
@@ -373,7 +558,8 @@ variants are noted.
    the `release-bump/*` PR. If a stable branch has a higher counter, enter a
    build override greater than the highest counter on both branches and use it
    as the beta suffix. Set `rollout-percentage` to the Chrome Web Store
-   release-channel rollout (1 to 100, default `1`).
+   release-channel rollout (1 to 100, default `1`) and choose the stores with
+   `store-cws`, `store-amo` and `store-edge` (default `true`).
 
 7. **Merge the `release-bump/*` PR.** `publish-release.yml` takes over: it
    builds the main artifacts, tags the merge commit, and waits for the release
@@ -408,11 +594,13 @@ variants are noted.
   CHANGELOG heading does not match `package.json`. Fix the mismatch (or run
   `prepare-release.yml` again) before any deploy happens — the workflow refuses
   to publish an inconsistent version.
-- **Store upload rejected as a duplicate version.** The shared store workflows
-  reject duplicate versions on re-run. Re-runs of `publish-release.yml` keep the
-  existing tag (it points to the same release commit) and rely on the documented
-  idempotency of the deployer. If a store still rejects a duplicate, publish
-  manually via the store dashboard.
+- **Store upload rejected as a duplicate version.** Re-runs of
+  `publish-release.yml` keep the existing tag (it points to the same release
+  commit) and skip stores with a successful Deployment status
+  (`submitted: true`, `pending: false`); only pending stores run, and they rely
+  on the documented idempotency of the deployer. For a duplicate rejection or
+  an unknown deployment state, follow the recovery guidance in
+  [Store selection](#store-selection).
 - **A deploy job does not wait for approval.** The GitHub environments must
   exist with the exact names the workflow resolves, otherwise GitHub silently
   auto-creates the missing environment without approval gates.

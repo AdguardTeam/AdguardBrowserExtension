@@ -36,6 +36,28 @@ on:
           PR body, so pass the value again to retry a release.
         required: false
         type: string
+      store-cws:
+        description: >-
+          Include the Chrome Web Store publish. A dispatch uses these inputs;
+          a merged release-bump PR uses its store marker lines.
+        required: false
+        type: boolean
+        default: true
+      store-amo:
+        description: >-
+          Include the Firefox AMO publish. A dispatch uses these inputs; a
+          merged release-bump PR uses its store marker lines.
+        required: false
+        type: boolean
+        default: true
+      store-edge:
+        description: >-
+          Include the Edge Add-ons publish. A dispatch uses these inputs; a
+          merged release-bump PR uses its store marker lines. Edge is always
+          excluded on beta.
+        required: false
+        type: boolean
+        default: true
 
 # Serialize all publishes for this repo: two release-bump PRs merged close
 # together (or a merged PR racing a manual dispatch) would otherwise run in
@@ -70,12 +92,16 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      deployments: read   # resolve store selection from GitHub Deployments
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
       tag: ${{ steps.resolve.outputs.tag }}
       channel: ${{ steps.resolve.outputs.channel }}
       notes: ${{ steps.resolve.outputs.notes }}
       cws-rollout-percentage: ${{ steps.rollout.outputs.rollout-percentage }}
+      selected: ${{ steps.stores.outputs.selected }}
+      submitted: ${{ steps.stores.outputs.submitted }}
+      pending: ${{ steps.stores.outputs.pending }}
     steps:
       - name: Resolve and validate publish ref
         id: ref
@@ -186,6 +212,26 @@ jobs:
           else
             echo 'rollout-percentage=' >> "$GITHUB_OUTPUT"
           fi
+
+      # Resolves the selected stores and checks GitHub Deployments for the
+      # release-bump branch ref and, when the tag exists, the peeled release
+      # commit. Appends selected=, submitted= and pending= JSON outputs to
+      # $GITHUB_OUTPUT. No fallback for a ref that predates this script: an
+      # older ref fails before preflight, build and approvals.
+      - name: Resolve store selection
+        id: stores
+        env:
+          REF_INPUT: ${{ inputs.ref }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          CHANNEL: ${{ steps.resolve.outputs.channel }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          STORE_CWS_INPUT: ${{ inputs.store-cws }}
+          STORE_AMO_INPUT: ${{ inputs.store-amo }}
+          STORE_EDGE_INPUT: ${{ inputs.store-edge }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pnpm tsx tools/release/resolve-store-selection.ts
 
   # Restores the Bamboo "Size and locales check": bundle-size and translation
   # validation gate every release before any build/upload happens. An oversize
@@ -699,7 +745,7 @@ jobs:
   publish-cws-mv3-beta:
     name: Publish MV3 beta to Chrome Web Store
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'beta'
+    if: needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.pending).cws
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-chrome-web-store.yml@master
     with:
       team: extensions
@@ -719,7 +765,7 @@ jobs:
   publish-cws-mv3-release:
     name: Publish MV3 release to Chrome Web Store
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).cws
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-chrome-web-store.yml@master
     with:
       team: extensions
@@ -742,7 +788,7 @@ jobs:
   publish-amo-release:
     name: Publish release to Firefox AMO
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).amo
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-firefox-addons.yml@master
     with:
       team: extensions
@@ -761,7 +807,7 @@ jobs:
   publish-amo-beta:
     name: Publish beta to Firefox AMO
     needs: [resolve-version, tag, build-firefox-amo-beta, approve-release]
-    if: needs.resolve-version.outputs.channel == 'beta'
+    if: needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.pending).amo
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-firefox-addons.yml@master
     with:
       team: extensions
@@ -780,7 +826,7 @@ jobs:
   publish-edge-release:
     name: Upload release draft to Edge Add-ons
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).edge
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-edge-addons.yml@master
     with:
       team: extensions
@@ -922,7 +968,7 @@ jobs:
 
       - name: Fetch Chrome Web Store credentials from Vault
         id: vault
-        if: steps.decide.outputs.summary == 'true'
+        if: steps.decide.outputs.summary == 'true' && fromJSON(needs.resolve-version.outputs.selected || '{}').cws
         continue-on-error: true
         uses: hashicorp/vault-action@v4
         with:
@@ -938,7 +984,7 @@ jobs:
 
       - name: Fetch CWS status
         id: cws-status
-        if: steps.decide.outputs.summary == 'true'
+        if: steps.decide.outputs.summary == 'true' && fromJSON(needs.resolve-version.outputs.selected || '{}').cws
         continue-on-error: true
         env:
           CHROME_CLIENT_ID: ${{ steps.vault.outputs.CHROME_CLIENT_ID }}
@@ -984,8 +1030,24 @@ jobs:
           treat_cancelled: alert
           message: |
             Release: ${{ needs.resolve-version.outputs.tag }} (${{ needs.resolve-version.outputs.channel }})
-            Rollout: ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('{0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}
+            Static: deployed to static.adtidy.org
             GitHub Releases: <${{ needs.gh-release.outputs.release-url }}|private> | <${{ needs.create-release.outputs.release-url }}|public draft>
-            CWS: ${{ steps.cws-status.outputs.cws-status || 'unavailable' }}
-            AMO: ${{ (needs.publish-amo-release.result == 'success' || needs.publish-amo-beta.result == 'success') && 'success' || 'skipped' }}
-            Edge: ${{ needs.publish-edge-release.result }}
+            ${{ (!fromJSON(needs.resolve-version.outputs.selected || '{}').cws && !fromJSON(needs.resolve-version.outputs.selected || '{}').amo && !fromJSON(needs.resolve-version.outputs.selected || '{}').edge) && 'stores: none selected' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && 'cws-mv3-beta: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && 'cws-mv3-release: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && format('cws-mv3-beta: {0}', needs.publish-cws-mv3-beta.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'release' && format('cws-mv3-release: {0}', needs.publish-cws-mv3-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'release' && needs.resolve-version.outputs.cws-rollout-percentage != '' && format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && !fromJSON(needs.resolve-version.outputs.pending || '{}').cws && 'cws-mv3-beta: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && !fromJSON(needs.resolve-version.outputs.pending || '{}').cws && 'cws-mv3-release: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && format('CWS: {0}', steps.cws-status.outputs.cws-status || 'unavailable') || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && 'amo-beta: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && 'amo-release: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && fromJSON(needs.resolve-version.outputs.pending || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && format('amo-beta: {0}', needs.publish-amo-beta.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && fromJSON(needs.resolve-version.outputs.pending || '{}').amo && needs.resolve-version.outputs.channel == 'release' && format('amo-release: {0}', needs.publish-amo-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && !fromJSON(needs.resolve-version.outputs.pending || '{}').amo && 'amo-beta: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && !fromJSON(needs.resolve-version.outputs.pending || '{}').amo && 'amo-release: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').edge && 'edge: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && fromJSON(needs.resolve-version.outputs.pending || '{}').edge && needs.resolve-version.outputs.channel == 'release' && format('edge: {0}', needs.publish-edge-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').edge && !fromJSON(needs.resolve-version.outputs.pending || '{}').edge && 'edge: in progress' || '' }}

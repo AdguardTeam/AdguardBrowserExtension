@@ -69,3 +69,17 @@ export const listTags = (repoRoot: string): string[] => {
 
     return parseTagList(result.stdout);
 };
+
+/**
+ * Checks whether a tag exists on the origin remote.
+ *
+ * @param repoRoot Repository root to run git in.
+ * @param tag Semver tag to check.
+ *
+ * @returns True when the remote tag exists.
+ *
+ * @throws Error when the remote tag list cannot be read.
+ */
+export const remoteTagExists = (repoRoot: string, tag: string): boolean => (
+    listTags(repoRoot).includes(tag)
+);

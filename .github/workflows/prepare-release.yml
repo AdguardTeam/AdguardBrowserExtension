@@ -1,11 +1,12 @@
 name: Prepare release
 
-# The run list shows the requested tag, build and rollout percentage together
-# with the workflow name. `github.workflow` repeats the `name` value from one
-# place, so a rename of the workflow also updates the run name. Both optional
-# inputs can be left empty: `build` shows `auto` and the rollout shows `1`,
-# matching what the job does with an empty value.
-run-name: "${{ github.workflow }} ${{ inputs.tag }} build ${{ inputs.build || 'auto' }}, rollout percentage ${{ inputs.rollout-percentage || '1' }}%"
+# The run list shows the requested tag, build, rollout percentage and store
+# inputs together with the workflow name. `github.workflow` repeats the `name`
+# value from one place, so a rename of the workflow also updates the run name.
+# The optional `build` and rollout inputs can be left empty: `build` shows
+# `auto` and the rollout shows `1`, matching what the job does with an empty
+# value.
+run-name: "${{ github.workflow }} ${{ inputs.tag }} build ${{ inputs.build || 'auto' }}, rollout percentage ${{ inputs.rollout-percentage || '1' }}%, stores CWS=${{ inputs.store-cws }} AMO=${{ inputs.store-amo }} Edge=${{ inputs.store-edge }}"
 
 # Opens a release-bump PR that sets package.json to the requested version and
 # finalizes CHANGELOG.md. After the PR is merged, publish-release.yml takes
@@ -44,6 +45,28 @@ on:
         required: false
         type: string
         default: '1'
+      store-cws:
+        description: >-
+          Include the Chrome Web Store publish in the release. The release-bump
+          PR body carries the selection and can be edited before merge.
+        required: false
+        type: boolean
+        default: true
+      store-amo:
+        description: >-
+          Include the Firefox AMO publish in the release. The release-bump PR
+          body carries the selection and can be edited before merge.
+        required: false
+        type: boolean
+        default: true
+      store-edge:
+        description: >-
+          Include the Edge Add-ons publish in the release. The release-bump PR
+          body carries the selection and can be edited before merge. Edge is
+          always excluded on beta.
+        required: false
+        type: boolean
+        default: true
 
 # `contents: write` — push the release-bump branch
 # `id-token: write` — Octopass OIDC for PR creation and protected-push
@@ -109,6 +132,9 @@ jobs:
           TAG: ${{ inputs.tag }}
           BUILD: ${{ inputs.build }}
           ROLLOUT: ${{ inputs.rollout-percentage }}
+          STORE_CWS_INPUT: ${{ inputs.store-cws }}
+          STORE_AMO_INPUT: ${{ inputs.store-amo }}
+          STORE_EDGE_INPUT: ${{ inputs.store-edge }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -173,5 +199,8 @@ jobs:
 
             ${{ steps.bump.outputs.rollout-marker }}
             (release channel only. The version waits for a manual publish after review and starts at this percentage. Edit the line above before merge to change it)
+
+            ${{ steps.bump.outputs.store-selection }}
+            (Stores to publish. Keep all three lines exactly as written; change [x] to [ ] to exclude a store before merge. Partial, duplicate or malformed store lines are rejected. Edge is always excluded on beta.)
           head: 'release-bump/${{ inputs.tag }}'
           base: master

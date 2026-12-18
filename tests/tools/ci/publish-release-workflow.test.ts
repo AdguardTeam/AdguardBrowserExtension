@@ -467,7 +467,10 @@ const getJobIf = (workflow: string, jobId: string): string | undefined => {
 const CHANNEL_CONDITION_RE = /^needs\.resolve-version\.outputs\.channel == '(beta|release)'$/;
 
 /**
- * Release channels a static deploy job can run on.
+ * Release channels a job can run on.
+ *
+ * A store publish job adds a pending store clause to the channel condition;
+ * the leading channel check still selects the channel.
  *
  * @param workflow Workflow YAML source.
  * @param jobId Job id to look up.
@@ -476,7 +479,15 @@ const CHANNEL_CONDITION_RE = /^needs\.resolve-version\.outputs\.channel == '(bet
  */
 const getJobChannels = (workflow: string, jobId: string): string[] => {
     const condition = getJobIf(workflow, jobId);
-    const channel = condition === undefined ? undefined : CHANNEL_CONDITION_RE.exec(condition)?.[1];
+    if (condition === undefined) {
+        return ['beta', 'release'];
+    }
+
+    const storeGate = new RegExp(
+        '^needs\\.resolve-version\\.outputs\\.channel == \'(beta|release)\''
+        + ' && fromJSON\\(needs\\.resolve-version\\.outputs\\.pending\\)\\.(?:cws|amo|edge)$',
+    ).exec(condition);
+    const channel = CHANNEL_CONDITION_RE.exec(condition)?.[1] ?? storeGate?.[1];
 
     return channel === undefined ? ['beta', 'release'] : [channel];
 };
