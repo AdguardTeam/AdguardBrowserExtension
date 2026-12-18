@@ -84,20 +84,20 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "d64b4dac3a9d8fa9ed65b3d8c658a01f" due to: ' + e);
         }
     },
-    "(function(){if(window.__pkbDecoy)return;window.__pkbDecoy=1;var A='article.story';function c(a){try{if(a.dataset.authorId==='9'&&a.dataset.textLength==='2')return!0;if(a.querySelector('.story__placeholder,.ya-advert-2,[id^=adfox]'))return!0;if(a.querySelector(':scope > .story__main > header.story__content-wrapper'))return!0;if(!a.querySelector('a[href],img,video,iframe')&&!(a.innerText||'').trim())return!0}catch(e){}return!1}function d(l){var p=l.split('.'),n=p[0],t='',i,v;if(p.length<2)return'';if(n&&(/[^A-Za-z0-9]/.test(n)||!/[A-Za-z]/.test(n.charAt(0))))return'';for(i=1;i<p.length;i++){v=p[i];if(!v||/[^A-Za-z0-9_-]/.test(v))return'';if(!t)t=v;else if(t!==v)return''}if(p.length===2&&n)return'';return t}function g(l){var p=l.split('.'),n=p[0],t='',i,v;if(p.length<3)return'';if(n&&(/[^A-Za-z0-9]/.test(n)||!/[A-Za-z]/.test(n.charAt(0))))return'';for(i=1;i<p.length;i++){v=p[i];if(!v||/[^A-Za-z0-9_-]/.test(v))return'';if(!t)t=v;else if(t!==v)return''}return t}function h(){var a=[],b=[],i,j,r,s,u,l,t;for(i=0;i<document.styleSheets.length;i++){try{r=document.styleSheets[i].cssRules}catch(e){continue}if(!r)continue;for(j=0;j<r.length;j++){s=r[j];u=s.style;l=s.selectorText||'';if(!u||!l)continue;t=d(l);if(!t)continue;if(/min-height: *calc[(][0-9]+px[)]/.test(s.cssText))b.push(t);if(/all: *unset/.test(s.cssText)&&/display: *block/.test(s.cssText))a.push(t)}}return{a:a,b:b}}var C=null;function w(){var x=h();if(x.a.length||x.b.length)C=x;var o=C||x;o.b.forEach(function(n){document.querySelectorAll('.'+n).forEach(function(e){e.classList.remove(n)})});o.a.forEach(function(n){document.querySelectorAll('.'+n).forEach(function(e){var t=e.closest(A);if(t&&c(t))t.remove();else e.remove()})});document.querySelectorAll(A).forEach(function(e){if(c(e))e.remove()});document.querySelectorAll('header.story__header').forEach(function(e){if(!e.querySelector('a')){var t=e.closest(A);if(t&&c(t))t.remove();else e.remove()}});var B='header.story__header,div.story,div.story__user,div.story__content,div.story__content-wrapper';['.c-page-story__bf-comments','.page-story__wrapper'].forEach(function(sel){document.querySelectorAll(sel).forEach(function(p){Array.prototype.slice.call(p.children).forEach(function(e){if(!e.matches(B))return;if(e.querySelector('a[href],img,video,iframe'))return;if((e.textContent||'').trim())return;e.remove()})})});document.querySelectorAll('.sidebar__inner > .sidebar-block').forEach(function(e){var st=e.getAttribute('style')||'';if(st.indexOf('grid-area')<0&&!e.classList.contains('sidebar-block_placeholder'))return;if(e.querySelector('a[href],img,svg,button,input,video,.sidebar-block__content,.sidebar-block__header'))return;if((e.textContent||'').trim())return;e.remove()});document.querySelectorAll('style').forEach(function(e){var t=e.textContent||'',bad=/a-blink-light|grid-template-areas|all: *unset|min-height: *calc[(][0-9]+px[)]/.test(t),rs,i;if(!bad&&e.sheet){try{rs=e.sheet.cssRules;for(i=0;i<rs.length;i++){if(g(rs[i].selectorText||'')&&/min-height/.test(rs[i].cssText||'')){bad=1;break}}}catch(x){}}if(bad)e.remove()});document.querySelectorAll('.sidebar__inner *').forEach(function(e){if(e.style&&e.style.gridArea)e.style.removeProperty('grid-area')})}var T;function q(){clearTimeout(T);T=setTimeout(w,50)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',q);new MutationObserver(q).observe(document.documentElement,{childList:!0,subtree:!0});q()})()": () => {
+    "(function(){if(window.__pkbDecoy===2)return;window.__pkbDecoy=2;var A='article.story';function c(a){try{if(a.dataset.authorId==='9'&&a.dataset.textLength==='2')return!0;if(a.querySelector('.story__placeholder,.ya-advert-2,[id^=adfox]'))return!0;if(a.querySelector(':scope > .story__main > header.story__content-wrapper'))return!0;if(!a.querySelector('a[href],img,video,iframe')&&!(a.innerText||'').trim())return!0}catch(e){}return!1}function d(l){var p=l.split('.'),n=p[0],t='',i,v;if(p.length<2)return'';if(n&&(/[^A-Za-z0-9]/.test(n)||!/[A-Za-z]/.test(n.charAt(0))))return'';for(i=1;i<p.length;i++){v=p[i];if(!v||/[^A-Za-z0-9_-]/.test(v))return'';if(!t)t=v;else if(t!==v)return''}if(p.length===2&&n)return'';return t}function g(l){var p=l.split('.'),n=p[0],t='',i,v;if(p.length<3)return'';if(n&&(/[^A-Za-z0-9]/.test(n)||!/[A-Za-z]/.test(n.charAt(0))))return'';for(i=1;i<p.length;i++){v=p[i];if(!v||/[^A-Za-z0-9_-]/.test(v))return'';if(!t)t=v;else if(t!==v)return''}return t}function h(){var a=[],b=[],i,j,r,s,u,l,t,cs;for(i=0;i<document.styleSheets.length;i++){try{r=document.styleSheets[i].cssRules}catch(e){continue}if(!r)continue;for(j=0;j<r.length;j++){s=r[j];u=s.style;l=s.selectorText||'';if(!u||!l)continue;t=d(l);if(!t)continue;cs=s.cssText||'';if(/min-height: *calc[(][0-9]+px[)]/.test(cs))b.push(t);if(/display: *block/.test(cs)&&(/all: *unset/.test(cs)||cs.split('unset').length>20))a.push(t)}}return{a:a,b:b}}var C=null;function u(b){var m=b.querySelectorAll('a[href],img,svg,video,iframe,audio,picture,canvas,object,embed,button,input,select,textarea,form'),i;for(i=0;i<m.length;i++){if(!m[i].closest('[hidden]'))return!0}var w=document.createTreeWalker(b,4,null,!1),n,p;while((n=w.nextNode())){if((n.nodeValue||'').trim()){p=n.parentNode;if(p&&['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].indexOf(p.nodeName)<0&&!(p.closest&&p.closest('[hidden]')))return!0}}return!1}function w(){var x=h();if(x.a.length||x.b.length)C=x;var o=C||x;o.b.forEach(function(n){document.querySelectorAll('.'+n).forEach(function(e){e.classList.remove(n)})});o.a.forEach(function(n){document.querySelectorAll('.'+n).forEach(function(e){var t=e.closest(A);if(t&&c(t))t.remove();else e.remove()})});document.querySelectorAll(A).forEach(function(e){if(c(e))e.remove()});document.querySelectorAll('header.story__header').forEach(function(e){if(!e.querySelector('a')){var t=e.closest(A);if(t&&c(t))t.remove();else e.remove()}});var B='header.story__header,div.story,div.story__user,div.story__content,div.story__content-wrapper';['.c-page-story__bf-comments','.page-story__wrapper'].forEach(function(sel){document.querySelectorAll(sel).forEach(function(p){Array.prototype.slice.call(p.children).forEach(function(e){if(!e.matches(B))return;if(e.querySelector('a[href],img,video,iframe'))return;if((e.textContent||'').trim())return;e.remove()})})});document.querySelectorAll('.sidebar__inner > .sidebar-block').forEach(function(e){if(u(e))return;e.remove()});document.querySelectorAll('style').forEach(function(e){var t=e.textContent||'',bad=/a-blink-light|grid-template-areas|all: *unset|min-height: *calc[(][0-9]+px[)]/.test(t),rs,i;if(!bad&&e.sheet){try{rs=e.sheet.cssRules;for(i=0;i<rs.length;i++){if(g(rs[i].selectorText||'')&&/min-height/.test(rs[i].cssText||'')){bad=1;break}}}catch(x){}}if(bad)e.remove()});document.querySelectorAll('.sidebar__inner *').forEach(function(e){if(e.style&&e.style.gridArea)e.style.removeProperty('grid-area')})}var T;function q(){clearTimeout(T);T=setTimeout(w,50)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',q);new MutationObserver(q).observe(document.documentElement,{childList:!0,subtree:!0});q()})()": () => {
         try {
             const e = "done";
-            if (Window.prototype.toString.bd21cf0912694fd7d85aa01f12382298 === e) return;
+            if (Window.prototype.toString["5ad36c1a0b1bbaeda6e4560a10b812e9"] === e) return;
             !function() {
-                if (!window.__pkbDecoy) {
-                    window.__pkbDecoy = 1;
+                if (2 !== window.__pkbDecoy) {
+                    window.__pkbDecoy = 2;
                     var e, t = "article.story", r = null;
-                    "loading" === document.readyState && document.addEventListener("DOMContentLoaded", a);
-                    new MutationObserver(a).observe(document.documentElement, {
+                    "loading" === document.readyState && document.addEventListener("DOMContentLoaded", i);
+                    new MutationObserver(i).observe(document.documentElement, {
                         childList: !0,
                         subtree: !0
                     });
-                    a();
+                    i();
                 }
                 function o(e) {
                     try {
@@ -109,32 +109,32 @@ export const localScriptRules = {
                     return !1;
                 }
                 function n(e) {
-                    var t, r, o = e.split("."), n = o[0], c = "";
+                    var t, r, o = e.split("."), n = o[0], a = "";
                     if (o.length < 2) return "";
                     if (n && (/[^A-Za-z0-9]/.test(n) || !/[A-Za-z]/.test(n.charAt(0)))) return "";
                     for (t = 1; t < o.length; t++) {
                         if (!(r = o[t]) || /[^A-Za-z0-9_-]/.test(r)) return "";
-                        if (c) {
-                            if (c !== r) return "";
-                        } else c = r;
+                        if (a) {
+                            if (a !== r) return "";
+                        } else a = r;
                     }
-                    return 2 === o.length && n ? "" : c;
+                    return 2 === o.length && n ? "" : a;
                 }
-                function c(e) {
-                    var t, r, o = e.split("."), n = o[0], c = "";
+                function a(e) {
+                    var t, r, o = e.split("."), n = o[0], a = "";
                     if (o.length < 3) return "";
                     if (n && (/[^A-Za-z0-9]/.test(n) || !/[A-Za-z]/.test(n.charAt(0)))) return "";
                     for (t = 1; t < o.length; t++) {
                         if (!(r = o[t]) || /[^A-Za-z0-9_-]/.test(r)) return "";
-                        if (c) {
-                            if (c !== r) return "";
-                        } else c = r;
+                        if (a) {
+                            if (a !== r) return "";
+                        } else a = r;
                     }
-                    return c;
+                    return a;
                 }
-                function i() {
+                function c() {
                     var e = function() {
-                        var e, t, r, o, c, i, a, l = [], s = [];
+                        var e, t, r, o, a, c, i, l, u = [], s = [];
                         for (e = 0; e < document.styleSheets.length; e++) {
                             try {
                                 r = document.styleSheets[e].cssRules;
@@ -142,27 +142,28 @@ export const localScriptRules = {
                                 continue;
                             }
                             if (r) for (t = 0; t < r.length; t++) {
-                                c = (o = r[t]).style;
-                                i = o.selectorText || "";
-                                if (c && i && (a = n(i))) {
-                                    /min-height: *calc[(][0-9]+px[)]/.test(o.cssText) && s.push(a);
-                                    /all: *unset/.test(o.cssText) && /display: *block/.test(o.cssText) && l.push(a);
+                                a = (o = r[t]).style;
+                                c = o.selectorText || "";
+                                if (a && c && (i = n(c))) {
+                                    l = o.cssText || "";
+                                    /min-height: *calc[(][0-9]+px[)]/.test(l) && s.push(i);
+                                    /display: *block/.test(l) && (/all: *unset/.test(l) || l.split("unset").length > 20) && u.push(i);
                                 }
                             }
                         }
                         return {
-                            a: l,
+                            a: u,
                             b: s
                         };
                     }();
                     (e.a.length || e.b.length) && (r = e);
-                    var i = r || e;
-                    i.b.forEach((function(e) {
+                    var c = r || e;
+                    c.b.forEach((function(e) {
                         document.querySelectorAll("." + e).forEach((function(t) {
                             t.classList.remove(e);
                         }));
                     }));
-                    i.a.forEach((function(e) {
+                    c.a.forEach((function(e) {
                         document.querySelectorAll("." + e).forEach((function(e) {
                             var r = e.closest(t);
                             r && o(r) ? r.remove() : e.remove();
@@ -185,13 +186,18 @@ export const localScriptRules = {
                         }));
                     }));
                     document.querySelectorAll(".sidebar__inner > .sidebar-block").forEach((function(e) {
-                        (e.getAttribute("style") || "").indexOf("grid-area") < 0 && !e.classList.contains("sidebar-block_placeholder") || e.querySelector("a[href],img,svg,button,input,video,.sidebar-block__content,.sidebar-block__header") || (e.textContent || "").trim() || e.remove();
+                        (function(e) {
+                            var t, r = e.querySelectorAll("a[href],img,svg,video,iframe,audio,picture,canvas,object,embed,button,input,select,textarea,form");
+                            for (t = 0; t < r.length; t++) if (!r[t].closest("[hidden]")) return !0;
+                            for (var o, n, a = document.createTreeWalker(e, 4, null, !1); o = a.nextNode(); ) if ((o.nodeValue || "").trim() && (n = o.parentNode) && [ "SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE" ].indexOf(n.nodeName) < 0 && (!n.closest || !n.closest("[hidden]"))) return !0;
+                            return !1;
+                        })(e) || e.remove();
                     }));
                     document.querySelectorAll("style").forEach((function(e) {
                         var t, r, o = e.textContent || "", n = /a-blink-light|grid-template-areas|all: *unset|min-height: *calc[(][0-9]+px[)]/.test(o);
                         if (!n && e.sheet) try {
                             t = e.sheet.cssRules;
-                            for (r = 0; r < t.length; r++) if (c(t[r].selectorText || "") && /min-height/.test(t[r].cssText || "")) {
+                            for (r = 0; r < t.length; r++) if (a(t[r].selectorText || "") && /min-height/.test(t[r].cssText || "")) {
                                 n = 1;
                                 break;
                             }
@@ -202,19 +208,19 @@ export const localScriptRules = {
                         e.style && e.style.gridArea && e.style.removeProperty("grid-area");
                     }));
                 }
-                function a() {
+                function i() {
                     clearTimeout(e);
-                    e = setTimeout(i, 50);
+                    e = setTimeout(c, 50);
                 }
             }();
-            Object.defineProperty(Window.prototype.toString, "bd21cf0912694fd7d85aa01f12382298", {
+            Object.defineProperty(Window.prototype.toString, "5ad36c1a0b1bbaeda6e4560a10b812e9", {
                 value: e,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
         } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "bd21cf0912694fd7d85aa01f12382298" due to: ' + e);
+            console.error('Error executing AG js rule with uniqueId "5ad36c1a0b1bbaeda6e4560a10b812e9" due to: ' + e);
         }
     },
     "(function() { var isSet = false; Object.defineProperty(window, 'vas', { get: function() { return isSet ? false : undefined; }, set: function() { isSet = false; } }); })();": () => {
@@ -2973,47 +2979,120 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "a6f7ca3b1e376ce3c59eb6bafc932d23" due to: ' + e);
         }
     },
-    '(()=>{try{const f=Object.freeze;Object.freeze=function(o){try{if(o&&typeof o==="object"&&typeof o.now==="function"&&typeof o.wait==="function"&&typeof o.recheck==="function"&&typeof o.proof==="function"){o.now=function(){return false};o.wait=function(cb){if(typeof cb==="function")cb(false)};o.recheck=function(cb){if(typeof cb==="function")cb(false)};o.proof=function(){const l=[];document.querySelectorAll("script[data-spots],script[data-spot],script[data-ad]").forEach(function(el){if(el.src&&l.indexOf(el.src)===-1)l.push(el.src)});return JSON.stringify(l.slice(0,10))};return o}}catch(e){}return f.call(Object,o)}}catch(e){}})();': () => {
+    "(()=>{try{const sel='script[data-spots],script[data-spot],script[data-ad]';const flip=()=>{try{const ks=Object.keys(window).filter(k=>/^__sxf[0-9a-f]{8}$/.test(k));if(ks.length===1){Object.defineProperty(window,ks[0],{value:true,writable:true,enumerable:true,configurable:true});return window[ks[0]]===true}}catch(e){}return false};if(!flip()){let mo=null;try{mo=new MutationObserver(function(){if(flip()&&mo)mo.disconnect()});mo.observe(document,{childList:true,subtree:true})}catch(e){}let n=0;const tm=setInterval(function(){if(flip()||++n>600){clearInterval(tm);try{if(mo)mo.disconnect()}catch(e){}}},10)}const attrs={'data-spots':1,'data-spot':1,'data-ad':1};const nah=Element.prototype.hasAttribute;Element.prototype.hasAttribute=function(n){try{if(this&&this.tagName==='SCRIPT'&&attrs[n])return false}catch(e){}return nah.call(this,n)};let adHost='';const ah=()=>{if(!adHost){try{const t=document.querySelector('script[data-spots],script[data-spot]');if(t&&t.src)adHost=new URL(t.src).host}catch(e){}}return adHost};const isAd=(el)=>{try{if(!el||el.tagName!=='SCRIPT')return false;const src=el.src||'';if(/[?&/](ads?|adsbygoogle|pagead)[./?]/i.test(src))return true;if(el.getAttribute('data-spots')!==null||el.getAttribute('data-spot')!==null||el.getAttribute('data-ad')!==null)return true;const h=ah();if(h&&src.indexOf(h)!==-1)return true}catch(e){}return false};window.addEventListener('error',function(e){try{if(isAd(e.target))e.stopImmediatePropagation()}catch(x){}},true);const ge=Performance.prototype.getEntriesByType;Performance.prototype.getEntriesByType=function(t){let l=[];try{l=ge.call(this,t)}catch(e){}try{if(t==='resource'){const tags=document.querySelectorAll(sel);for(let i=0;i<tags.length;i++){const src=tags[i].src;if(src&&!l.some(function(r){return r&&r.name===src}))l.push({name:src,entryType:'resource',startTime:0,duration:0,initiatorType:'script',transferSize:0,encodedBodySize:0,decodedBodySize:0})}}}catch(e){}return l}}catch(e){}})();": () => {
         try {
-            const e = "done";
-            if (Window.prototype.toString["63e15c6d45b5fe5b1af0fcc30eacee63"] === e) return;
+            const t = "done";
+            if (Window.prototype.toString["0c6f73b80e3bad16465fb23c4d6eb7ff"] === t) return;
             (() => {
                 try {
-                    const e = Object.freeze;
-                    Object.freeze = function(t) {
+                    const t = "script[data-spots],script[data-spot],script[data-ad]", e = () => {
                         try {
-                            if (t && "object" == typeof t && "function" == typeof t.now && "function" == typeof t.wait && "function" == typeof t.recheck && "function" == typeof t.proof) {
-                                t.now = function() {
-                                    return !1;
-                                };
-                                t.wait = function(e) {
-                                    "function" == typeof e && e(!1);
-                                };
-                                t.recheck = function(e) {
-                                    "function" == typeof e && e(!1);
-                                };
-                                t.proof = function() {
-                                    const e = [];
-                                    document.querySelectorAll("script[data-spots],script[data-spot],script[data-ad]").forEach((function(t) {
-                                        t.src && -1 === e.indexOf(t.src) && e.push(t.src);
-                                    }));
-                                    return JSON.stringify(e.slice(0, 10));
-                                };
-                                return t;
+                            const t = Object.keys(window).filter((t => /^__sxf[0-9a-f]{8}$/.test(t)));
+                            if (1 === t.length) {
+                                Object.defineProperty(window, t[0], {
+                                    value: !0,
+                                    writable: !0,
+                                    enumerable: !0,
+                                    configurable: !0
+                                });
+                                return !0 === window[t[0]];
                             }
-                        } catch (e) {}
-                        return e.call(Object, t);
+                        } catch (t) {}
+                        return !1;
                     };
-                } catch (e) {}
+                    if (!e()) {
+                        let t = null;
+                        try {
+                            t = new MutationObserver((function() {
+                                e() && t && t.disconnect();
+                            }));
+                            t.observe(document, {
+                                childList: !0,
+                                subtree: !0
+                            });
+                        } catch (t) {}
+                        let r = 0;
+                        const n = setInterval((function() {
+                            if (e() || ++r > 600) {
+                                clearInterval(n);
+                                try {
+                                    t && t.disconnect();
+                                } catch (t) {}
+                            }
+                        }), 10);
+                    }
+                    const r = {
+                        "data-spots": 1,
+                        "data-spot": 1,
+                        "data-ad": 1
+                    }, n = Element.prototype.hasAttribute;
+                    Element.prototype.hasAttribute = function(t) {
+                        try {
+                            if (this && "SCRIPT" === this.tagName && r[t]) return !1;
+                        } catch (t) {}
+                        return n.call(this, t);
+                    };
+                    let o = "";
+                    const c = () => {
+                        if (!o) try {
+                            const t = document.querySelector("script[data-spots],script[data-spot]");
+                            t && t.src && (o = new URL(t.src).host);
+                        } catch (t) {}
+                        return o;
+                    }, a = t => {
+                        try {
+                            if (!t || "SCRIPT" !== t.tagName) return !1;
+                            const e = t.src || "";
+                            if (/[?&/](ads?|adsbygoogle|pagead)[./?]/i.test(e)) return !0;
+                            if (null !== t.getAttribute("data-spots") || null !== t.getAttribute("data-spot") || null !== t.getAttribute("data-ad")) return !0;
+                            const r = c();
+                            if (r && -1 !== e.indexOf(r)) return !0;
+                        } catch (t) {}
+                        return !1;
+                    };
+                    window.addEventListener("error", (function(t) {
+                        try {
+                            a(t.target) && t.stopImmediatePropagation();
+                        } catch (t) {}
+                    }), !0);
+                    const i = Performance.prototype.getEntriesByType;
+                    Performance.prototype.getEntriesByType = function(e) {
+                        let r = [];
+                        try {
+                            r = i.call(this, e);
+                        } catch (t) {}
+                        try {
+                            if ("resource" === e) {
+                                const e = document.querySelectorAll(t);
+                                for (let t = 0; t < e.length; t++) {
+                                    const n = e[t].src;
+                                    n && !r.some((function(t) {
+                                        return t && t.name === n;
+                                    })) && r.push({
+                                        name: n,
+                                        entryType: "resource",
+                                        startTime: 0,
+                                        duration: 0,
+                                        initiatorType: "script",
+                                        transferSize: 0,
+                                        encodedBodySize: 0,
+                                        decodedBodySize: 0
+                                    });
+                                }
+                            }
+                        } catch (t) {}
+                        return r;
+                    };
+                } catch (t) {}
             })();
-            Object.defineProperty(Window.prototype.toString, "63e15c6d45b5fe5b1af0fcc30eacee63", {
-                value: e,
+            Object.defineProperty(Window.prototype.toString, "0c6f73b80e3bad16465fb23c4d6eb7ff", {
+                value: t,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
-        } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "63e15c6d45b5fe5b1af0fcc30eacee63" due to: ' + e);
+        } catch (t) {
+            console.error('Error executing AG js rule with uniqueId "0c6f73b80e3bad16465fb23c4d6eb7ff" due to: ' + t);
         }
     },
     '(()=>{const t=Function.prototype.toString,e=["ad_banner","adsbygoogle","google_ads_iframe","getComputedStyle","offsetHeight","offsetWidth","clientHeight"],o=t=>t(!1);window.Promise=new Proxy(window.Promise,{construct(n,c,i){try{const n=c[0];if("function"==typeof n){const i=Reflect.apply(t,n,[]);e.every((t=>i.includes(t)))&&(c[0]=o)}}catch{}return Reflect.construct(n,c,i)}})})();': () => {
@@ -8257,6 +8336,251 @@ export const localScriptRules = {
             });
         } catch (e) {
             console.error('Error executing AG js rule with uniqueId "54509270c0f548739cf1d7c18ae3d312" due to: ' + e);
+        }
+    },
+    '(()=>{var t=Object.hasOwn,e=Reflect.apply,n=Math.imul,r=1048576,o=/^[A-Za-z0-9+/]+={0,2}$/,a=/^[A-Za-z0-9_-]+$/,i=Object.keys,c=Object.getOwnPropertyDescriptor,u=String.prototype.includes,l=Array.prototype.splice;function s(t){return null!==t&&"object"==typeof t&&!Array.isArray(t)}function f(t,e=2166136261){for(let r=0;r<t.length;r+=1)e=n(e+t.charCodeAt(r)+1,16777619);return e}function p(t){return d(f(t))}function d(t){const e="abcdefghjkmnpqrstuvwxyz",n=e+"23456789";let r=t,o=e.at(r%23);for(let e=1;e<8;e+=1)r=f(":"+e+":"+r,t),o+=n.at(r%n.length);return o}function _(t){return t.charCodeAt(0)+256*t.charCodeAt(1)+65536*t.charCodeAt(2)}function y(t){if("string"!=typeof t||t.length>r)throw new TypeError("Expected a bounded base64 metadata pack");const e=t.includes("."),n=e?t.replaceAll(".",""):t;if(!a.test(n)&&(e||!o.test(n)))throw new TypeError("Expected a bounded base64 metadata pack");const i=atob(n.replaceAll("-","+").replaceAll("_","/"));if(i.length<=3)throw new SyntaxError("Metadata pack is too short");return i}function h(t){const n=function(t){let n="";for(let r=0;r<t.length;r+=8192)n+=e(String.fromCharCode,null,t.subarray(r,r+8192));const r=n.replace(/[%\\x80-\\xff]/g,t=>"%"+t.charCodeAt(0).toString(16));return decodeURIComponent(r).replace(/^\\uFEFF/,"")}(t),r=/[ \\t\\r\\n]*("(?:[^"\\\\\\x00-\\x1f]|\\\\(?:["\\\\/bfnrt]|u[0-9a-fA-F]{4}))*"|true|false|null|-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?|[{}[\\],:])/y,o=()=>{throw new SyntaxError("Invalid feed metadata")},a=()=>r.exec(n)?.[1]??o();const i=function t(e,n,r){if(n>64&&o(),"{"!==e&&"["!==e)return"true"===e||"false"===e?"true"===e:("}],:".includes(e)&&o(),null);const i="{"===e,c=i?"}":"]",u=i&&r?{__proto__:null}:null;let l=a();if(l===c)return u;for(;;){let e;i&&(\'"\'===l[0]&&":"===a()||o(),u&&(e=l.slice(1,-1).replace(/\\\\u([\\da-fA-F]{4})/g,(t,e)=>String.fromCharCode(parseInt(e,16)))),l=a());const r=t(l,n+1,0===n&&"ad_data"===e);"is_promoted"!==e&&"has_affiliate_products"!==e&&"ad_data"!==e&&"creative_type"!==e&&"pin_promotion_id"!==e||(u[e]=r);const s=a();if(s===c)return u;","!==s&&o(),l=a()}}(a(),0,!0);return s(i)&&/^[ \\t\\r\\n]*$/.test(n.slice(r.lastIndex))||o(),i}function v(e){if(!s(e)||!0!==c(e,"is_promoted")?.value)return!1;const n=c(e,"ad_data")?.value;return s(n)&&t(c(n,"creative_type")??{},"value")&&t(c(e,"pin_promotion_id")??{},"value")}function g(e,n,r,o){const a=c(e,"is_promoted"),i=a?null:n;if(!0!==(a??(i&&c(e,i.promoted)))?.value)return!1;const u=c(e,i?.promotionId??"pin_promotion_id");if(u?!t(u,"value"):!o)return!1;const l=c(e,i?.data??"ad_data"),f=o&&!l&&a&&n&&r?c(e,r.slice(0,7)+"-pa")?.value:l?.value;return s(f)&&t(c(f,"creative_type")??{},"value")}function m(e,n,r,o){if(!s(e))return;if(t(e,"has_affiliate_products"))return c(e,"has_affiliate_products")?.value;if(!n)return;if(t(e,n.affiliate))return c(e,n.affiliate)?.value;const a=o(e,n.pack,r);return a&&c(a,"has_affiliate_products")?.value}function A(t){return n(t-1013904223,4276115653)}function k(t,e){const r="adFieldsPack";let o=t;for(let t=11;t>=0;t-=1)o=n(o,899433627)-r.charCodeAt(t)-1;return d(f("pack",o))===e}function C(t,e){if(t.length<8||t.length>65536)return;const r=t.charCodeAt(5)<<24,o=t.charCodeAt(6)-123<<24,a=t.charCodeAt(7)-34&255,i=n(_(t)+1,2654435761),c=1664525,u=16777216,l=4294967296,s=o-n(r,c)-1013904223>>>0,{ceil:f,min:p,max:d}=Math;let y;for(let o=s-l;o<c*u;o+=l){const l=p(u,f((o+u)/c));for(let u=d(0,f(o/c));u<l;u+=1){const o=r+u,l=n(o,c)+1013904223;if(n(l,c)+1013904223>>>24!==a)continue;const s=A(o),f=A(s),p=256*(t.charCodeAt(4)-(s>>>24)&255)+(t.charCodeAt(3)-(f>>>24)&255);if(p<2||p+6>t.length)continue;const d=A(f)-i|0;if(k(d,e)){if(void 0!==y)return;y=d}}}return y}function x(t,e,r){const o=c(t,e)?.value;if("string"==typeof o)try{return h(function(t,e){const r=y(t),o=t.includes(".");let a=e+n(_(r)+1,2654435761)|0;const i=new Uint8Array(r.length-3);let c=i.length,u=0;for(let t=0;t<c;t+=1)if(a=n(a,1664525)+1013904223|0,i[t]=r.charCodeAt(t+3)-(a>>>24)&255,o&&2===t&&(u=3,c=u+i[0]+256*i[1]+65536*i[2],c<=u||c>i.length))throw new SyntaxError("Invalid metadata pack length");return i.subarray(u,c)}(o,"number"==typeof r?r:f(r)))}catch{}}function b(e){const n="undefined"==typeof document?null:document.scripts,o=[];for(let t=0;n&&t<n.length&&o.length<8;t+=1){const e=n[t].nonce;"string"==typeof e&&e&&"__PPR_CSP_NONCE_PLACEHOLDER__"!==e&&!o.includes(e)&&o.push(e)}const a=o.map(t=>({pack:p(t+":pack"),seed:f(t+":adFieldsPack")}));if(a.some(({pack:n})=>t(e,n)))return a;for(const t of i(e)){if(!/^[a-z][a-z2-9]{7}$/.test(t))continue;const n=c(e,t)?.value;if(!("string"!=typeof n||n.length>r)&&n.includes(".")){try{const r=C(y(n),t);if(void 0!==r){const n=x(e,t,r);n&&"boolean"==typeof c(n,"is_promoted")?.value&&a.push({pack:t,seed:r})}}catch{}break}}return a}function w(t,e){const n=c(t,"story_pin_data")?.value;if(v(t)||!0===m(n))return!0;for(const{pack:r,seed:o}of e){if(s(n)){const t=x(n,r,o);if(t&&!0===c(t,"has_affiliate_products")?.value)return!0}if(v(x(t,r,o)))return!0}return!1}!function(){const t=JSON.parse,n=new Proxy(t,{apply(t,n,r){const o=e(t,n,r);try{if("string"!=typeof r[0]||"function"==typeof r[1]||!s(o))return o;const t=c(o,"resource_response")?.value;if(!s(t)){const t=c(o,"initialReduxState")?.value;return s(t)&&e(u,r[0],[\'"initialReduxState"\'])&&function(t){const n=c(t,"resources")?.value;if(!s(n))return;let r;for(const t of i(n)){const o=c(n,t)?.value;if(s(o))for(const t of i(o)){const n=c(o,t)?.value,a=s(n)&&c(n,"data")?.value;if(Array.isArray(a))for(let t=a.length-1;t>=0;t-=1){const n=c(a,t)?.value;s(n)&&"pin"===c(n,"type")?.value&&w(n,r??=b(n))&&e(l,a,[t,1])}}}}(t),o}const n=c(t,"endpoint_name")?.value;if("v3_home_feed"!==n&&"v3_related_modules_for_pin"!==n)return o;const a=c(t,"data")?.value;if(Array.isArray(a)){const t=function(t,n){const r=c(t,"client_context")?.value;if(!s(r)||void 0!==n&&!e(u,n,[\'"app_version"\']))return null;const o=c(r,"app_version")?.value;return function(t,e){if(e.seed)return e.seed;const n=e.build??t?.client_context?.app_version??t?.appVersion;return"string"==typeof n&&/^[a-f0-9]{7}$/i.test(n)?n+":adFieldsPack":null}(null,{build:o})}(o),r=function(t){if(!t||!/^[a-f0-9]{7}:adFieldsPack$/i.test(t))return null;const e=t.slice(0,8);return{pack:p(e+"adFieldsPackResponseKey"),affiliate:p(e+"has_affiliate_products"),promoted:p(e+"isPromotedResponseKey"),data:p(e+"adDataResponseKey"),promotionId:p(e+"pinPromotionIdResponseKey")}}(t),i="v3_related_modules_for_pin"===n;for(let n=a.length-1;n>=0;n-=1){const o=c(a,n)?.value;s(o)&&"pin"===c(o,"type")?.value&&((g(o,r,t,i)||!0===m(c(o,"story_pin_data")?.value,r,t,x)||r&&v(x(o,r.pack,t)))&&e(l,a,[n,1]))}}}catch{}return o}}),r=new WeakMap,o=WeakMap.prototype.get,a=WeakMap.prototype.set,f=Function.prototype.toString,d=new Proxy(f,{apply(t,n,a){const i=e(o,r,[n]);return e(t,void 0===i?n:i,a)}});e(a,r,[n,t]),e(a,r,[d,f]),JSON.parse=n,Reflect.set(Function.prototype,"toString",d)}()})();': () => {
+        try {
+            const t = "done";
+            if (Window.prototype.toString["05b598f78d048a1fda17edcca504cd50"] === t) return;
+            (() => {
+                var t = Object.hasOwn, e = Reflect.apply, n = Math.imul, r = 1048576, o = /^[A-Za-z0-9+/]+={0,2}$/, a = /^[A-Za-z0-9_-]+$/, i = Object.keys, c = Object.getOwnPropertyDescriptor, u = String.prototype.includes, l = Array.prototype.splice;
+                function s(t) {
+                    return null !== t && "object" == typeof t && !Array.isArray(t);
+                }
+                function f(t, e = 2166136261) {
+                    for (let r = 0; r < t.length; r += 1) e = n(e + t.charCodeAt(r) + 1, 16777619);
+                    return e;
+                }
+                function d(t) {
+                    return p(f(t));
+                }
+                function p(t) {
+                    const e = "abcdefghjkmnpqrstuvwxyz", n = e + "23456789";
+                    let r = t, o = e.at(r % 23);
+                    for (let e = 1; e < 8; e += 1) r = f(":" + e + ":" + r, t), o += n.at(r % n.length);
+                    return o;
+                }
+                function _(t) {
+                    return t.charCodeAt(0) + 256 * t.charCodeAt(1) + 65536 * t.charCodeAt(2);
+                }
+                function y(t) {
+                    if ("string" != typeof t || t.length > r) throw new TypeError("Expected a bounded base64 metadata pack");
+                    const e = t.includes("."), n = e ? t.replaceAll(".", "") : t;
+                    if (!a.test(n) && (e || !o.test(n))) throw new TypeError("Expected a bounded base64 metadata pack");
+                    const i = atob(n.replaceAll("-", "+").replaceAll("_", "/"));
+                    if (i.length <= 3) throw new SyntaxError("Metadata pack is too short");
+                    return i;
+                }
+                function h(t) {
+                    const n = function(t) {
+                        let n = "";
+                        for (let r = 0; r < t.length; r += 8192) n += e(String.fromCharCode, null, t.subarray(r, r + 8192));
+                        const r = n.replace(/[%\x80-\xff]/g, (t => "%" + t.charCodeAt(0).toString(16)));
+                        return decodeURIComponent(r).replace(/^\uFEFF/, "");
+                    }(t), r = /[ \t\r\n]*("(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],:])/y, o = () => {
+                        throw new SyntaxError("Invalid feed metadata");
+                    }, a = () => r.exec(n)?.[1] ?? o(), i = function t(e, n, r) {
+                        if (n > 64 && o(), "{" !== e && "[" !== e) return "true" === e || "false" === e ? "true" === e : ("}],:".includes(e) && o(), 
+                        null);
+                        const i = "{" === e, c = i ? "}" : "]", u = i && r ? {
+                            __proto__: null
+                        } : null;
+                        let l = a();
+                        if (l === c) return u;
+                        for (;;) {
+                            let e;
+                            i && ('"' === l[0] && ":" === a() || o(), u && (e = l.slice(1, -1).replace(/\\u([\da-fA-F]{4})/g, ((t, e) => String.fromCharCode(parseInt(e, 16))))), 
+                            l = a());
+                            const r = t(l, n + 1, 0 === n && "ad_data" === e);
+                            "is_promoted" !== e && "has_affiliate_products" !== e && "ad_data" !== e && "creative_type" !== e && "pin_promotion_id" !== e || (u[e] = r);
+                            const s = a();
+                            if (s === c) return u;
+                            "," !== s && o(), l = a();
+                        }
+                    }(a(), 0, !0);
+                    return s(i) && /^[ \t\r\n]*$/.test(n.slice(r.lastIndex)) || o(), i;
+                }
+                function v(e) {
+                    if (!s(e) || !0 !== c(e, "is_promoted")?.value) return !1;
+                    const n = c(e, "ad_data")?.value;
+                    return s(n) && t(c(n, "creative_type") ?? {}, "value") && t(c(e, "pin_promotion_id") ?? {}, "value");
+                }
+                function g(e, n, r, o) {
+                    const a = c(e, "is_promoted"), i = a ? null : n;
+                    if (!0 !== (a ?? (i && c(e, i.promoted)))?.value) return !1;
+                    const u = c(e, i?.promotionId ?? "pin_promotion_id");
+                    if (u ? !t(u, "value") : !o) return !1;
+                    const l = c(e, i?.data ?? "ad_data"), f = o && !l && a && n && r ? c(e, r.slice(0, 7) + "-pa")?.value : l?.value;
+                    return s(f) && t(c(f, "creative_type") ?? {}, "value");
+                }
+                function m(e, n, r, o) {
+                    if (!s(e)) return;
+                    if (t(e, "has_affiliate_products")) return c(e, "has_affiliate_products")?.value;
+                    if (!n) return;
+                    if (t(e, n.affiliate)) return c(e, n.affiliate)?.value;
+                    const a = o(e, n.pack, r);
+                    return a && c(a, "has_affiliate_products")?.value;
+                }
+                function A(t) {
+                    return n(t - 1013904223, 4276115653);
+                }
+                function b(t, e) {
+                    let r = t;
+                    for (let t = 11; t >= 0; t -= 1) r = n(r, 899433627) - "adFieldsPack".charCodeAt(t) - 1;
+                    return p(f("pack", r)) === e;
+                }
+                function k(t, e) {
+                    if (t.length < 8 || t.length > 65536) return;
+                    const r = t.charCodeAt(5) << 24, o = t.charCodeAt(6) - 123 << 24, a = t.charCodeAt(7) - 34 & 255, i = n(_(t) + 1, 2654435761), c = 1664525, u = 16777216, l = 4294967296, s = o - n(r, c) - 1013904223 >>> 0, {ceil: f, min: d, max: p} = Math;
+                    let y;
+                    for (let o = s - l; o < c * u; o += l) {
+                        const l = d(u, f((o + u) / c));
+                        for (let u = p(0, f(o / c)); u < l; u += 1) {
+                            const o = r + u, l = n(o, c) + 1013904223;
+                            if (n(l, c) + 1013904223 >>> 24 !== a) continue;
+                            const s = A(o), f = A(s), d = 256 * (t.charCodeAt(4) - (s >>> 24) & 255) + (t.charCodeAt(3) - (f >>> 24) & 255);
+                            if (d < 2 || d + 6 > t.length) continue;
+                            const p = A(f) - i | 0;
+                            if (b(p, e)) {
+                                if (void 0 !== y) return;
+                                y = p;
+                            }
+                        }
+                    }
+                    return y;
+                }
+                function w(t, e, r) {
+                    const o = c(t, e)?.value;
+                    if ("string" == typeof o) try {
+                        return h(function(t, e) {
+                            const r = y(t), o = t.includes(".");
+                            let a = e + n(_(r) + 1, 2654435761) | 0;
+                            const i = new Uint8Array(r.length - 3);
+                            let c = i.length, u = 0;
+                            for (let t = 0; t < c; t += 1) if (a = n(a, 1664525) + 1013904223 | 0, i[t] = r.charCodeAt(t + 3) - (a >>> 24) & 255, 
+                            o && 2 === t && (u = 3, c = u + i[0] + 256 * i[1] + 65536 * i[2], c <= u || c > i.length)) throw new SyntaxError("Invalid metadata pack length");
+                            return i.subarray(u, c);
+                        }(o, "number" == typeof r ? r : f(r)));
+                    } catch {}
+                }
+                function C(e) {
+                    const n = "undefined" == typeof document ? null : document.scripts, o = [];
+                    for (let t = 0; n && t < n.length && o.length < 8; t += 1) {
+                        const e = n[t].nonce;
+                        "string" == typeof e && e && "__PPR_CSP_NONCE_PLACEHOLDER__" !== e && !o.includes(e) && o.push(e);
+                    }
+                    const a = o.map((t => ({
+                        pack: d(t + ":pack"),
+                        seed: f(t + ":adFieldsPack")
+                    })));
+                    if (a.some((({pack: n}) => t(e, n)))) return a;
+                    for (const t of i(e)) {
+                        if (!/^[a-z][a-z2-9]{7}$/.test(t)) continue;
+                        const n = c(e, t)?.value;
+                        if (!("string" != typeof n || n.length > r) && n.includes(".")) {
+                            try {
+                                const r = k(y(n), t);
+                                if (void 0 !== r) {
+                                    const n = w(e, t, r);
+                                    n && "boolean" == typeof c(n, "is_promoted")?.value && a.push({
+                                        pack: t,
+                                        seed: r
+                                    });
+                                }
+                            } catch {}
+                            break;
+                        }
+                    }
+                    return a;
+                }
+                function x(t, e) {
+                    const n = c(t, "story_pin_data")?.value;
+                    if (v(t) || !0 === m(n)) return !0;
+                    for (const {pack: r, seed: o} of e) {
+                        if (s(n)) {
+                            const t = w(n, r, o);
+                            if (t && !0 === c(t, "has_affiliate_products")?.value) return !0;
+                        }
+                        if (v(w(t, r, o))) return !0;
+                    }
+                    return !1;
+                }
+                !function() {
+                    const t = JSON.parse, n = new Proxy(t, {
+                        apply(t, n, r) {
+                            const o = e(t, n, r);
+                            try {
+                                if ("string" != typeof r[0] || "function" == typeof r[1] || !s(o)) return o;
+                                const t = c(o, "resource_response")?.value;
+                                if (!s(t)) {
+                                    const t = c(o, "initialReduxState")?.value;
+                                    return s(t) && e(u, r[0], [ '"initialReduxState"' ]) && function(t) {
+                                        const n = c(t, "resources")?.value;
+                                        if (!s(n)) return;
+                                        let r;
+                                        for (const t of i(n)) {
+                                            const o = c(n, t)?.value;
+                                            if (s(o)) for (const t of i(o)) {
+                                                const n = c(o, t)?.value, a = s(n) && c(n, "data")?.value;
+                                                if (Array.isArray(a)) for (let t = a.length - 1; t >= 0; t -= 1) {
+                                                    const n = c(a, t)?.value;
+                                                    s(n) && "pin" === c(n, "type")?.value && x(n, r ??= C(n)) && e(l, a, [ t, 1 ]);
+                                                }
+                                            }
+                                        }
+                                    }(t), o;
+                                }
+                                const n = c(t, "endpoint_name")?.value;
+                                if ("v3_home_feed" !== n && "v3_related_modules_for_pin" !== n) return o;
+                                const a = c(t, "data")?.value;
+                                if (Array.isArray(a)) {
+                                    const t = function(t) {
+                                        const e = c(t, "client_context")?.value;
+                                        if (!s(e)) return null;
+                                        const n = c(e, "app_version")?.value;
+                                        return function(t, e) {
+                                            if (e.seed) return e.seed;
+                                            const n = e.build ?? undefined ?? undefined;
+                                            return "string" == typeof n && /^[a-f0-9]{7}$/i.test(n) ? n + ":adFieldsPack" : null;
+                                        }(0, {
+                                            build: n
+                                        });
+                                    }(o), r = function(t) {
+                                        if (!t || !/^[a-f0-9]{7}:adFieldsPack$/i.test(t)) return null;
+                                        const e = t.slice(0, 8);
+                                        return {
+                                            pack: d(e + "adFieldsPackResponseKey"),
+                                            affiliate: d(e + "has_affiliate_products"),
+                                            promoted: d(e + "isPromotedResponseKey"),
+                                            data: d(e + "adDataResponseKey"),
+                                            promotionId: d(e + "pinPromotionIdResponseKey")
+                                        };
+                                    }(t), i = "v3_related_modules_for_pin" === n;
+                                    for (let n = a.length - 1; n >= 0; n -= 1) {
+                                        const o = c(a, n)?.value;
+                                        s(o) && "pin" === c(o, "type")?.value && (g(o, r, t, i) || !0 === m(c(o, "story_pin_data")?.value, r, t, w) || r && v(w(o, r.pack, t))) && e(l, a, [ n, 1 ]);
+                                    }
+                                }
+                            } catch {}
+                            return o;
+                        }
+                    }), r = new WeakMap, o = WeakMap.prototype.get, a = WeakMap.prototype.set, f = Function.prototype.toString, p = new Proxy(f, {
+                        apply(t, n, a) {
+                            const i = e(o, r, [ n ]);
+                            return e(t, void 0 === i ? n : i, a);
+                        }
+                    });
+                    e(a, r, [ n, t ]), e(a, r, [ p, f ]), JSON.parse = n, Reflect.set(Function.prototype, "toString", p);
+                }();
+            })();
+            Object.defineProperty(Window.prototype.toString, "05b598f78d048a1fda17edcca504cd50", {
+                value: t,
+                enumerable: !1,
+                writable: !1,
+                configurable: !1
+            });
+        } catch (t) {
+            console.error('Error executing AG js rule with uniqueId "05b598f78d048a1fda17edcca504cd50" due to: ' + t);
         }
     },
     '(()=>{const e="SPONSORED",t="SponsoredData",r="AdsSideFeedUnit",n=["sponsored_data","th_dat_spo","qrz_ctx_seg","pso_tad_rens"],o="MarketplaceFeedAdStory",a=new WeakMap,i=[e,t,r,...n],s=[t,o,...n],p=window.String.prototype.split,l=window.String.prototype.trim,c=new WeakMap,d=new WeakMap,y=new WeakSet,f=(e,t,r=Proxy)=>{const n=d.get(e)??Reflect.apply(window.Function.prototype.toString,e,[]),o=new r(e,t);return c.set(o,c.get(e)??e),d.set(o,n),o},u=(e,t)=>e?.length>300&&t.some(t=>e?.includes?.(t)),w=e=>u(e,i),h=e=>Boolean(e?.startsWith?.("{")&&e?.endsWith?.("}")||e?.startsWith?.("[")&&e?.endsWith?.("]")),g=e=>h(e)&&w(e),m=e=>{try{e.JSON.parse=f(e.JSON.parse,$,e.Proxy),e.String.prototype.split=f(e.String.prototype.split,ye,e.Proxy),e.String=f(e.String,ue,e.Proxy),e.String.prototype.constructor=e.String,e.Function.prototype.call=f(e.Function.prototype.call,Oe,e.Proxy),e.Function.prototype.toString=f(e.Function.prototype.toString,ke,e.Proxy)}catch(e){}},_=e=>Boolean(e instanceof HTMLIFrameElement&&(""===e.src||e?.src?.startsWith("about:blank"))&&e.contentWindow),b=new Set(["append","prepend","before","after","insertNode","replaceWith","replaceChild","replaceChildren"]),{apply:S}={apply(e,t,r){const n=Reflect.apply(e,t,r);try{_(n)?m(n.contentWindow):b.has(e.name)&&r.forEach(e=>{_(e)&&m(e.contentWindow)})}catch(e){}return n}},A={apply:S};window.Node.prototype.appendChild=f(window.Node.prototype.appendChild,A),window.Node.prototype.insertBefore=f(window.Node.prototype.insertBefore,A),window.Node.prototype.replaceChild=f(window.Node.prototype.replaceChild,A),window.Element.prototype.append=f(window.Element.prototype.append,A),window.Element.prototype.prepend=f(window.Element.prototype.prepend,A),window.Element.prototype.replaceChildren=f(window.Element.prototype.replaceChildren,A),window.Element.prototype.replaceWith=f(window.Element.prototype.replaceWith,A),window.Element.prototype.before=f(window.Element.prototype.before,A),window.Element.prototype.after=f(window.Element.prototype.after,A),window.Element.prototype.insertAdjacentElement=f(window.Element.prototype.insertAdjacentElement,A),window.Range.prototype.insertNode=f(window.Range.prototype.insertNode,A),window.CharacterData.prototype.replaceWith=f(window.CharacterData.prototype.replaceWith,A);const x=["item_collection","ads"],v=["nodes","paneTiles"],E=["auxColumnUnits","sdieFede","gutterPanes","sideFeed"],j=e=>e?.__typename===r||x.some(t=>{const r=e?.[t]?.nodes;return Array.isArray(r)&&r.some(e=>e?.sponsored_data?.ad_id)}),O=e=>Boolean(e)&&(Object.values(e).some(e=>e?.__typename===t)||n.some(t=>{const r=e[t];return r&&"object"==typeof r&&!Array.isArray(r)&&[r.ad_id,r.lbl_adv_iden].some(e=>"string"==typeof e&&e.length>0)})),B=(e,t)=>{if(!e||"object"!=typeof e||Array.isArray(e))return!1;const r=Object.keys(e);return r.length===t.length&&t.every(e=>r.includes(e))},k=e=>B(e,["node"])&&B(e.node,["s"])&&B(e.node.s,["__typename"])&&e.node.s.__typename===t,R=new Set(["h4","r2","b3","d2","x5","g8","c7","c7k","k2vq","vq7n","zw7qmx","tp4nqvx","hv3xkdm"]),C=["p","z9","k4","w7","q8","n3","v6","j5","t8","m6",...R],N=/^(?=[a-z\\d]{2,5}$)[a-z]+\\d[a-z\\d]*$/,q=["data","edges","require","extensions","__bbox"],P=e=>{const t=Array.isArray(e)&&1===e.length?e[0]:e;if(!t||"object"!=typeof t||Array.isArray(t))return!1;let r=C.find(e=>"string"==typeof t[e]);if(void 0===r){if(!Array.isArray(t.edges)||!Array.isArray(t.require))return!1;const e=Object.keys(t).filter(e=>!q.includes(e));if(1!==e.length||!N.test(e[0])||"string"!=typeof t[e[0]])return!1;r=e[0]}const n=["data","edges","require",r];if(Object.hasOwn(t,"extensions")){if(!(B(t.extensions,[])||B(t.extensions,["is_final"])&&!0===t.extensions.is_final))return!1;n.push("extensions")}if(Object.hasOwn(t,"__bbox")){if(!R.has(r)&&C.includes(r)||!B(t.extensions,["is_final"])||!0!==t.extensions.is_final||(o=t.__bbox,!(B(o,["result"])&&B(o.result,["data"])&&B(o.result.data,["node"])&&B(o.result.data.node,["s","th_dat_spo"])&&B(o.result.data.node.s,["__typename"])&&"CometStorySponsoredLabelStrategy"===o.result.data.node.s.__typename&&B(o.result.data.node.th_dat_spo,["s"])&&1===o.result.data.node.th_dat_spo.s)))return!1;n.push("__bbox")}var o;return B(t,n)&&k(t.data)&&Array.isArray(t.edges)&&1===t.edges.length&&k(t.edges[0])&&Array.isArray(t.require)&&1===t.require.length&&k(t.require[0])},F=(e,t,r,n)=>{if(!e||"object"!=typeof e||r<0)return!1;let o=!1;for(const t of v){const r=e[t];if(!Array.isArray(r))continue;const n=r.filter(e=>!j(e));r.length-n.length>0&&(e[t]=n,o=!0)}return Object.entries(e).forEach(([e,a])=>{o=F(a,`${t}.${e}`,r-1,n)||o}),o},W=(e,t=10)=>{const r=e?.data?.viewer,n=r??e?.[3]?.[1]?.__bbox?.result?.data?.viewer;if(!n)return!1;return F(n,r?"data.viewer":"item[3][1].__bbox.result.data.viewer",t,e)},J=(t,r)=>{if(!t||"object"!=typeof t)return!1;let n=!1;try{if(r){if(Array.isArray(t.require?.[0]?.[3]?.[0]?.__bbox?.require)&&t.require[0][3][0].__bbox.require.forEach(t=>{t[3]?.[1]?.__bbox?.result?.data?.category===e&&(delete t[3][1].__bbox.result.data.node,n=!0),O(t[3]?.[1]?.__bbox?.result?.data?.node)&&(delete t[3][1].__bbox.result.data.node,n=!0),n=W(t)||n}),o=t.data?.viewer,o&&"object"==typeof o&&Object.entries(o).some(([e,t])=>v.some(r=>{const n=t?.[r];return Array.isArray(n)&&(E.includes(e)||n.some(j))}))&&(n=W(t)||n),Array.isArray(t.data?.viewer?.news_feed?.edges)){const r=t.data.viewer.news_feed.edges.length;t.data.viewer.news_feed.edges=t.data.viewer.news_feed.edges.filter(t=>!O(t.node)&&t.category!==e),n=n||t.data.viewer.news_feed.edges.length!==r}O(t.data?.node)&&(delete t.data.node,n=!0),t.data?.category===e&&(delete t.data.node,n=!0)}}catch(e){}var o;return n},M=(e,t=10,r=new WeakMap)=>{if(!e||"object"!=typeof e||t<0)return!1;const n=r.get(e);if(void 0!==n&&n>=t)return!1;if(r.set(e,t),P(e))return!1;let o=J(e,!0);return 0===t||Object.values(e).forEach(e=>{o=M(e,t-1,r)||o}),o},z=(e,t)=>{try{const r="string"==typeof t;if(r&&!w(t))return e;if(P(e))return e;if(!r&&!w(JSON.stringify(e)))return e;M(e)&&e&&"object"==typeof e&&y.add(e)}catch(e){}return e},{apply:L}={apply(e,t,r){ce();const n=Reflect.apply(e,t,r);return z(n,r[0])}},$={apply:L};window.JSON.parse=f(window.JSON.parse,$);const D=new WeakMap,H=(e,t,r,n,o)=>{if(!e||"object"!=typeof e&&"function"!=typeof e)return;let i=D.get(e);i||(i=[...t],Object.keys(e).forEach(t=>{const r=Object.getOwnPropertyDescriptor(e,t)?.value;!i.includes(t)&&("function"==typeof r||null!==r&&"object"==typeof r)&&n?.(e,r,t)&&i.push(t)}),D.set(e,i));let s=a.get(e);if(!i.some(t=>"function"==typeof e[t]&&!c.has(e[t])&&(s?.get(t)??0)<10))return;s||(s=new Map,a.set(e,s));const p=new Map;[[o,D.get(o)],[e,i]].forEach(([e,t])=>{t?.forEach(t=>{const r=e[t];"function"==typeof r&&c.has(r)&&p.set(c.get(r),r)})}),i.forEach(t=>{const n=e[t],o=s.get(t)??0;if("function"!=typeof n||c.has(n)||o>=10)return;s.set(t,o+1);let a=p.get(n);a||(a=f(n,r),p.set(n,a)),e[t]=a})},T=["parse","parseText","readText","fromText","fromSource","fromChunk","fromBlock","fromSlice","fromPiece","fromSection","fromSegment","fromExcerpt","fromFragment","fromScrap","fromSliver","fromMorsel","fromCrumb","fromSpeck","fromShard","peelShard","shedVeneer","liftLacquer","dabSealant"],U=["ghlParseServerJSPayload","readBootPayload","decodeBootScript","hydrateBootData","inflateBootPayload","expandBootPayload","unpackBootPayload","openBootPayload","loadBootPayload","readBootState","readBootRecord","readBootEntry","takeBootFrame","grabBootSlice","pullBootChunk","peelBootLayer","skimBootBatch","siftBootBundle","sortBootBin","bootLaneRack"],G=/^from[A-Z]/,I=e=>{try{return d.get(e)??Reflect.apply(window.Function.prototype.toString,e,[])}catch{return}},Q={apply:(e,t,r)=>z(Reflect.apply(e,t,r),r[0])},V={apply:(e,t,r)=>z(Reflect.apply(e,t,r))},Z=(e,t,r)=>{D.get(t)?.forEach(n=>{const o=t[n];null!==o&&"object"==typeof o&&(H(o,[],V,()=>!0,e),r>1&&Z(e,o,r-1))})},K=e=>{if(!e||"object"!=typeof e)return e;let t=e;for(const[r,n]of Object.entries(e))if(n&&"object"==typeof n&&!Array.isArray(n))for(const[o,a]of Object.entries(n)){if(!Array.isArray(a))continue;const n=a.filter(e=>!e?.__fragments?.CometAdsSideFeedUnit_adsSideFeedUnit&&!j(e));n.length!==a.length&&(t===e&&(t={...e}),t[r]={...t[r],[o]:n})}return t},X={apply(e,t,r){const[n,o]=r;if("string"==typeof n&&n.startsWith("adp_CometRightSideHeaderCardsQueryRelayPreloader_")){const e=o?.result,t=e?.data,n=K(t?.viewer);n!==t?.viewer&&(r[1]={...o,result:{...e,data:{...t,viewer:n}}})}return Reflect.apply(e,t,r)}},Y={apply(e,t,r){const n=Reflect.apply(e,t,r),o=n?.selector?.node?.name;if("CometHomeRightSideEgo_viewer"!==o&&"CometRightSideHeaderCards_viewerSideFeed"!==o)return n;const a=K(n.data);return a===n.data?n:{...n,data:a}}},ee=["read"],te=["next"],re=[[["json5"],e=>H(e,T,Q,(e,t,r)=>t===e.parse||t===c.get(e.parse)||"function"==typeof t&&(G.test(r)||((e,t)=>{const r=I(t);return void 0!==r&&T.some(t=>{const n=e[t];return"function"==typeof n&&n!==e.parse&&c.get(n)!==e.parse&&I(n)===r})})(e,t)))],[["GHLServerJSParse"],e=>{H(e,U,V,()=>!0),Z(e,e,3);const t=e?.bootDockLedger??e?.bootCrateMap??e?.bootShelfMap,r=e?.sortBootBin?.lane?.read;t instanceof Map&&c.has(r)&&t.get("read")===c.get(r)&&t.set("read",r)}],[["relay-runtime/store/RelayReader"],e=>H(e,ee,Y)],[["RelayPrefetchedStreamCache"],e=>H(e,te,X)]],ne=e=>{Array.isArray(e)&&re.forEach(t=>{e.some(e=>e?.[1]===t[1])||e.push(t)})};let oe=null,ae=!1,ie=!1;const se=new Map,pe=re.map(([[e],t])=>r=>{se.set(e,r),t(r)}),le=()=>{if(!ae&&"function"==typeof window.require){ae=!0;const e=window.require("ifRequired");"function"==typeof e&&(oe=e)}return oe},ce=()=>{if(!ie)try{for(let e=0;e<re.length;e+=1){const[[t],r]=re[e],n=se.get(t);if(void 0===n){if(null===le())return;oe(t,pe[e])}else r(n)}}catch(e){ie=!0}},{apply:de}={apply(e,t,r){let n;ce();try{if(h(t),g(t)){const e=JSON.parse(t);y.has(e)&&(n=JSON.stringify(e))}}catch(e){}return Reflect.apply(e,n??t,r)}},ye={apply:de};window.String.prototype.split=f(window.String.prototype.split,ye),window.String.prototype.substring=f(window.String.prototype.substring,ye);const{apply:fe}={apply(e,t,r){ce();const n=Reflect.apply(e,t,r);try{if(g(n)){const e=JSON.parse(n);if(y.has(e)){return JSON.stringify(e)}}}catch(e){}return n}},ue={apply:fe};window.String=f(window.String,ue),window.String.prototype.constructor=window.String;const we=new Map,he=/^[\\t\\r\\n \\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u2060-\\u2063\\u3000\\ufeff]*[\\v\\f\\u00a0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u2060-\\u2063\\u3000\\ufeff][\\t\\r\\n ]*/,ge=/^(?:[\\t\\r\\n ]*(?:\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n)|\\/\\*[\\s\\S]*?\\*\\/))+/,me=/"(?:[^"\\\\]|\\\\[\\s\\S])*"|((?:(?:\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\r\\n]*(?:\\r\\n?|\\n|$))[\\t\\r\\n ]*)+)/g,_e=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:/,be=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)/,Se=/^[\\t\\r\\n ]*(?:\\[[\\t\\r\\n ]*)?\\{[\\t\\r\\n ]*"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"|[[{]|true|false|null|-?[\\d.eE+-]+)[\\t\\r\\n ]*(?:"(?:[^"\\\\]|\\\\.)*"[\\t\\r\\n ]*:|[,[{\\]}])/,Ae=e=>{const t=we.get(e);if(void 0!==t)return t;let r=e;try{const t=w(e);let n,o="";do{const t=e.slice(o.length);n=t.match(he)?.[0]||t.match(ge)?.[0]||"",o+=n}while(""!==n);const a=e.slice(o.length);let i=a,s="";if(t&&(/\\*\\/[\\t\\r\\n ]*$/.test(a)||/(?:\\r\\n?|\\n)[\\t ]*\\/\\/[^\\r\\n]*(?:[\\r\\n][\\t ]*)*$/.test(a)))for(const e of a.matchAll(me))if(e[1]&&e.index+e[0].length===a.length){const t=a.slice(0,e.index).search(/[\\t\\r\\n ]*$/);i=a.slice(0,t),s=a.slice(t);break}const p=Reflect.apply(l,i,[]);if(h(p)&&t){const e=p.slice(1).match(ge)?.[0]??"";let t=""===e?i:i.replace(e,"");const n=t.match(_e)?.[0]??"",a=""===n?"":t.slice(n.length).match(ge)?.[0]??"";""!==a&&(t=n+t.slice(n.length+a.length));const l=t.match(be)?.[0]??"",c=""===l?"":t.slice(l.length).match(ge)?.[0]??"";""!==c&&(t=l+" "+t.slice(l.length+c.length));const d=t.match(Se)?.[0]??"",f=""===d?"":t.slice(d.length).match(ge)?.[0]??"";""!==f&&(t=d+" "+t.slice(d.length+f.length));let u="";if(t.includes("/*")||t.includes("//"))for(const e of t.matchAll(me))if(e[1]&&/^[\\]}][\\t\\r\\n ]*$/.test(t.slice(e.index+e[0].length))){u=e[1],t=t.slice(0,e.index)+" "+t.slice(e.index+u.length);break}const w=JSON.parse(t);if(y.has(w)){let t=JSON.stringify(w);""!==f&&(t=t.replace(Se,e=>e+f)),""!==c&&(t=t.replace(be,e=>e+c)),""!==a&&(t=t.replace(_e,e=>e+a)),""!==u&&(t=t.slice(0,-1)+u+t.slice(-1)),r=o+t[0]+e+t.slice(1)+s}}}catch(e){}return((e,t)=>{if(we.size>=2){const e=we.keys().next().value;we.delete(e)}return we.set(e,t),t})(e,r)},{apply:xe}={apply(e,t,r){let n=t;try{"string"==typeof t&&t.length>300&&(n=Ae(t))}catch(e){}return Reflect.apply(e,n,r)}},ve={apply:xe};window.String.prototype.charAt=f(window.String.prototype.charAt,ve);const Ee=e=>{const t=e?.data?.viewer?.marketplace_feed_stories;if(!Array.isArray(t?.edges))return!1;const r=t.edges.filter(e=>!(e=>{const t=e?.__typename;return"string"==typeof t&&t.includes(o)})(e?.node));return r.length!==t.edges.length&&(t.edges=r,!0)},{apply:je}={apply(e,t,r){const n=r[2]?.[0];if(u(n,s))try{const e=(e=>{let t=!1;const r=Reflect.apply(p,e,[/\\r?\\n|\\r/]).map(e=>{if(""===e.trim())return e;let r;try{r=JSON.parse(e)}catch{return e}const n=y.has(r),o=Ee(r);return n||o?(t=!0,JSON.stringify(r)):e});return t?r.join("\\r\\n"):e})(n);if(e!==n){const t=r[2].slice();t[0]=e,r[2]=t}}catch(e){}return Reflect.apply(e,t,r)}},Oe={apply:je};window.Function.prototype.call=f(window.Function.prototype.call,Oe);const{apply:Be}={apply:(e,t,r)=>d.has(t)?d.get(t):Reflect.apply(e,t,r)},ke={apply:Be};window.Function.prototype.toString=f(window.Function.prototype.toString,ke),(()=>{const e=window.__rl_stub;if("function"==typeof window.requireLazy&&!Array.isArray(e))return void re.forEach(([e,t])=>{window.requireLazy(e,t)});let t=Array.isArray(e)?e:[];ne(t);try{Object.defineProperty(window,"__rl_stub",{configurable:!0,enumerable:!0,get:()=>t,set(e){t=e,ne(e)}})}catch(e){window.__rl_stub=t}})()})();': () => {
