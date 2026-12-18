@@ -824,7 +824,7 @@ The `pnpm resources` command performs the following steps:
 2. **Copies MV3 resources**: Loads the Chrome, Opera and Edge resource sets from the installed `@adguard/dnr-rulesets` package; this command does not update the package.
 3. **Updates local script rules**: Refreshes testcase rules, extracts Firefox script rules and prepares bundled local script resources for every MV3 target.
 4. **Extracts unsafe MV3 rules**: Moves unsafe rules into ruleset metadata, leaving room in the session-rule quota.
-5. **Finds dangerous rules** (optional): Uses TokenGuard when `TOKENGUARD_API_KEY` is provided.
+5. **Finds dangerous rules** (optional): Uses TokenGuard when `TOKENGUARD_API_KEY` is provided to check script rules and `$replace` rules.
 
 The MV3-only command (`pnpm resources:mv3`) performs these steps:
 
@@ -869,7 +869,7 @@ The MV3-only command (`pnpm resources:mv3`) performs these steps:
 2. **Copies MV3 resources**: Loads the prebuilt filters, metadata and declarative rulesets for Chrome, Opera and Edge from the updated package.
 3. **Updates local test script rules**: Fetches script rules from test cases.
 4. **Updates local resources for MV3**: Prepares bundled local script resources for all three MV3 targets.
-5. **Finds dangerous rules** (optional): If `TOKENGUARD_API_KEY` environment variable is provided, uses the TokenGuard API to analyze and identify potentially dangerous rules in the filters
+5. **Finds dangerous rules** (optional): If `TOKENGUARD_API_KEY` is provided, uses the TokenGuard API to analyze potentially dangerous script rules and `$replace` rules in the filters
 6. **Extracts unsafe rules**: Moves unsafe rules into ruleset metadata using the same session-rule budget as `pnpm resources`.
 
 With `--local-resources=<browsers>` (e.g. `--local-resources=edge-mv3`), the
@@ -1655,9 +1655,9 @@ Optional environment variables are configured via a `.env` file (copy from `.env
 
 | Variable | Description |
 | -------- | ----------- |
-| `TOKENGUARD_API_KEY` | TokenGuard API key for detecting dangerous script rules during `pnpm resources` |
+| `TOKENGUARD_API_KEY` | TokenGuard API key for detecting dangerous script rules and `$replace` rules during `pnpm resources` |
 | `TOKENGUARD_BASE_URL` | Optional TokenGuard endpoint override (default `https://tokenguard.int.agrd.dev/api/v1/`) |
-| `TOKENGUARD_MODEL` | Optional TokenGuard model override (default `deepseek-v4-flash`) |
+| `TOKENGUARD_MODEL` | Optional TokenGuard model override (default `deepseek-flash`) |
 | `ANALYZE` | Set to `true` to generate bundle analysis reports during builds |
 
 ## Troubleshooting

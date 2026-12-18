@@ -30,6 +30,16 @@ const FILTERS_PATH = './Extension/filters';
 const MV3_DIR_NAME_SUFFIX = '-mv3';
 
 /**
+ * Result of a dangerous `$replace` rule check with every file where the rule was found.
+ */
+type ReplaceRuleCheckResult = {
+    rule: string;
+    type: string;
+    reason: string;
+    files: string[];
+};
+
+/**
  * Validator function to check for potentially dangerous rules.
  *
  * @param tokenGuardApiKey TokenGuard API key.
@@ -82,12 +92,58 @@ export const findDangerousRules = async (tokenGuardApiKey: string, isMV3 = false
         console.log(`Rules left to check: ${rulesLeft}`);
     }
 
+    // Grouping unique $replace candidates by rule text to preserve every source file
+    const replaceRuleFiles = new Map<string, string[]>();
+    potentialDangerousRules
+        .filter((rule) => rule.priority !== undefined)
+        .forEach((rule) => {
+            const files = replaceRuleFiles.get(rule.text) ?? [];
+            if (!files.includes(rule.file)) {
+                files.push(rule.file);
+            }
+            replaceRuleFiles.set(rule.text, files);
+        });
+
+    const replaceResults: ReplaceRuleCheckResult[] = [];
+    let replaceRulesLeft = replaceRuleFiles.size;
+    if (replaceRuleFiles.size > 0) {
+        console.log(
+            'Number of found unique $replace rules that are potentially dangerous:',
+            replaceRuleFiles.size,
+        );
+        console.log('Analyzing $replace rules...');
+
+        for (const [rule, files] of replaceRuleFiles) {
+            const result = await safetyChecker.checkRuleSafety(rule);
+            if (result.type === 'error') {
+                const filesText = files.join(', ');
+                throw new Error(`An error occurred while checking the rule: ${rule} (files: ${filesText})`);
+            }
+            replaceResults.push({ ...result, files });
+
+            // Decrement the counter and log the number of rules left
+            replaceRulesLeft -= 1;
+            console.log(`Rules left to check: ${replaceRulesLeft}`);
+        }
+    }
+
     // Identifying and logging any dangerous rules
-    const dangerousRules = results.filter((result) => result.type === 'dangerous');
+    const dangerousReplaceRules = replaceResults
+        .filter((result) => result.type === 'dangerous');
+    const dangerousRules = [
+        ...results.filter((result) => result.type === 'dangerous'),
+        ...dangerousReplaceRules,
+    ];
     if (dangerousRules.length > 0) {
         console.log('Dangerous rules found:', dangerousRules);
         console.log('Please report them to the filter developers');
-        throw new Error('Found dangerous rules');
+        const dangerousFiles = [...new Set(
+            dangerousReplaceRules.flatMap((result) => result.files),
+        )];
+        const filesSuffix = dangerousFiles.length > 0
+            ? ` (files: ${dangerousFiles.join(', ')})`
+            : '';
+        throw new Error(`Found dangerous rules${filesSuffix}`);
     } else {
         console.log('No dangerous rules found');
     }

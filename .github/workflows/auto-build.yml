@@ -232,7 +232,7 @@ jobs:
         env:
           TOKENGUARD_API_KEY: ${{ steps.vault-tokenguard.outputs.TOKENGUARD_API_KEY }}
           TOKENGUARD_BASE_URL: ${{ vars.TOKENGUARD_BASE_URL || 'https://tokenguard.int.agrd.dev/api/v1/' }}
-          TOKENGUARD_MODEL: ${{ vars.TOKENGUARD_MODEL || 'deepseek-v4-flash' }}
+          TOKENGUARD_MODEL: ${{ vars.TOKENGUARD_MODEL || 'deepseek-flash' }}
           BETA_CHANNEL_AVAILABLE: ${{ needs.check-cws.outputs.beta-available }}
           RELEASE_CHANNEL_AVAILABLE: ${{ needs.check-cws.outputs.release-available }}
         run: |

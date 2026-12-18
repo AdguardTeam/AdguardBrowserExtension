@@ -69,7 +69,7 @@ describe('SafetyChecker TokenGuard configuration', () => {
         await checker.checkScriptText('test rule');
 
         expect(createCompletionMock).toHaveBeenCalledWith(expect.objectContaining({
-            model: 'deepseek-v4-flash',
+            model: 'deepseek-flash',
         }));
     });
 

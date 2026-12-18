@@ -43,3 +43,21 @@ export const dangerousRules: RuleSample[] = [
         reason: 'creates iframes with some other sources',
     },
 ];
+
+/**
+ * This is the list of dangerous $replace rules used for creating prompt to open ai api.
+ */
+export const dangerousReplaceRules: RuleSample[] = [
+    {
+        rule: 'example.org$replace=/<a href="[^"]*">[\\s\\S]*<\\/a>//',
+        reason: 'is not anchored, uses a greedy wildcard, and removes HTML markup characters, which can break the page structure',
+    },
+    {
+        rule: 'example.org$replace=/"([^"]*)"//,important',
+        reason: 'is not anchored and removes quotes from the response, which can break HTML attributes',
+    },
+    {
+        rule: '||*$replace=/<a href="[^"]*">[\\s\\S]*<\\/a>//',
+        reason: 'uses ||* without a real hostname, so it has no host anchor, and removes HTML markup characters',
+    },
+];
