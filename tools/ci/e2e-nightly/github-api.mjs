@@ -62,13 +62,6 @@ const RED_STATUS_STATES = ['failure', 'error'];
  * @property {(sha: string, context: string) => Promise<'success' | 'failure' | null>} getStatusState
  * Returns the state of the latest status of a context on a commit, `null`
  * when the commit has none or it is still pending.
- * @property {(
- *     sha: string,
- *     perPage: number,
- *     page: number,
- * ) => Promise<Array<{ sha: string, parents: string[] }>>} listCommits
- * Returns one page of the commits reachable from a commit, the newest first;
- * pages are numbered from 1.
  * @property {(sha: string, status: CommitStatus) => Promise<void>} setStatus
  * Sets a commit status.
  */
@@ -184,15 +177,6 @@ export const createGitHubApi = ({ token, repository, fetchImpl = global.fetch })
             }
 
             return RED_STATUS_STATES.includes(latest.state) ? CommitState.Failure : null;
-        },
-
-        listCommits: async (sha, perPage, page) => {
-            const commits = await send('GET', `/commits?sha=${sha}&per_page=${perPage}&page=${page}`);
-
-            return commits.map((commit) => ({
-                sha: commit.sha,
-                parents: commit.parents.map((parent) => parent.sha),
-            }));
         },
 
         setStatus: async (sha, {

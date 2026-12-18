@@ -472,8 +472,8 @@ gh workflow run e2e-nightly.yml -f ref=my-branch -f target=chrome-mv3 -f test_fi
 | `test_filter` | Vitest test name filter, e.g. `9319`; empty runs all tests |
 | `publish_allure` | Upload the results to TestOPS; off by default, a scheduled run always uploads |
 
-A run with one target or with a test filter sets no commit status and sends no
-notification.
+A partial run — one target or a test filter — sets no commit status and
+sends no notification.
 
 Every target job keeps the artifact `e2e-nightly-<branch>-<target>` for 7
 days; a `/` in the branch name is replaced with `-`. It holds:
@@ -496,13 +496,20 @@ The workflow reads these variables:
 | `ALLURE_ENDPOINT` | TestOPS address |
 | `ALLURE_PROJECT_ID` | TestOPS project |
 | `ALLURE_OWNER` | Owner the tests put into their Allure results |
-| `E2E_NIGHTLY_NOTIFY` | `true` turns the Slack notifications on |
 
 A failed upload to TestOPS shows a warning and does not make the run red.
 
-With `E2E_NIGHTLY_NOTIFY` set to `true`, a full run of a branch from
-`NIGHTLY_BRANCHES` posts to `#adguard-extension-vcs` when the branch is red,
-and once more when the branch is green again.
+The `notify` job reports failures and recoveries to
+`#adguard-extension-vcs` through the shared `alert` composite action. A failed
+full run posts one alert that lists the failed jobs; a repeated failed run
+replies in the alert thread without a mention. The first green full run after
+a failure posts `recovered` in that thread. A scheduled run mentions the
+`@extensions-duty` Slack group; a manual run mentions the user who started the
+run.
+
+Partial runs (one target or a test filter), runs with no branch to check and
+cancelled runs send no notification. A failed `plan` step still posts a
+failure alert.
 
 #### Writing nightly tests
 

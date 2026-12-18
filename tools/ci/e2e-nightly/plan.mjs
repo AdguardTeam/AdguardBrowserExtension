@@ -22,8 +22,6 @@
 
 import {
     buildMatrix,
-    findPreviousState,
-    firstParentChain,
     isFullRun,
     parseBranchList,
     planBranch,
@@ -45,23 +43,6 @@ import {
 const SUITE_PATH = 'tests/e2e-nightly';
 
 /**
- * How many ancestors of the HEAD are searched for the previous status.
- */
-const PREVIOUS_STATE_LOOKBACK = 30;
-
-/**
- * How many commits one page of the history holds.
- */
-const COMMITS_PAGE_SIZE = 100;
-
-/**
- * The most pages of the history requested to find those ancestors. A merge
- * brings the commits of the merged branch into the page, so one page does not
- * always hold enough first-parent steps.
- */
-const COMMITS_MAX_PAGES = 5;
-
-/**
  * Skip reasons that deserve a warning: the branch list or the branch itself
  * needs attention. A verified HEAD is the expected reason to skip a branch.
  */
@@ -76,62 +57,6 @@ const WARNING_REASONS = [SkipReason.BranchNotFound, SkipReason.NoSuite];
  * @property {string} [NIGHTLY_TARGET] `all` or one target.
  * @property {string} [NIGHTLY_FILTER] Test name filter; empty runs every test.
  */
-
-/**
- * Collects the first-parent ancestors of a commit, requesting more of the
- * history while the chain is shorter than needed.
- *
- * @param {import('./github-api.mjs').GitHubApi} api GitHub API client.
- * @param {string} sha Commit to start from.
- *
- * @returns {Promise<string[]>} Ancestors from the nearest one.
- */
-const getAncestors = async (api, sha) => {
-    const commits = [];
-    let chain = [];
-
-    for (let page = 1; page <= COMMITS_MAX_PAGES; page += 1) {
-        const pageCommits = await api.listCommits(sha, COMMITS_PAGE_SIZE, page);
-
-        commits.push(...pageCommits);
-        chain = firstParentChain(sha, commits, PREVIOUS_STATE_LOOKBACK);
-
-        if (chain.length >= PREVIOUS_STATE_LOOKBACK || pageCommits.length < COMMITS_PAGE_SIZE) {
-            break;
-        }
-    }
-
-    return chain;
-};
-
-/**
- * Finds the state of the previous verified commit of a branch: the status of
- * the HEAD if it has one, otherwise of its nearest first-parent ancestor.
- *
- * @param {import('./github-api.mjs').GitHubApi} api GitHub API client.
- * @param {string} sha HEAD commit of the branch.
- * @param {'success' | 'failure' | null} headState State of the status on the HEAD.
- *
- * @returns {Promise<'success' | 'failure' | null>} The previous state, `null`
- * when neither the HEAD nor the searched ancestors have a status.
- */
-const getPreviousState = async (api, sha, headState) => {
-    const history = [headState];
-
-    if (headState === null) {
-        for (const ancestor of await getAncestors(api, sha)) {
-            const state = await api.getStatusState(ancestor, STATUS_CONTEXT);
-
-            history.push(state);
-
-            if (state !== null) {
-                break;
-            }
-        }
-    }
-
-    return findPreviousState(history);
-};
 
 /**
  * Plans the run and writes the plan to the step outputs and the run summary.
@@ -166,7 +91,6 @@ export const runPlan = async ({
     const errors = [];
 
     for (const name of names) {
-        const isNightlyBranch = nightlyBranches.includes(name);
         const sha = await api.getBranchSha(name);
         const hasSuite = sha !== null && await api.hasPath(sha, SUITE_PATH);
         // Only a full run sets the status, so only a full run reads it.
@@ -193,14 +117,7 @@ export const runPlan = async ({
         }
 
         if (run) {
-            branches.push({
-                name,
-                sha,
-                // Only a full run of a nightly branch can notify, and only
-                // the notification needs the previous state.
-                previousState: fullRun && isNightlyBranch ? await getPreviousState(api, sha, headState) : null,
-                isNightlyBranch,
-            });
+            branches.push({ name, sha });
         }
     }
 

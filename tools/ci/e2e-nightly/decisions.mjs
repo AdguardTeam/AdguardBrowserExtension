@@ -2,7 +2,7 @@
  * Copyright (c) 2015-2026 Adguard Software Ltd.
  *
  * @file Pure decisions of the nightly E2E workflow: what to run, how a
- * target finished, the commit status of a branch and its notification.
+ * target finished and the commit status of a branch.
  *
  * This file is part of AdGuard Browser Extension (https://github.com/AdguardTeam/AdguardBrowserExtension).
  *
@@ -60,14 +60,6 @@ export const Outcome = Object.freeze({
 });
 
 /**
- * Notifications about a finished branch.
- */
-export const Notification = Object.freeze({
-    Failure: 'failure',
-    Recovery: 'recovery',
-});
-
-/**
  * Reasons a branch is left out of a run.
  */
 export const SkipReason = Object.freeze({
@@ -100,12 +92,6 @@ export const RunReason = Object.freeze({
  */
 
 /**
- * Notification a finished branch is worth.
- *
- * @typedef {'failure' | 'recovery'} Notification
- */
-
-/**
  * Facts about a branch the plan decision is made on.
  *
  * @typedef {object} BranchFacts
@@ -123,14 +109,6 @@ export const RunReason = Object.freeze({
  * @typedef {object} TargetOutcome
  * @property {string} target Target identifier.
  * @property {Outcome} outcome How the target finished.
- */
-
-/**
- * Commit as the history walk needs it.
- *
- * @typedef {object} CommitNode
- * @property {string} sha Commit SHA.
- * @property {string[]} parents SHAs of the parents, the first parent first.
  */
 
 const SHORT_SHA_LENGTH = 7;
@@ -153,7 +131,7 @@ export const parseBranchList = (value) => {
 
 /**
  * Tells a full run from a partial one. Only a full run sets the commit status
- * and can notify.
+ * and notifies.
  *
  * @param {string} target Value of the target input.
  * @param {string} filter Test name filter.
@@ -232,7 +210,7 @@ export const planBranch = (branch, fullRun) => {
 };
 
 /**
- * Shortens a commit SHA the way the summaries and the messages show it.
+ * Shortens a commit SHA the way the summary shows it.
  *
  * @param {string} sha Commit SHA.
  *
@@ -302,11 +280,10 @@ export const classifyResult = ({ exitCode, hasJunit }) => {
  *
  * @returns {{
  *     state: CommitState,
- *     failedTargets: string[],
  *     description: string,
  *     outcomes: TargetOutcome[],
- * }} State and description of the status, the targets that did not pass and
- * the outcome of every target; a target without a result counts as `no-result`.
+ * }} State and description of the status and the outcome of every target; a
+ * target without a result counts as `no-result`.
  */
 export const summarizeBranch = (targets, results) => {
     const outcomes = targets.map((target) => ({
@@ -320,7 +297,6 @@ export const summarizeBranch = (targets, results) => {
     if (failedTargets.length === 0) {
         return {
             state: CommitState.Success,
-            failedTargets,
             description: `All ${targets.length} targets passed`,
             outcomes,
         };
@@ -328,68 +304,7 @@ export const summarizeBranch = (targets, results) => {
 
     return {
         state: CommitState.Failure,
-        failedTargets,
         description: `Failed: ${failedTargets.join(', ')}`.slice(0, STATUS_DESCRIPTION_MAX_LENGTH),
         outcomes,
     };
-};
-
-/**
- * Decides whether a finished branch is worth a notification.
- *
- * @param {CommitState} state State of the finished run.
- * @param {CommitState | null} previousState State of the previous verified
- * commit of the branch, `null` when there is none.
- *
- * @returns {Notification | null} Notification to send, `null` for none.
- */
-export const decideNotification = (state, previousState) => {
-    if (state === CommitState.Failure) {
-        return Notification.Failure;
-    }
-
-    return previousState === CommitState.Failure ? Notification.Recovery : null;
-};
-
-/**
- * Finds the state of the previous verified commit of a branch.
- *
- * @param {Array<CommitState | null>} history States of the status on the HEAD
- * and its ancestors from the newest to the oldest, `null` where a commit has
- * no status.
- *
- * @returns {CommitState | null} The newest state, `null` when no commit has one.
- */
-export const findPreviousState = (history) => {
-    return history.find((state) => state !== null) ?? null;
-};
-
-/**
- * Walks the history of a commit along the first parents. A merge commit is
- * followed into the branch it was merged into, not into the merged one.
- *
- * @param {string} sha Commit to start from.
- * @param {CommitNode[]} commits Known part of the history.
- * @param {number} limit The most ancestors to return.
- *
- * @returns {string[]} Ancestors from the nearest one, without the commit
- * itself. The walk ends at an ancestor whose own parents are not known.
- */
-export const firstParentChain = (sha, commits, limit) => {
-    const parentsBySha = new Map(commits.map((commit) => [commit.sha, commit.parents]));
-    const chain = [];
-    let current = sha;
-
-    while (chain.length < limit) {
-        const [firstParent] = parentsBySha.get(current) ?? [];
-
-        if (firstParent === undefined) {
-            break;
-        }
-
-        chain.push(firstParent);
-        current = firstParent;
-    }
-
-    return chain;
 };
