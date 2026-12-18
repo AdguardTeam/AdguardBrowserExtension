@@ -40,14 +40,9 @@
  * `--with-<pkg>` flags.
  *
  * Pin mode resolves the dev versions of the `--with-<pkg>` packages for this
- * PR and upserts `overrides` entries in the extension's pnpm-workspace.yaml
+ * PR and upserts pnpm.overrides entries in the extension's package.json
  * pointing at the AK tarball URLs (dependencies stay untouched), then
  * refreshes pnpm-lock.yaml with a single `pnpm install`.
- *
- * pnpm 11 and later read `overrides` from pnpm-workspace.yaml and ignore the
- * `pnpm.overrides` field in package.json. pnpm 12 blocks tarball URL overrides
- * used as subdependencies by default (`blockExoticSubdeps`), so pin mode also
- * sets `blockExoticSubdeps: false` temporarily and `--remove` deletes it.
  *
  * Every workflow run of the tsurlfilter PR publishes the packages under a
  * run-scoped version `<next-patch>-dev.pr<N>.<run_number>`, where the run
@@ -67,7 +62,7 @@
  * dev builds), the pin FAILS with an explicit instruction rather than silently
  * mixing stable and PR-built packages.
  *
- * Requires pnpm on PATH (extension repo pins pnpm >=12.26.0 <13).
+ * Requires pnpm on PATH (extension repo pins pnpm >=10.34.10 <11).
  *
  * The pin is TEMPORARY: never merge a branch carrying `-dev.pr` overrides.
  * Restore registry versions with `--remove` before committing/merging.
@@ -75,34 +70,23 @@
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-import type {
-    Document,
-    parseDocument as parseDocumentType,
-    Scalar as ScalarType,
-    YAMLMap as YAMLMapNode,
-} from 'yaml';
-
-// The pin action runs this tool from a checkout without workspace
-// dependencies, so `yaml` is installed into the action's user-local prefix and
-// exposed through NODE_PATH. Native ESM imports ignore NODE_PATH, so load the
-// package through CommonJS resolution, which honors it.
-const require = createRequire(import.meta.url);
-const { parseDocument, Scalar, YAMLMap } = require('yaml') as {
-    parseDocument: typeof parseDocumentType;
-    Scalar: typeof ScalarType;
-    YAMLMap: typeof YAMLMapNode;
-};
-
 const DEFAULT_REGISTRY = 'https://ak.int.agrd.dev/npm/npm-internal-dev';
 const DEV_MARK = '-dev.pr';
-const WORKSPACE_FILE = 'pnpm-workspace.yaml';
-const BLOCK_EXOTIC_SUBDEPS_KEY = 'blockExoticSubdeps';
-const TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT = ' Added by use-dev-builds.ts: dev overrides use tarball URLs.';
+
+/**
+ * The subset of the extension's package.json the tool touches, plus an index
+ * signature so a rewrite never loses unrelated fields.
+ */
+interface ExtensionManifest {
+    pnpm?: {
+        overrides?: Record<string, string>;
+    };
+    [key: string]: unknown;
+}
 
 /**
  * A recoverable CLI error: `run()` prints it as a `::error::` annotation and
@@ -171,171 +155,87 @@ export const readArgFromArgs = (args: string[], name: string): string => {
 };
 
 /**
- * Read and parse the extension's pnpm-workspace.yaml, preserving comments and
- * formatting.
+ * Read and parse the extension's package.json, preserving formatting.
  *
- * @param extensionDir Path to the browser-extension checkout.
+ * @param packageJsonPath Path to the extension's package.json.
  *
- * @returns The parsed workspace document, its path and whether the original
- *   file used CRLF line endings.
+ * @returns The parsed manifest plus the indentation string and line-ending
+ *   style of the original file (so a rewrite never normalizes the whole file).
  */
-const readWorkspace = (extensionDir: string): { document: Document; workspacePath: string; crlf: boolean } => {
-    const workspacePath = path.join(extensionDir, WORKSPACE_FILE);
-    if (!fs.existsSync(workspacePath)) {
-        return fail(`${workspacePath} does not exist — --extension must point at a browser-extension checkout`);
+const readManifest = (packageJsonPath: string): { manifest: ExtensionManifest; indentation: string; crlf: boolean } => {
+    const source = fs.readFileSync(packageJsonPath, 'utf8');
+    // Tolerate CRLF manifests (the shared set-dev-version action uses the same
+    // /^{\r?\n(...)/ probe when preserving indentation).
+    const indentMatch = source.match(/^{\r?\n([ \t]+)/);
+    let manifest: ExtensionManifest;
+    try {
+        manifest = JSON.parse(source) as ExtensionManifest;
+    } catch (error) {
+        return fail(`${packageJsonPath} is not valid JSON: ${(error as Error).message}`);
     }
-    const source = fs.readFileSync(workspacePath, 'utf8');
-    const document = parseDocument(source);
-    if (document.errors.length > 0) {
-        return fail(`${workspacePath} is not valid YAML: ${document.errors[0]!.message}`);
-    }
-    return { document, workspacePath, crlf: source.includes('\r\n') };
+    return {
+        manifest,
+        indentation: indentMatch ? indentMatch[1]! : '  ',
+        crlf: source.includes('\r\n'),
+    };
 };
 
 /**
- * Rewrite the extension's pnpm-workspace.yaml preserving its comments,
- * formatting and line-ending style.
+ * Rewrite the extension's package.json preserving its original formatting.
  *
- * @param workspacePath Path to the extension's pnpm-workspace.yaml.
- * @param document The workspace document to serialize.
+ * @param packageJsonPath Path to the extension's package.json.
+ * @param manifest The manifest to serialize.
+ * @param indentation Indentation string captured by {@link readManifest}.
  * @param crlf Whether the original file used CRLF line endings.
  */
-const writeWorkspace = (workspacePath: string, document: Document, crlf: boolean): void => {
-    const serialized = document.toString();
-    fs.writeFileSync(workspacePath, crlf ? serialized.replace(/\r?\n/g, '\r\n') : serialized);
+const writeManifest = (
+    packageJsonPath: string,
+    manifest: ExtensionManifest,
+    indentation: string,
+    crlf: boolean,
+): void => {
+    // Preserve the manifest's original line endings (CRLF vs LF) so a rewrite
+    // never normalizes the whole file and pollutes the diff.
+    const content = `${JSON.stringify(manifest, null, indentation)}\n`;
+    fs.writeFileSync(packageJsonPath, crlf ? content.replace(/\n/g, '\r\n') : content);
 };
 
 /**
- * The workspace `overrides` map, when it exists.
- *
- * @param document Parsed workspace document.
- *
- * @returns The overrides map, or `undefined` when the key is absent.
- */
-const overridesMap = (document: Document): YAMLMapNode | undefined => {
-    const overrides = document.get('overrides');
-    return overrides instanceof YAMLMap ? overrides : undefined;
-};
-
-/**
- * Every override in the workspace that carries a `-dev.pr` URL — the complete
+ * Every override in the manifest that carries a `-dev.pr` URL — the complete
  * set of dev pins the tool installs. `--remove` strips all of them, so it does
  * not need the `--with-<pkg>` flags.
  *
- * @param document Parsed workspace document.
+ * @param manifest Parsed extension manifest.
  *
  * @returns Override keys whose value is a `-dev.pr` URL.
  */
-export const devPinOverrides = (document: Document): string[] => {
-    const overrides = overridesMap(document);
-    if (!overrides) {
-        return [];
-    }
-    return overrides.items
-        .map((pair) => (pair.key instanceof Scalar ? String(pair.key.value) : String(pair.key)))
-        .filter((name) => {
-            const value = overrides.get(name);
-            return typeof value === 'string' && value.includes(DEV_MARK);
-        });
+export const devPinOverrides = (manifest: ExtensionManifest): string[] => {
+    const overrides = manifest.pnpm?.overrides ?? {};
+    return Object.keys(overrides).filter((name) => {
+        const url = overrides[name];
+        return typeof url === 'string' && url.includes(DEV_MARK);
+    });
 };
 
 /**
- * Upsert dev pin tarball URLs into the workspace `overrides` map.
- *
- * @param document Parsed workspace document.
- * @param urls Package name -> AK tarball URL.
- */
-export const upsertDevPins = (document: Document, urls: Record<string, string>): void => {
-    let overrides = document.get('overrides', true);
-    if (overrides === undefined) {
-        const created = document.createNode({}) as YAMLMapNode;
-        document.set('overrides', created);
-        overrides = created;
-    } else if (overrides instanceof Scalar && overrides.value === null) {
-        const created = document.createNode({}) as YAMLMapNode;
-        const comment = overrides.commentBefore ?? overrides.comment;
-        if (comment !== undefined) {
-            created.commentBefore = comment;
-        }
-        document.set('overrides', created);
-        overrides = created;
-    } else if (!(overrides instanceof YAMLMap)) {
-        fail(
-            `${WORKSPACE_FILE} has a non-map overrides value`
-            + ` (${JSON.stringify(document.get('overrides'))}); expected a mapping`,
-        );
-    }
-    for (const [name, url] of Object.entries(urls)) {
-        (overrides as YAMLMapNode).set(name, url);
-    }
-};
-
-/**
- * Allow exotic subdependencies in pnpm-workspace.yaml while the temporary dev
- * pins are active. pnpm 12 blocks tarball URL overrides in subdependencies by
- * default and fails the install with `ERR_PNPM_EXOTIC_SUBDEP`.
- *
- * The tool adds the setting with a marker comment so `--remove` can delete the
- * exact key it added. A pre-existing `blockExoticSubdeps: false` stays in
- * place and a stricter value fails the pin.
- *
- * @param document Parsed workspace document.
- *
- * @throws {UsageError} When `blockExoticSubdeps` is set to a value other than
- *   `false`.
- */
-export const allowExoticSubdeps = (document: Document): void => {
-    const existing = document.get(BLOCK_EXOTIC_SUBDEPS_KEY);
-    if (existing !== undefined) {
-        if (existing === false) {
-            return;
-        }
-        fail(
-            `${WORKSPACE_FILE} sets ${BLOCK_EXOTIC_SUBDEPS_KEY}: ${JSON.stringify(existing)};`
-            + ' set it to false or remove it before pinning dev builds',
-        );
-    }
-    const key = document.createNode(BLOCK_EXOTIC_SUBDEPS_KEY);
-    if (key instanceof Scalar) {
-        key.commentBefore = TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT;
-    }
-    document.set(key, document.createNode(false));
-};
-
-/**
- * Remove every dev pin and the temporary `blockExoticSubdeps` setting from
- * pnpm-workspace.yaml.
+ * Remove every dev pin the tool previously installed.
  *
  * @param extensionDir Path to the browser-extension checkout.
  *
- * @returns `true` when at least one pin was removed and the workspace was
+ * @returns `true` when at least one pin was removed and the manifest was
  *   rewritten; `false` when no dev pins were present.
  */
 export const stripDevPins = (extensionDir: string): boolean => {
-    const { document, workspacePath, crlf } = readWorkspace(extensionDir);
-    const present = devPinOverrides(document);
-    let changed = false;
-    for (const name of present) {
-        document.deleteIn(['overrides', name]);
-        changed = true;
-    }
-    // Remove an empty overrides map so the workspace file keeps its original
-    // shape after the last pin is gone.
-    if (present.length > 0 && overridesMap(document)?.items.length === 0) {
-        document.delete('overrides');
-    }
-    if (document.contents instanceof YAMLMap
-        && document.contents.items.some((pair) => pair.key instanceof Scalar
-            && pair.key.value === BLOCK_EXOTIC_SUBDEPS_KEY
-            && pair.key.commentBefore === TEMP_BLOCK_EXOTIC_SUBDEPS_COMMENT)
-        && document.get(BLOCK_EXOTIC_SUBDEPS_KEY) === false) {
-        document.delete(BLOCK_EXOTIC_SUBDEPS_KEY);
-        changed = true;
-    }
-    if (!changed) {
+    const packageJsonPath = path.join(extensionDir, 'package.json');
+    const { manifest, indentation, crlf } = readManifest(packageJsonPath);
+    const present = devPinOverrides(manifest);
+    if (present.length === 0) {
         return false;
     }
-    writeWorkspace(workspacePath, document, crlf);
+    for (const name of present) {
+        delete manifest.pnpm!.overrides![name];
+    }
+    writeManifest(packageJsonPath, manifest, indentation, crlf);
     return true;
 };
 
@@ -587,24 +487,18 @@ export const selectRunSet = (
  * The `-dev.pr` overrides for the bridged set that are NOT dev pins — the set
  * must be pinned as a whole, so these block the pin until moved aside.
  *
- * @param document Parsed workspace document.
+ * @param manifest Parsed extension manifest.
  * @param bridgedPackages The `--with-<pkg>` set being pinned.
  *
  * @returns Human-readable `name=value` strings of the conflicting overrides.
  */
-export const findConflicts = (document: Document, bridgedPackages: string[]): string[] => {
-    const overrides = overridesMap(document);
-    if (!overrides) {
-        return [];
-    }
+export const findConflicts = (manifest: ExtensionManifest, bridgedPackages: string[]): string[] => {
+    const overrides = manifest.pnpm?.overrides ?? {};
     return bridgedPackages
         .map((dir) => `@adguard/${dir}`)
-        .filter((name) => {
-            const value = overrides.get(name);
-            return value !== undefined
-                && !(typeof value === 'string' && value.includes(DEV_MARK));
-        })
-        .map((name) => `${name}=${JSON.stringify(overrides.get(name))}`);
+        .filter((name) => overrides[name] !== undefined
+            && !(typeof overrides[name] === 'string' && overrides[name].includes(DEV_MARK)))
+        .map((name) => `${name}=${JSON.stringify(overrides[name])}`);
 };
 
 /**
@@ -661,12 +555,8 @@ const main = (): void => {
     }
 
     const packageJsonPath = path.join(extensionDir, 'package.json');
-    const workspaceFilePath = path.join(extensionDir, WORKSPACE_FILE);
     if (!fs.existsSync(packageJsonPath)) {
         fail(`${packageJsonPath} does not exist — --extension must point at a browser-extension checkout`);
-    }
-    if (!fs.existsSync(workspaceFilePath)) {
-        fail(`${workspaceFilePath} does not exist — --extension must point at a browser-extension checkout`);
     }
 
     if (removeMode) {
@@ -699,22 +589,25 @@ const main = (): void => {
 
     // Indivisible-set preflight: the packages must be pinned as a whole. If any
     // of them already carries a non-dev override, fail BEFORE touching the
-    // workspace file so the developer is not left with a mixed stable/PR
-    // combination that the final summary would then misreport as "all pinned".
-    const { document, workspacePath, crlf } = readWorkspace(extensionDir);
-    const conflicts = findConflicts(document, BRIDGED_PACKAGES);
+    // manifest so the developer is not left with a mixed stable/PR combination
+    // that the final summary would then misreport as "all pinned".
+    const { manifest, indentation, crlf } = readManifest(packageJsonPath);
+    const conflicts = findConflicts(manifest, BRIDGED_PACKAGES);
     if (conflicts.length > 0) {
         fail(
             `cannot pin: ${conflicts.length} bridged override(s) are not dev pins — the set must be pinned as a whole:\n`
             + `  ${conflicts.join('\n  ')}\n`
-            + `Move these aside (or delete them) in ${WORKSPACE_FILE}, then re-run.`
+            + 'Move these aside (or delete them) in the extension package.json, then re-run.'
             + " (--remove only strips dev pins, so it won't drop a manual override.)",
         );
     }
 
-    allowExoticSubdeps(document);
-    upsertDevPins(document, urls);
-    writeWorkspace(workspacePath, document, crlf);
+    manifest.pnpm = manifest.pnpm ?? {};
+    manifest.pnpm.overrides = manifest.pnpm.overrides ?? {};
+    for (const [name, url] of Object.entries(urls)) {
+        manifest.pnpm.overrides[name] = url;
+    }
+    writeManifest(packageJsonPath, manifest, indentation, crlf);
     // A single install is enough: every run carries a fresh run-scoped
     // tarball URL, so refreshing the overrides (rather than strip-then-
     // reinstall) is sufficient to record the new integrity in pnpm-lock.yaml.
@@ -724,7 +617,7 @@ const main = (): void => {
     for (const [name, url] of Object.entries(urls)) {
         console.log(`  ${name} -> ${url.split('/').pop()}`);
     }
-    console.log(`\nTemporary dev pins applied. Do NOT commit ${WORKSPACE_FILE}/pnpm-lock.yaml as-is, and never`);
+    console.log('\nTemporary dev pins applied. Do NOT commit package.json/pnpm-lock.yaml as-is, and never');
     console.log('let -dev overrides reach master/release. Restore registry versions before merging:');
     console.log(`  pnpm tsx tools/ci/use-dev-builds.ts --remove --extension ${extensionDir}`);
     console.log('Re-run this command after every push to the tsurlfilter PR.');

@@ -65,7 +65,7 @@
 Ensure that the following software is installed on your computer:
 
 - [Node.js][nodejs]: v22 (you can install multiple versions using [nvm][nvm])
-- [pnpm][pnpm]: v12.26.0
+- [pnpm][pnpm]: v10.34.10
 - [Git][git]
 - [Docker][docker] (optional, for CI-like builds and Firefox reviewer builds)
 
@@ -721,12 +721,8 @@ to the internal Artifact Keeper npm registry on every push to the PR
    From then on, every CI job on that branch (lint, unit tests, integration
    tests, e2e, dev builds) pins the highest published bridge run for that
    tsurlfilter PR (all six packages must be present for the selected run) via
-   workspace-local `overrides` in `pnpm-workspace.yaml` before building.
-   While the pins are active, pin mode also temporarily writes
-   `blockExoticSubdeps: false` (with a marker comment) to
-   `pnpm-workspace.yaml`; a stricter pre-existing value fails the pin, and
-   `--remove` deletes the temporary key. Nothing extra is committed — the
-   overrides and temporary setting are applied inside the CI workspace only.
+   workspace-local `pnpm.overrides` before building. Nothing extra is
+   committed — the overrides are applied inside the CI workspace only.
 
 1. QA artifacts: run **Actions → tsurlfilter dev builds → Run workflow**
    (optionally passing a different PR number or an exact run number) and
@@ -762,12 +758,8 @@ to the internal Artifact Keeper npm registry on every push to the PR
 > CI exactly, you can instead pin the AK dev builds in your working copy
 > with the same tool the CI action runs:
 > `pnpm tsx tools/ci/use-dev-builds.ts --pr <N> --run <run-number> --extension . --with-dnr-converter --with-css-tokenizer --with-agtree --with-tsurlfilter --with-dnr-rulesets --with-tswebextension`
-> Pin mode writes the temporary `overrides` and also temporarily sets
-> `blockExoticSubdeps: false` in `pnpm-workspace.yaml`; a stricter
-> pre-existing value fails the pin, and
-> `--remove --extension .` deletes both the dev overrides and the temporary
-> key. Do not commit the resulting `pnpm-workspace.yaml` / `pnpm-lock.yaml`
-> changes.
+> (undo with `--remove --with-…`). Do not commit the resulting `package.json`
+> / `pnpm-lock.yaml` changes.
 
 #### Running CI tests locally
 
@@ -837,20 +829,12 @@ The MV3-only command (`pnpm resources:mv3`) performs these steps:
    lagging `stable-<line>` tag) keeps the pin and warns instead of rolling the
    rulesets back. When the variable is not set, the public npm registry is used (set
    the variable locally only while on the VPN). The Artifact Keeper
-   `npm-internal` repository hosts the `@adguard/dnr-rulesets` tarball, so only
-   that package is fetched from it — the rest of the dependency tree resolves
-   from npm. The workspace declares the Artifact Keeper registry URL in
-   `pnpm-workspace.yaml` so pnpm 12 can verify and fetch locked tarballs hosted
-   there. Its `prefix: ak` only adds an explicit alias for `ak:` specifiers and
-   does not route the `@adguard` scope, so ordinary range resolution of
-   `@adguard/dnr-rulesets` and every other package stays on npm. When resolving
-   from AK (for example in CI or for the Artifact-Keeper-only 7.0 line), the
-   resources updater and the committed lockfile use AK tarball URLs; the
-   tarball URL recorded in `pnpm-lock.yaml` is rewritten back to
-   `registry.npmjs.org` once the fresh version is confirmed published there, so
-   installs keep working where Artifact Keeper is unreachable (e.g. the public
-   mirror). A frozen install whose lockfile still records an AK tarball URL
-   needs work-network access until that rewrite happens.
+   `npm-internal` repository only mirrors `@adguard`-scoped packages, so only
+   the dnr-rulesets tarball is actually fetched from it — the rest of the
+   dependency tree still resolves from npm. The tarball URL recorded in
+   `pnpm-lock.yaml` is rewritten back to `registry.npmjs.org` once the fresh
+   version is confirmed published there, so installs keep working where Artifact
+   Keeper is unreachable (e.g. the public mirror).
 2. **Copies MV3 resources**: Loads the prebuilt filters, metadata and declarative rulesets for Chrome, Opera and Edge from the updated package.
 3. **Updates local test script rules**: Fetches script rules from test cases.
 4. **Updates local resources for MV3**: Prepares bundled local script resources for all three MV3 targets.
@@ -913,9 +897,10 @@ pnpm crx keygen ./private/AdguardBrowserExtension
         /bin/bash
     ```
 
-1. Inside the docker container, install the dependencies:
+1. Inside the docker container, install the repository's pinned pnpm and the dependencies:
 
     ```shell
+    npm install -g pnpm@10.34.10
     pnpm install
     ```
 

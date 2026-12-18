@@ -3,24 +3,3 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@adguard/*'
-
-# pnpm 12 verifies every locked tarball against the registry metadata. If the
-# lockfile pins a @adguard/dnr-rulesets version that lives only on the internal
-# Artifact Keeper npm registry, declare that registry so verification checks the
-# tarball against AK metadata. The `ak` prefix lets callers address it
-# explicitly (e.g. `ak:@adguard/dnr-rulesets@<version>`); specifiers without the
-# `ak:` prefix keep resolving from npm, and the `@adguard` scope is not routed
-# to AK.
-registries:
-  'https://ak.int.agrd.dev/npm/npm-internal/':
-    prefix: ak
-
-# pnpm 12 runs dependency build scripts only for packages listed here.
-# An unlisted script fails the install with ERR_PNPM_IGNORED_BUILDS.
-allowBuilds:
-  # postinstall links the native @swc/core binding.
-  '@swc/core': true
-  # postinstall only prints a funding message.
-  core-js: false
-  # postinstall installs the esbuild native binary used by the build tools.
-  esbuild: true

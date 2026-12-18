@@ -7,7 +7,7 @@ RUN apt-get update \
     && apt-get install -y git curl zip xz-utils \
     # clean up
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g pnpm@12.26.0
+    && npm install -g pnpm@10.34.10
 
 # Prevent "dubious ownership" error in git
 RUN git config --global --add safe.directory '*'
@@ -74,11 +74,11 @@ RUN curl -fsSL \
 
 # ============================================================================
 # Stage: deps
-# Cached until package.json/pnpm-workspace.yaml/pnpm-lock.yaml changes
+# Cached until package.json/pnpm-lock.yaml changes
 # ============================================================================
 FROM base AS deps
 
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml ./
 
 RUN --mount=type=cache,target=/pnpm-store,id=browser-extension-pnpm \
     # Set cache directory.
