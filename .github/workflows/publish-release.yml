@@ -42,7 +42,11 @@ on:
 # parallel and race on the same store environments, Deployer modules and tag.
 # An in-flight release is never cancelled.
 concurrency:
-  group: publish-release-${{ github.repository }}
+  # The group predicate repeats resolve-version.if, including the 285975488
+  # fallback for an unset RELEASE_BOT_USER_ID. A release keeps the shared
+  # publish group; any other event gets a unique group so it cannot cancel or
+  # replace a pending release.
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release-bump/') && github.event.pull_request.user.id == fromJSON(vars.RELEASE_BOT_USER_ID || '285975488'))) && format('publish-release-{0}', github.repository) || format('publish-release-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 
 env:
@@ -53,6 +57,9 @@ jobs:
   resolve-version:
     # Publish only on manual dispatch or a merged release-bump/* PR from the
     # release bot (matched by immutable user id, so renames can't break it).
+    # Keep in sync with the concurrency.group expression above, including the
+    # 285975488 fallback: drift breaks release queue isolation and the
+    # release-bot check.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
@@ -869,14 +876,18 @@ jobs:
       contents: write
       id-token: write
 
-  # The single notification job for the release pipeline. A closed PR without
-  # a release-bump branch skips `resolve-version`, so the job must not start
-  # for it. `Decide notification` computes whether the run is a successful
-  # release (post one summary and resolve the alert state) or a failed or
-  # cancelled run (post one alert, including cancelled runs). The summary
-  # preparation steps run fail-open: a failed checkout, Vault fetch or live
-  # store read must not redden a successful release run, and `Send alert` has
-  # no step `if:` so the summary still posts and resolves the state.
+  # The single notification job for a release run that started. A closed PR
+  # without a release-bump branch skips `resolve-version`, so the job must not
+  # start for it. `Decide notification` computes whether the run is a
+  # successful release (post one summary and resolve the alert state) or a
+  # failed or cancelled run (post one alert, including cancelled runs). The
+  # `publish-release-cancelled.yml` observer checks whether this `Notify` job
+  # succeeded and only alerts for a cancelled run without a successful
+  # `Notify` job (for example a pending run replaced before it ran), so one
+  # run never posts two alerts. The summary preparation steps run fail-open:
+  # a failed checkout, Vault fetch or live store read must not redden a
+  # successful release run, and `Send alert` has no step `if:` so the summary
+  # still posts and resolves the state.
   notify:
     name: Notify
     needs: [resolve-version, preflight, build, tag, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]

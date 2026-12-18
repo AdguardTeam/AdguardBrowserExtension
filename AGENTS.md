@@ -424,7 +424,8 @@ Descriptions must be complete sentences.
 
 - Workflows: `.github/workflows/` (`ci.yml`, `cleanup-merged-branch.yml`,
   `e2e.yml`, `e2e-nightly.yml`, `prepare-release.yml`, `publish-release.yml`,
-  `auto-build.yml`, `tsurlfilter-dev-builds.yml`)
+  `publish-release-cancelled.yml`, `auto-build.yml`,
+  `tsurlfilter-dev-builds.yml`)
 - `e2e-nightly.yml` runs the nightly E2E suite on a schedule and sets the
   `e2e-nightly` commit status (see DEVELOPMENT.md, "Nightly runs on CI"). Its
   logic lives in `tools/ci/e2e-nightly/*.mjs`: these scripts run on the

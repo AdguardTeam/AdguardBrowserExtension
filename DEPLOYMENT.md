@@ -123,6 +123,10 @@ Workflow files:
   for the lightweight tag, and the release preview calls
   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
   (both maintained there; track `master` by project convention)
+- `publish-release-cancelled.yml` — `workflow_run` observer for cancelled
+  `publish-release.yml` runs whose `Notify` job did not run successfully (for
+  example a pending run replaced before it started); posts a Slack alert to
+  `#adguard-extension-vcs`
 - `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
 - `cleanup-merged-branch.yml` — deletes a merged PR head branch through
   `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
