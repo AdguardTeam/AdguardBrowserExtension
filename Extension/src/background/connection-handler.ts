@@ -57,6 +57,12 @@ export class ConnectionHandler {
         ConnectionHandler.onPortConnection(port);
 
         port.onMessage.addListener((message) => {
+            if (port.name === KEEP_ALIVE_PORT_NAME) {
+                // Messages on the keep-alive port are ignored regardless of payload.
+                // Receiving them resets the Firefox event page idle timer.
+                return;
+            }
+
             if (!messageHasTypeAndDataFields(message)) {
                 logger.error('[ext.ConnectionHandler.handleConnection]: received message in ConnectionHandler.handleConnection has no type or data field:', message);
                 return;

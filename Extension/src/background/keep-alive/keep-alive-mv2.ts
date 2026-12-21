@@ -28,6 +28,13 @@ import { KEEP_ALIVE_PORT_NAME } from '../../common/constants';
 import { KeepAliveCommon } from './keep-alive-common';
 
 /**
+ * Interval for sending keep-alive messages from the content script.
+ * Must be shorter than the Firefox event page idle timeout (30 seconds)
+ * so that the page is not terminated and reinitialized.
+ */
+export const KEEP_ALIVE_HEARTBEAT_INTERVAL_MS = 10000;
+
+/**
  * Code which is injected into the page as content-script to keep the connection alive.
  * Used in MV2 with code-based script injection.
  */
@@ -39,11 +46,20 @@ const keepAliveCode = `
     }
 
     function connect() {
-        browser.runtime.connect({ name: '${KEEP_ALIVE_PORT_NAME}' })
-            .onDisconnect
-            .addListener(() => {
-                connect();
-            });
+        const port = browser.runtime.connect({ name: '${KEEP_ALIVE_PORT_NAME}' });
+        const heartbeatId = setInterval(() => {
+            try {
+                // A port message resets the Firefox event page idle timer.
+                port.postMessage('${KEEP_ALIVE_PORT_NAME}');
+            } catch (e) {
+                clearInterval(heartbeatId);
+            }
+        }, ${KEEP_ALIVE_HEARTBEAT_INTERVAL_MS});
+
+        port.onDisconnect.addListener(() => {
+            clearInterval(heartbeatId);
+            connect();
+        });
     }
 
     // AG-37908
