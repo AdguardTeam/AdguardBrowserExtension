@@ -49,8 +49,8 @@ on:
         description: >-
           Run pnpm resources:mv3 and pnpm resources before the freshness guard
           and version bump so the release-bump PR carries refreshed DNR
-          rulesets and filter metadata. The guard fails on stale resources
-          when false.
+          rulesets and filter metadata. The guard fails on a stale pinned
+          DNR rulesets version when false.
         required: false
         type: boolean
         default: false
@@ -171,8 +171,8 @@ jobs:
 
       # The freshness guard always runs before the bump; with
       # update-resources=true it checks the refreshed tree after the update.
-      # Transport failures are warnings (fail-open); explicitly stale resources
-      # fail the run.
+      # It checks the pinned @adguard/dnr-rulesets version against the registry.
+      # Transport failures are warnings (fail-open); a stale pin fails the run.
       - name: Check resources freshness
         env:
           ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}

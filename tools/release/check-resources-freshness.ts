@@ -23,9 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { LOCAL_METADATA_FILE_NAME, REMOTE_METADATA_FILE_NAME } from '../../constants';
 import { resolveDnrRulesetsRegistry } from '../resources/dnr-rulesets-registry';
-import { EXTENSION_FILTERS_SERVER_URL_FORMAT, FILTERS_DEST } from '../resources/filters-paths';
 import {
     isNewerStableVersion,
     isPinExemptFromUpdate,
@@ -35,7 +33,6 @@ import {
     resolveTargetVersion,
     type PackageMetadata,
 } from '../resources/dnr-rulesets-version';
-import { MV2_BROWSERS } from '../resources/mv2-browsers';
 
 /* eslint-disable @typescript-eslint/naming-convention */
 const __filename = fileURLToPath(import.meta.url);
@@ -45,38 +42,7 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const PACKAGE_JSON_PATH = 'package.json';
 const DNR_RULESETS_PACKAGE_NAME = '@adguard/dnr-rulesets';
-const LOCAL_METADATA_PATH_FORMAT = `${FILTERS_DEST}/${LOCAL_METADATA_FILE_NAME}`;
 const FETCH_TIMEOUT_MS = 15_000;
-
-/**
- * Filter entry from a filters metadata file (`filters.js` upstream or
- * `filters.json` locally).
- */
-export type FilterMetadata = {
-    filterId: number;
-    name?: string;
-    version?: string;
-    timeUpdated?: string;
-};
-
-/**
- * Parsed filters metadata: the fields the freshness check relies on.
- */
-export type FiltersMetadata = {
-    filters: FilterMetadata[];
-};
-
-/**
- * Stale MV2 filter entry reported by {@link findStaleMv2Filters}.
- */
-export type StaleMv2Filter = {
-    filterId: number;
-    name?: string;
-    localVersion?: string;
-    upstreamVersion?: string;
-    localTimeUpdated?: string;
-    upstreamTimeUpdated?: string;
-};
 
 /**
  * Result of the MV3 staleness check.
@@ -138,141 +104,6 @@ export type FreshnessCheckOptions = {
      * Fetch implementation override for tests.
      */
     fetchImpl?: typeof fetch;
-};
-
-/**
- * Parses raw filters metadata JSON (local `filters.json` or upstream
- * `filters.js`, which is JSON despite the extension).
- *
- * @param content Raw metadata content.
- *
- * @returns Parsed metadata with normalized filter entries.
- *
- * @throws {Error} When the content is not valid filters metadata.
- */
-export const parseFiltersMetadata = (content: string): FiltersMetadata => {
-    const parsed: unknown = JSON.parse(content);
-    if (typeof parsed !== 'object' || parsed === null) {
-        throw new Error('Invalid filters metadata: expected a JSON object');
-    }
-
-    const { filters } = parsed as { filters?: unknown };
-    if (!Array.isArray(filters)) {
-        throw new Error('Invalid filters metadata: missing "filters" array');
-    }
-
-    const normalized = filters.filter((entry): entry is FilterMetadata => (
-        typeof entry === 'object'
-        && entry !== null
-        && typeof (entry as FilterMetadata).filterId === 'number'
-    ));
-
-    return { filters: normalized };
-};
-
-/**
- * Parses a `timeUpdated` value to a timestamp in milliseconds.
- *
- * @param value `timeUpdated` string, e.g. `2026-12-03T16:10:25+0000`.
- *
- * @returns Timestamp in milliseconds, or `undefined` when absent or invalid.
- */
-const parseTimestamp = (value: string | undefined): number | undefined => {
-    if (!value) {
-        return undefined;
-    }
-    const timestamp = Date.parse(value);
-    return Number.isNaN(timestamp) ? undefined : timestamp;
-};
-
-/**
- * Compares two dotted versions numerically (e.g. `2.1.10.32` vs `2.1.10.0`).
- *
- * @param left Left version.
- * @param right Right version.
- *
- * @returns Negative when left is older, positive when newer, zero when equal.
- */
-const compareVersions = (left: string, right: string): number => {
-    const leftParts = left.split('.');
-    const rightParts = right.split('.');
-    const length = Math.max(leftParts.length, rightParts.length);
-    for (let index = 0; index < length; index += 1) {
-        const leftRaw = leftParts[index];
-        const rightRaw = rightParts[index];
-        const leftNumber = leftRaw === undefined ? 0 : Number(leftRaw);
-        const rightNumber = rightRaw === undefined ? 0 : Number(rightRaw);
-        if (Number.isNaN(leftNumber) || Number.isNaN(rightNumber)) {
-            if (leftRaw === rightRaw) {
-                continue;
-            }
-            return (leftRaw ?? '') > (rightRaw ?? '') ? 1 : -1;
-        }
-        if (leftNumber !== rightNumber) {
-            return leftNumber > rightNumber ? 1 : -1;
-        }
-    }
-    return 0;
-};
-
-/**
- * Decides whether a local filter is stale compared to upstream: a later
- * upstream `timeUpdated` marks it stale, and equal or missing timestamps fall
- * back to comparing `version`.
- *
- * @param local Local filter entry.
- * @param upstream Upstream filter entry.
- *
- * @returns `true` when the upstream filter is newer.
- */
-const isFilterStale = (local: FilterMetadata, upstream: FilterMetadata): boolean => {
-    const localTimestamp = parseTimestamp(local.timeUpdated);
-    const upstreamTimestamp = parseTimestamp(upstream.timeUpdated);
-    if (localTimestamp !== undefined && upstreamTimestamp !== undefined && localTimestamp !== upstreamTimestamp) {
-        return upstreamTimestamp > localTimestamp;
-    }
-    if (local.version !== undefined && upstream.version !== undefined) {
-        return compareVersions(upstream.version, local.version) > 0;
-    }
-    return false;
-};
-
-/**
- * Finds local MV2 filters that are behind the upstream filters metadata. It
- * matches filters by `filterId` and ignores upstream filters absent locally
- * (new filters are not considered stale).
- *
- * @param local Local `filters.json` metadata.
- * @param upstream Upstream `filters.js` metadata.
- *
- * @returns Stale filters.
- */
-export const findStaleMv2Filters = (
-    local: FiltersMetadata,
-    upstream: FiltersMetadata,
-): StaleMv2Filter[] => {
-    const localById = new Map(local.filters.map((filter) => [filter.filterId, filter]));
-    const stale: StaleMv2Filter[] = [];
-
-    for (const upstreamFilter of upstream.filters) {
-        const localFilter = localById.get(upstreamFilter.filterId);
-        if (!localFilter) {
-            continue;
-        }
-        if (!isFilterStale(localFilter, upstreamFilter)) {
-            continue;
-        }
-        stale.push({
-            filterId: localFilter.filterId,
-            name: upstreamFilter.name ?? localFilter.name,
-            localVersion: localFilter.version,
-            upstreamVersion: upstreamFilter.version,
-            localTimeUpdated: localFilter.timeUpdated,
-            upstreamTimeUpdated: upstreamFilter.timeUpdated,
-        });
-    }
-
-    return stale;
 };
 
 /**
@@ -351,65 +182,6 @@ const formatError = (error: unknown): string => {
 };
 
 /**
- * Describes one stale MV2 filter for the report.
- *
- * @param filter Stale filter entry.
- *
- * @returns Human-readable description.
- */
-const describeStaleFilter = (filter: StaleMv2Filter): string => {
-    const label = filter.name ? `${filter.name} (id ${filter.filterId})` : `filter ${filter.filterId}`;
-    const local = `${filter.localVersion ?? 'unknown'} @ ${filter.localTimeUpdated ?? 'unknown'}`;
-    const upstream = `${filter.upstreamVersion ?? 'unknown'} @ ${filter.upstreamTimeUpdated ?? 'unknown'}`;
-    return `${label}: local ${local}, upstream ${upstream}`;
-};
-
-/**
- * Checks MV2 filter metadata freshness for every browser target. Network/HTTP
- * failures become warnings and skip the affected source; they never fail the
- * check.
- *
- * @param repoRoot Repository root.
- * @param fetchImpl Fetch implementation.
- *
- * @returns Stale entries, warnings, and skipped sources.
- */
-const checkMv2Freshness = async (
-    repoRoot: string,
-    fetchImpl: typeof fetch,
-): Promise<FreshnessReport> => {
-    const stale: string[] = [];
-    const warnings: string[] = [];
-    const skipped: string[] = [];
-
-    for (const browser of MV2_BROWSERS) {
-        const localPath = path.join(
-            repoRoot,
-            LOCAL_METADATA_PATH_FORMAT.replace('%browser', browser),
-        );
-        const local = parseFiltersMetadata(fs.readFileSync(localPath, 'utf8'));
-        const upstreamUrl = `${EXTENSION_FILTERS_SERVER_URL_FORMAT.replace('%browser', browser)}/${REMOTE_METADATA_FILE_NAME}`;
-
-        let upstream: FiltersMetadata;
-        try {
-            upstream = parseFiltersMetadata(await fetchText(fetchImpl, upstreamUrl));
-        } catch (error) {
-            warnings.push(`Could not check MV2 ${browser} filters freshness (${formatError(error)}); skipping`);
-            skipped.push(`MV2 ${browser} filters`);
-            continue;
-        }
-
-        const staleFilters = findStaleMv2Filters(local, upstream);
-        if (staleFilters.length > 0) {
-            const details = staleFilters.map(describeStaleFilter).join(', ');
-            stale.push(`MV2 ${browser} filters: ${details}`);
-        }
-    }
-
-    return { stale, warnings, skipped };
-};
-
-/**
  * Checks the pinned `@adguard/dnr-rulesets` version against the registry.
  * Exact pins on the public npm registry and prerelease pins are not stale.
  * Network/HTTP failures become warnings and skip the source.
@@ -479,8 +251,7 @@ const checkMv3Freshness = async (
 };
 
 /**
- * Runs the resources freshness check: all four MV2 browser metadata files and
- * the pinned MV3 DNR rulesets version.
+ * Runs the resources freshness check for the pinned MV3 DNR rulesets version.
  *
  * @param options Check options.
  *
@@ -493,16 +264,7 @@ export const checkResourcesFreshness = async (
     const repoRoot = resolveRepoRoot(options);
     const fetchImpl = options.fetchImpl ?? fetch;
 
-    const [mv2, mv3] = await Promise.all([
-        checkMv2Freshness(repoRoot, fetchImpl),
-        checkMv3Freshness(repoRoot, env, fetchImpl),
-    ]);
-
-    return {
-        stale: [...mv2.stale, ...mv3.stale],
-        warnings: [...mv2.warnings, ...mv3.warnings],
-        skipped: [...mv2.skipped, ...mv3.skipped],
-    };
+    return checkMv3Freshness(repoRoot, env, fetchImpl);
 };
 
 /**
@@ -524,7 +286,7 @@ export const main = async (options: FreshnessCheckOptions = {}): Promise<number>
     if (report.stale.length > 0) {
         const details = report.stale.join('; ');
         console.log(
-            `::error::Stale resources detected: ${details}. Run "pnpm resources:mv3 && pnpm resources" and commit the updated resources.`,
+            `::error::Stale resources detected: ${details}. Run "pnpm resources:mv3" and commit the updated resources.`,
         );
         return 1;
     }

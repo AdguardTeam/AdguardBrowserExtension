@@ -60,13 +60,14 @@ Release flow:
    When the `update-resources` checkbox is enabled (default off), the workflow
    first runs `pnpm resources:mv3` and then `pnpm resources` in the same job, so
    the `release-bump` PR includes the refreshed DNR rulesets and filters. Next,
-   the resources freshness guard runs before the bump: it compares the MV2
-   filter metadata with `filters.adtidy.org` and the pinned
-   `@adguard/dnr-rulesets` version with Artifact Keeper. Both release workflows
-   require a non-empty `ARTIFACT_KEEPER_URL` and fail fast otherwise, so the
-   release guard always reads Artifact Keeper; the npm fallback applies only to
-   local CLI runs. Only then the bump runs. Stale resources fail the run; an
-   unreachable source is only a warning.
+   the resources freshness guard runs before the bump: it compares the pinned
+   `@adguard/dnr-rulesets` version with Artifact Keeper. It does not compare the
+   MV2 filter metadata with `filters.adtidy.org`, because the filter lists
+   update hourly and the comparison would make releases race with the server.
+   Both release workflows require a non-empty `ARTIFACT_KEEPER_URL` and fail
+   fast otherwise, so the release guard always reads Artifact Keeper; the npm
+   fallback applies only to local CLI runs. Only then the bump runs. A stale
+   DNR rulesets pin fails the run; an unreachable source is only a warning.
 2. Merge the `release-bump/*` PR. To change the rollout percentage, edit the
    `Chrome Web Store rollout: N%` line in the PR body before merging. To
    exclude a store, edit the three store marker lines in the PR body before
@@ -246,8 +247,7 @@ commits, and states `Tags are never force-moved.` A manual dispatch accepts only
 like a version tag is rejected. An invalid ref fails in the `resolve-version`
 job before the build jobs start. The `resolve-version` job runs the resources
 freshness guard after resolving the version and before `preflight` starts:
-stale MV2 filter metadata or a newer MV3 DNR ruleset version on the pinned
-line fails the run. The `preflight` job runs only the bundle-size and locale
+a newer MV3 DNR ruleset version on the pinned line fails the run. The `preflight` job runs only the bundle-size and locale
 checks. The guard is skipped when the release tag already exists on origin,
 regardless of the trigger or the selected ref. A re-run, a re-tag, or a manual
 dispatch on `master` for an
@@ -594,8 +594,8 @@ variants are noted.
    `store-cws`, `store-amo` and `store-edge` (default `true`). Enable
    `update-resources` to run `pnpm resources:mv3` and then `pnpm resources`
    inside the workflow before the freshness guard and commit the refreshed
-   resources in the same PR; otherwise the freshness guard fails if the
-   checked-out filters or DNR rulesets are stale.
+   resources in the same PR; otherwise the freshness guard fails if the pinned
+   `@adguard/dnr-rulesets` version is stale.
 
 7. **Merge the `release-bump/*` PR.** `publish-release.yml` takes over: it
    builds the main artifacts, tags the merge commit, and waits for the release

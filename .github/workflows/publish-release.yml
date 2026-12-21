@@ -201,11 +201,11 @@ jobs:
             exit 1
           fi
 
-      # Refuse to build a release whose MV2 filters or MV3 DNR rulesets are
-      # older than upstream. This runs in resolve-version where Node, pnpm and
+      # Refuse to build a release whose pinned MV3 DNR rulesets version is
+      # older than the registry. This runs in resolve-version where Node, pnpm and
       # the dependencies are already installed. A tag that already exists on
       # origin belongs to an existing release, so re-runs and re-tagging are
-      # not blocked by newer upstream resources. The guard is also skipped when
+      # not blocked by a newer DNR rulesets version. The guard is also skipped when
       # the checked-out ref predates the freshness script (old stable/* or
       # release/* branches).
       - name: Check resources freshness
