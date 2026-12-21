@@ -1,9 +1,9 @@
-! Checksum: l0B1cfJk+9kVqJIgyn3TMg
-! Diff-Path: ../patches/2/2-s-1797847869-3600.patch
+! Checksum: ztNx0maOsaQrwmdtn8ACLw
+! Diff-Path: ../patches/2/2-s-1797855138-3600.patch
 ! Title: AdGuard Base filter
 ! Description: EasyList + AdGuard English filter. This filter is necessary for quality ad blocking.
-! Version: 2.5.13.12
-! TimeUpdated: 2026-12-21T10:09:59+00:00
+! Version: 2.5.13.14
+! TimeUpdated: 2026-12-21T12:11:32+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -22,6 +22,7 @@
 !
 !
 !
+||ipfounder.net^$all
 ||blazingcdn.link^
 ||pagazqoxgn.de^
 ||rude-movie.com^
@@ -16141,9 +16142,8 @@ checktls.com#%#//scriptlet('set-constant', 'adsbygoogle.loaded', 'true')
 ! sextb
 ! To reproduce the anti-adblock message, it is necessary to click on a specific element, for example the search button
 f4scdn.com,f4stream.com#%#//scriptlet('remove-attr', 'data-block-adblock', '.player-wrap', 'asap stay')
-sextb.cc,sextb.date,sextb.net#%#//scriptlet('set-local-storage-item', 'sxabFree', '$remove$')
 !+ NOT_PLATFORM(ext_chromium_mv3, ext_ff)
-sextb.cc,sextb.date,sextb.net#%#(()=>{try{const sel='script[data-spots],script[data-spot],script[data-ad]';const flip=()=>{try{const ks=Object.keys(window).filter(k=>/^__sxf[0-9a-f]{8}$/.test(k));if(ks.length===1){Object.defineProperty(window,ks[0],{value:true,writable:true,enumerable:true,configurable:true});return window[ks[0]]===true}}catch(e){}return false};if(!flip()){let mo=null;try{mo=new MutationObserver(function(){if(flip()&&mo)mo.disconnect()});mo.observe(document,{childList:true,subtree:true})}catch(e){}let n=0;const tm=setInterval(function(){if(flip()||++n>600){clearInterval(tm);try{if(mo)mo.disconnect()}catch(e){}}},10)}const attrs={'data-spots':1,'data-spot':1,'data-ad':1};const nah=Element.prototype.hasAttribute;Element.prototype.hasAttribute=function(n){try{if(this&&this.tagName==='SCRIPT'&&attrs[n])return false}catch(e){}return nah.call(this,n)};let adHost='';const ah=()=>{if(!adHost){try{const t=document.querySelector('script[data-spots],script[data-spot]');if(t&&t.src)adHost=new URL(t.src).host}catch(e){}}return adHost};const isAd=(el)=>{try{if(!el||el.tagName!=='SCRIPT')return false;const src=el.src||'';if(/[?&/](ads?|adsbygoogle|pagead)[./?]/i.test(src))return true;if(el.getAttribute('data-spots')!==null||el.getAttribute('data-spot')!==null||el.getAttribute('data-ad')!==null)return true;const h=ah();if(h&&src.indexOf(h)!==-1)return true}catch(e){}return false};window.addEventListener('error',function(e){try{if(isAd(e.target))e.stopImmediatePropagation()}catch(x){}},true);const ge=Performance.prototype.getEntriesByType;Performance.prototype.getEntriesByType=function(t){let l=[];try{l=ge.call(this,t)}catch(e){}try{if(t==='resource'){const tags=document.querySelectorAll(sel);for(let i=0;i<tags.length;i++){const src=tags[i].src;if(src&&!l.some(function(r){return r&&r.name===src}))l.push({name:src,entryType:'resource',startTime:0,duration:0,initiatorType:'script',transferSize:0,encodedBodySize:0,decodedBodySize:0})}}}catch(e){}return l}}catch(e){}})();
+sextb.cc,sextb.date,sextb.net#%#(function(){var K=Object.keys,D=Object.defineProperty,S=Symbol.for('sxab');if(window[S])return;D(window,S,{value:1});function F(k){return k.indexOf('__sxf')===0&&k.length===13&&!/[^0-9a-f]/.test(k.slice(5))}Object.keys=function(o){if(o===window){try{var a=K(window);for(var i=0;i<a.length;i++){if(F(a[i])&&window[a[i]]!==true)D(window,a[i],{value:true,writable:true,enumerable:true,configurable:true})}}catch(e){}}return K(o)};var R=/adsbygoogle|pagead|doubleclick|realsrv|popup[.]js|uldcbkdl/i,H='';function N(){if(H)return H;try{var t=document.querySelector('script[data-spots], script[data-spot]');H=t?new URL(t.src,location.href).host:''}catch(e){}return H}window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT')return;var s=t.src||'';if(t.hasAttribute('data-spots')||t.hasAttribute('data-spot')||t.hasAttribute('data-ad')||R.test(s)||(N()&&s.indexOf(N())!==-1))e.stopImmediatePropagation()},true);function M(el){if(!el)return;if(el.nodeType===1&&el.tagName==='SCRIPT'&&(el.hasAttribute('data-spots')||el.hasAttribute('data-spot')||el.hasAttribute('data-ad'))){if(el.type!=='text/plain')el.type='text/plain'}if(el.querySelectorAll){var a=el.querySelectorAll('script[data-spots], script[data-spot], script[data-ad]');for(var i=0;i<a.length;i++){if(a[i].type!=='text/plain')a[i].type='text/plain'}}}try{new MutationObserver(function(m){for(var i=0;i<m.length;i++){var n=m[i].addedNodes;for(var j=0;j<n.length;j++)M(n[j])}}).observe(document,{childList:true,subtree:true})}catch(e){}if(window.performance&&performance.getEntriesByType){var G=performance.getEntriesByType.bind(performance);performance.getEntriesByType=function(t){var o=G(t);if(t!=='resource'||!document.querySelectorAll)return o;var r=Array.prototype.slice.call(o||[]),s={},i;for(i=0;i<r.length;i++)s[r[i].name]=1;var a=document.querySelectorAll('script[data-spots], script[data-spot], script[data-ad]');for(i=0;i<a.length;i++){var u=a[i].src;if(u&&!s[u]){s[u]=1;r.push({name:u})}}return r}}function L(){M(document);var all=document.getElementsByTagName('script'),q=null;for(var k=0;k<all.length;k++){if((all[k].src||'').indexOf('sextb.js')!==-1){q=all[k];break}}var a=document.querySelectorAll('script[data-spots], script[data-spot]');for(var i=0;i<a.length;i++){if(!q||(q.compareDocumentPosition(a[i])&4))a[i].dispatchEvent(new Event('load'))}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',L);else L()})()
 ! https://github.com/AdguardTeam/AdguardFilters/issues/246834
 @@||uploadg.com^$generichide
 uploadg.com#%#(()=>{const t=Function.prototype.toString,e=["ad_banner","adsbygoogle","google_ads_iframe","getComputedStyle","offsetHeight","offsetWidth","clientHeight"],o=t=>t(!1);window.Promise=new Proxy(window.Promise,{construct(n,c,i){try{const n=c[0];if("function"==typeof n){const i=Reflect.apply(t,n,[]);e.every((t=>i.includes(t)))&&(c[0]=o)}}catch{}return Reflect.construct(n,c,i)}})})();
@@ -18902,8 +18902,6 @@ cdkm.com#%#//scriptlet('set-constant', 'adsbygoogle', 'emptyObj')
 gocmod.com#%#//scriptlet('prevent-fetch', 'pagead2.googlesyndication.com')
 ! espnv2.online (embedded stream site on sport streaming page)
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$domain=live.hitsports.bond
-! https://github.com/AdguardTeam/AdguardFilters/issues/245659
-||sextb.*/js/brs.js
 ! https://github.com/AdguardTeam/AdguardFilters/issues/167445
 ! https://github.com/AdguardTeam/AdguardFilters/issues/165730
 mangoai.co#%#//scriptlet('prevent-fetch', 'www3.doubleclick.net')
@@ -25771,6 +25769,8 @@ vecernji.hr##div[data-client="vecernji_hr_spotlight"]
 ! balkantelevizija.net
 @@||balkantelevizija.net^$generichide
 balkantelevizija.net#%#//scriptlet('prevent-fetch', 'adsbygoogle')
+! https://github.com/AdguardTeam/AdguardFilters/issues/250182
+@@||24sata.hr/static/modules/ads/consent.min.mjs$domain=24sata.hr
 ! https://github.com/AdguardTeam/AdguardFilters/issues/178958
 hercegovina.info##.banner-placeholder
 hercegovina.info##.banner-space
@@ -42920,10 +42920,6 @@ neowin.net#$#div[class^="banner-"] { height: 0!important; min-height: 0!importan
 ! Bad: .org/ads/$domain=example.org (for instance, should be in speficic.txt)
 !
 !
-! This is an interesting case.
-! This is a part of the URL used by an Indian ISP called BSNL
-! to inject ads into HTTP pages
-! Example URL: http://117.254.84.212:3000/getjs?nadipdata=%7B%22url%22%3A%22%2F%22%2C%22referer%22%3A%22%22%2C%22host%22%3A%22h2020.myspecies.info%22%2C%22categories%22%3A%5B100%5D%2C%22reputations%22%3A%5B1%5D%2C%22nadipdomain%22%3A1%2C%22policyid%22%3A0%7D&screenheight=1120&screenwidth=1792&tm=1603925840327&lib=true&method2=true
 !
 ! https://github.com/AdguardTeam/AdguardFilters/commit/76971ea821a06ab04ada21f1291e6081ad54c428#commitcomment-104226681
 /asset/angular.min.js?t=$xmlhttprequest,~third-party
@@ -44207,6 +44203,10 @@ $image,third-party,denyallow=googleapis.com,domain=vipbox1.org
 !
 ! NOTE: Specific rules
 !
+liverpoolway.co.uk###snack-top
+liverpoolway.co.uk##div[data-role="sidebarAd"]
+liverpoolway.co.uk##li[class="ipsDataItem"]:has(> div#videoContainer > div#snack-vod)
+liverpoolway.co.uk##div[data-widgetarea="sidebar"] > ul > li.ipsWidget:not(:has(a[href^="https://www.liverpoolway.co.uk/"]))
 pahe.plus,intercelestial.com##script + a[target="_blank"]
 thedailystar.net##.block-dfp-block
 ||thedailystar.net/sites/default/files/*_banner/index.html
@@ -44747,7 +44747,6 @@ bowfile.com#%#//scriptlet('prevent-addEventListener', 'click', '\u')
 streamable.com###loop-theme-variables-container > div.flex > div.justify-center:has(a[href="https://streamable.com/pricing"])
 softpedia.com##a[href="https://www.aptum.com/"]
 softpedia.com###_progfloat
-||sextb.*/js/popup.js
 goflix.sbs#%#//scriptlet('prevent-eval-if', 'charCodeAt')
 scamadviser.com##.affiliate-block
 savefiles.com###sf-ad-overlay
@@ -76152,7 +76151,6 @@ implbits.com#@#.banner_container
 ! https://github.com/AdguardTeam/AdguardFilters/issues/25131
 ! https://github.com/AdguardTeam/AdguardFilters/issues/5760 - skip 30 seconds ads
 ! https://github.com/AdguardTeam/AdguardFilters/issues/4607
-! https://forum.adguard.com/index.php?threads/macworld-idg-se.19682/
 ! https://forum.adguard.com/index.php?threads/19620/
 ! https://forum.adguard.com/index.php?threads/18686/
 ! https://forum.adguard.com/index.php?threads/15424/
@@ -96785,6 +96783,7 @@ browsershots.org#@#.advert_area
 ||bfyybnlyys.com^
 ||bfyydwxdkefev.online^
 ||bfyz-defender.pro^
+||bfzfqkmahcoaq.website^
 ||bfziqxsuvogng.space^
 ||bg-mezonet.info^
 ||bg4nxu2u5t.com^
@@ -97013,6 +97012,7 @@ browsershots.org#@#.advert_area
 ||bitkwwjpgsdnh.space^
 ||bitonalentity.rest^
 ||bitsfagald.com^
+||bittenjuxtaposition.com^
 ||bitter-committee.pro^
 ||bitter-sick.pro^
 ||bittiersuspect.com^
@@ -98672,6 +98672,7 @@ browsershots.org#@#.advert_area
 ||casalfinical.cfd^
 ||casalpieing.cyou^
 ||casato.org^
+||casaviacerous.com^
 ||cascarapharynx.cyou^
 ||casedesuvre.com^
 ||caseours.com^
@@ -98996,6 +98997,7 @@ browsershots.org#@#.advert_area
 ||ceresshoepac.cyou^
 ||ceriashabub.com^
 ||cerilloinverts.com^
+||ceriumsamative.cfd^
 ||cerrivvskghhs.space^
 ||cerrnjumycmez.site^
 ||certainmoss.com^
@@ -99907,6 +99909,7 @@ browsershots.org#@#.advert_area
 ||coitionultime.click^
 ||coiywmautzjj.com^
 ||cojwnjuptdxcgj.com^
+||cojxwgtivzmlq.online^
 ||cokedalk.com^
 ||cokedpariti.com^
 ||cokeyreseek.cfd^
@@ -101311,6 +101314,7 @@ browsershots.org#@#.advert_area
 ||daturicrosoli.cfd^
 ||datzaxjeemvsj.online^
 ||daubanubing.qpon^
+||dauberyrhe.click^
 ||daubiercycasinbathala.qpon^
 ||daubwhereupon.com^
 ||daughtersvariedfalse.com^
@@ -102043,6 +102047,7 @@ browsershots.org#@#.advert_area
 ||diolevthmydaz.site^
 ||diolsetchesdracma.cyou^
 ||dionaeapeoplet.com^
+||dioptresylenemiscued.cyou^
 ||dioramatupuna.cyou^
 ||dioxansandust.cyou^
 ||dipcdzuixfaot.website^
@@ -103279,6 +103284,7 @@ browsershots.org#@#.advert_area
 ||dukhntrona.rest^
 ||dukjinqup.in^
 ||dukkerpunkin.rest^
+||dukkhagrumpy.com^
 ||dukltbnagegre.space^
 ||dulcianatinga.com^
 ||dulcinflowers.cyou^
@@ -105328,6 +105334,7 @@ browsershots.org#@#.advert_area
 ||fanza.cc^
 ||faobdrpumevmc.website^
 ||faocncakdnsao.site^
+||faqdegmeoubpq.online^
 ||far-great.com^
 ||farawayamber.com^
 ||farawayvolume.pro^
@@ -106664,6 +106671,7 @@ browsershots.org#@#.advert_area
 ||ftesywpao.com^
 ||ftflqcbjxbonu.space^
 ||fthamypohsyoc.space^
+||fthnqvbkyiuxm.website^
 ||ftjcfx.com^
 ||ftkhknxsfimhp.site^
 ||ftkpawufdzwvy.online^
@@ -106723,6 +106731,7 @@ browsershots.org#@#.advert_area
 ||fuhzuajqwcmyl.site^
 ||fuixbmllpzabg.website^
 ||fujbgprpchvlp.space^
+||fujgpyojmranf.website^
 ||fukmxaatfztwq.space^
 ||fulabohawnteest.cyou^
 ||fuleeaziyfrna.website^
@@ -106830,6 +106839,7 @@ browsershots.org#@#.advert_area
 ||fvokbeycpexlp.online^
 ||fvormhbpnzswo.space^
 ||fvpcmlmpoyldc.space^
+||fvpcsflnya.com^
 ||fvpsbdbaiobud.space^
 ||fvssyydbovflx.online^
 ||fvvjspqqigorm.website^
@@ -110271,6 +110281,7 @@ browsershots.org#@#.advert_area
 ||hydrousmurasoaty.cyou^
 ||hyemeayunbfwv.site^
 ||hyeqzfqgubqkj.space^
+||hyfencynnrymv.site^
 ||hyfiwldsulvvb.website^
 ||hygckbylqhutq.website^
 ||hygeisthaida.cyou^
@@ -110554,6 +110565,7 @@ browsershots.org#@#.advert_area
 ||ieecfjcwadvrz.online^
 ||ieenhijxbigyt.space^
 ||ieeucpssxsepw.online^
+||iegeonzeyqcqu.website^
 ||iegzaknrowaju.online^
 ||iehmiqwudyc.com^
 ||iekbntpibhr5wf.cfd^
@@ -110657,6 +110669,7 @@ browsershots.org#@#.advert_area
 ||ihafoekmnevmx.com^
 ||ihcjfeclbdzde.site^
 ||ihculppauwbhc.online^
+||ihdoizseyjnzi.site^
 ||ihihbckxoquli.online^
 ||ihihvuohkrpvi.online^
 ||ihitsatrewkqo.website^
@@ -111151,6 +111164,7 @@ browsershots.org#@#.advert_area
 ||inleistkiszdj.site^
 ||inlessjennier.cfd^
 ||inliersilicamvalyl.cyou^
+||inlscylhnfiul.site^
 ||inmasrbazpndi.site^
 ||inmewfishmen.cfd^
 ||innfurane.qpon^
@@ -115561,6 +115575,7 @@ browsershots.org#@#.advert_area
 ||lowrietackled.cyou^
 ||lowseturkdom.rest^
 ||lowshoer.click^
+||lowthmakatea.click^
 ||lowtrainer.com^
 ||lowwoodtanner.cfd^
 ||loxitdat.com^
@@ -119226,6 +119241,7 @@ browsershots.org#@#.advert_area
 ||nvqvibvtalsmj.online^
 ||nvrblck.com^
 ||nvremngibpsll.space^
+||nvshqjhkqjdhg.website^
 ||nvsvlphrynhoq.website^
 ||nvugdinizbuls.website^
 ||nvwfdjlpjpzpt.site^
@@ -119982,6 +119998,7 @@ browsershots.org#@#.advert_area
 ||okkxvcuspgayc.site^
 ||oklajbxfhfmqa.site^
 ||okllifdk.in^
+||okmxwvuwqcxk.com^
 ||oknvsixaeqvai.site^
 ||oko.net^
 ||okooiejsudbgk.space^
@@ -120321,6 +120338,7 @@ browsershots.org#@#.advert_area
 ||opiismcattannounal.cfd^
 ||opinionatedborrowed.com^
 ||opixzarbflige.online^
+||opizuskofeisq.online^
 ||opjzcemaf.in^
 ||oplarzxfsrvsj.space^
 ||oplmbxdyndadi.website^
@@ -120706,6 +120724,7 @@ browsershots.org#@#.advert_area
 ||outrightsham.com^
 ||outrightstifflyvending.com^
 ||outseenorkhon.com^
+||outshotidaic.com^
 ||outsighsettos.com^
 ||outskirtsgrey.com^
 ||outsoldattaboynosig.cfd^
@@ -123396,6 +123415,7 @@ browsershots.org#@#.advert_area
 ||pvhlrsqduzzfv.website^
 ||pvhnpsxvmczcz.site^
 ||pviwmynoguqxv.site^
+||pvjpupqxiecbe.website^
 ||pvjulyacziwkv.space^
 ||pvkpfwxfxabqf.site^
 ||pvkwnghghldtx.space^
@@ -123892,6 +123912,7 @@ browsershots.org#@#.advert_area
 ||qlabusjdmgoif.site^
 ||qlcbxdnymc.com^
 ||qlcmnszrrzdsp.website^
+||qldilate.com^
 ||qlfqkjluvz.com^
 ||qlhbogdkshotr.website^
 ||qlhjhftuamztl.site^
@@ -127244,6 +127265,7 @@ browsershots.org#@#.advert_area
 ||sessionerect.com^
 ||sessionlagvegetation.com^
 ||sestihjdtwokp.space^
+||setaechieftyindabas.cfd^
 ||setaesleety.rest^
 ||setksohxkggca.online^
 ||setoinc.com^
@@ -129998,6 +130020,7 @@ browsershots.org#@#.advert_area
 ||tempercurtexperimental.com^
 ||temperweekly.com^
 ||templarbamban.qpon^
+||templeswhisp.com^
 ||temporaincreep.cyou^
 ||temporalsewingsphere.com^
 ||temptedpitta.cfd^
@@ -130514,6 +130537,7 @@ browsershots.org#@#.advert_area
 ||tjsjukhwagxjm.com^
 ||tjswoufpfcltp.online^
 ||tjtawartfkjpb.site^
+||tjtjikgymiyus.space^
 ||tjuiriiscwgnl.space^
 ||tjvwhwpwgryfa.website^
 ||tjwrauutwtbdc.online^
@@ -130531,6 +130555,7 @@ browsershots.org#@#.advert_area
 ||tkdlxkbgttsuj.space^
 ||tkdswyljquygm.website^
 ||tkedzboduiisv.space^
+||tkerrnmqioele.space^
 ||tkezmosteaf.in^
 ||tkiacmhhaob.in^
 ||tkisgextlkzce.site^
@@ -131772,6 +131797,7 @@ browsershots.org#@#.advert_area
 ||ubogicetmixgdl.com^
 ||uboiujkzwbp.com^
 ||ubonhvgfmfprv.online^
+||ubpynbtbahqor.online^
 ||ubqmwnbcbc.com^
 ||ubqnvqrjaxlso.space^
 ||ubrgtjfyeskls.website^
@@ -132844,6 +132870,7 @@ browsershots.org#@#.advert_area
 ||utm-campaign.com^
 ||utmostsecond.com^
 ||utopiascancels.rest^
+||utopistsackful.com^
 ||utougxwvirgyq.website^
 ||utoumine.net^
 ||utqsamjgxtrhv.website^
@@ -133802,6 +133829,7 @@ browsershots.org#@#.advert_area
 ||vlitag.com^
 ||vlixvwaaluajs.online^
 ||vljiwkehciqts.space^
+||vlkswbwmyajdj.space^
 ||vlkvviufipfsw.website^
 ||vlmjm1.com^
 ||vlmwrffewzarp.site^
@@ -137179,6 +137207,7 @@ browsershots.org#@#.advert_area
 ||yfsnorpbhiejq.website^
 ||yfswcwcrmslwb.website^
 ||yftqgqghetlts.online^
+||yftzdoynfltyh.space^
 ||yfvasjkiyhcbn.online^
 ||yfvwtbufnwrmm.online^
 ||yfwfjownfxzvp.site^
@@ -141199,6 +141228,7 @@ browsershots.org#@#.advert_area
 ||oncemidst.com^
 ||opencello.me^
 ||openvelvet.pro^
+||otterdrizzle.com^
 ||ouchwhere.com^
 ||owltulip.com^
 ||pacevice.com^
@@ -149827,7 +149857,7 @@ needsomefun.net###text-42
 kollelbudget.com###text-43
 foodsforbetterhealth.com###text-46
 eevblog.com###text-49
-computips.org,techlife.com,technipages.com,tennews.in###text-5
+computips.org,techlife.com,technipages.com,tennews.in,voiceoverherald.com###text-5
 snowbrains.com,theconservativetreehouse.com,times.co.zm,treesofblue.com###text-6
 yugatech.com###text-69
 treesofblue.com###text-7
@@ -154668,6 +154698,8 @@ mmegi.bw##.vertical-banner
 radiocity.in##.vertical-small-add
 hashrate.no,thelancet.com##.verticalAdContainer
 packaginginsights.com##.verticlblk
+voiceoverherald.com##.ves-hdr
+voiceoverherald.com##.vesad
 forbes.com##.vestpocket
 mirror.co.uk##.vf3-conversations-list__promo
 videogameschronicle.com##.vgc-productsblock
@@ -154709,6 +154741,7 @@ valueresearchonline.com##.vr-adv-container
 upload-apk.com##.vr-adv-unit
 trueachievements.com##.vr-auction
 hentaihaven.xxx##.vrav_a_pc
+voiceoverherald.com##.vrds-widget
 versus.com##.vs-ads
 thegearpage.net##.vsBB
 thegearpage.net##.vsBBAdhesion
