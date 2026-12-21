@@ -504,4 +504,8 @@ export const safeReplaceRules: RuleSample[] = [
         rule: 'example.org$replace=/foo/bar/',
         reason: 'does not touch HTML markup characters and does not remove quotes or angle brackets',
     },
+    {
+        rule: '/^https:\\/\\/[0-9a-z.]+\\/wp-content\\/litespeed\\/js\\/[0-9a-f]{32}\\.js\\?ver=/$script,~third-party,match-case,replace=/function _0x[a-z0-9]{3}536\\(\\)\\{[\\s\\S]*?\\}/function _0x242536(){};/',
+        reason: 'rewrites only an obfuscated function in a WordPress LiteSpeed cache script at a fixed path without removing or rewriting HTML markup characters',
+    },
 ];

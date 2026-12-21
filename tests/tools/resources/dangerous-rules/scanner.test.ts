@@ -125,6 +125,35 @@ describe('scanner', () => {
             expect(results).toEqual([]);
         });
 
+        test.each([
+            {
+                name: 'thothd',
+                rule: '||thothd.*^$replace=/(protect_block:[\\s\\S]*?\')'
+                    + '[\\s\\S]*?\'/\\$1\'/,document',
+            },
+            {
+                name: 'kinox',
+                rule: '||kinox.$document,replace=/<script type="text\\/javascript">'
+                    + '\\(function\\(\\) \\{function prgcum[^\\n]+<\\/script>//',
+            },
+            {
+                name: 'p7s1 prosieben',
+                rule: 'config.player.p7s1.io/prosieben-de.js$replace=/"adScheduler":'
+                    + '\\{"cobra":\\{"advertiser":"[\\s\\S]*?_[\\s\\S]*?"/'
+                    + '"adScheduler":\\{"cobra":\\{"advertiser":"x"/,important',
+            },
+            {
+                name: 'p7s1 sat1',
+                rule: 'config.player.p7s1.io/sat1-de.js$replace=/"adScheduler":'
+                    + '\\{"cobra":\\{"advertiser":"[\\s\\S]*?_[\\s\\S]*?"/'
+                    + '"adScheduler":\\{"cobra":\\{"advertiser":"x"/,important',
+            },
+        ])('should not flag an allowlisted $replace rule ($name)', async ({ rule }) => {
+            const results = await scanRule(rule);
+
+            expect(results).toEqual([]);
+        });
+
         test('should not flag a host-anchored $replace rule with a wildcard TLD and concrete label', async () => {
             const results = await scanRule('||yandex.*^$replace=/foo/bar/');
 

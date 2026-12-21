@@ -25,6 +25,7 @@ import path from 'node:path';
 
 import { NetworkRule, NetworkRuleOption } from '@adguard/tsurlfilter';
 
+import { ALLOWED_RULES } from './allowlist';
 import {
     BADFILTER_MODIFIER_NAME,
     DangerousRulePriority,
@@ -272,6 +273,10 @@ async function searchInFile(filePath: string): Promise<ScanResult[]> {
     const badfilterRules: NetworkRule[] = [];
 
     lines.forEach((line) => {
+        if (ALLOWED_RULES.has(line.trim())) {
+            return;
+        }
+
         const badfilterRule = parseBadfilterRule(line);
         if (badfilterRule) {
             badfilterRules.push(badfilterRule);

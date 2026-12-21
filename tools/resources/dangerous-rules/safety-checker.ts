@@ -216,7 +216,7 @@ Example of a dangerous rules:
 ${getRulesText(dangerousRules.slice(0, DANGEROUS_RULES_COUNT))}
 Example of safe rules:
 ${getRulesText(safeRules.slice(0, SAFE_RULES_COUNT))}
-For a $replace rule, a host anchor requires a real hostname after ||; patterns such as ||* or ||*^ do not count as a host anchor. A $replace rule is dangerous when it has no host anchor and no positive domain= restriction, and its regex match or replacement removes or rewrites HTML markup characters (", <, >) or uses a greedy wildcard like [\\s\\S]*, because it can break the HTML structure and lead to XSS on arbitrary sites. A $replace rule is safe when it is scoped to a host or domain, or when the replacement does not affect HTML markup characters.
+For a $replace rule, a host anchor requires a real hostname after ||; patterns such as ||* or ||*^ do not count as a host anchor. A $replace rule is dangerous when it has no host anchor and no positive domain= restriction, and its regex match or replacement removes or rewrites HTML markup characters (", <, >) or uses a greedy wildcard like [\\s\\S]*, because it can break the HTML structure and lead to XSS on arbitrary sites. A $replace rule is safe when it is scoped to a host or domain, or when the replacement does not affect HTML markup characters. A $replace rule that only rewrites a function in a fixed vendor cache script path, such as /wp-content/litespeed/js/, without touching HTML markup characters is also safe.
 Example of dangerous $replace rules:
 ${getRulesText(dangerousReplaceRules)}
 Example of safe $replace rules:
