@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.4.13-beta] - 2026-12-21
+
 ### Fixed
 
 - Fixed high CPU load and slow page loading in Firefox MV2 on websites with
   many requests and frames.
+
+[5.6.4.13-beta]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.3...v5.6.4-beta.13
 
 ## [5.6.3.12] - 2026-12-14
 
