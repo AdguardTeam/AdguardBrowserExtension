@@ -1,9 +1,9 @@
-! Checksum: bmVo8dVITvB70lcC2XcDbw
-! Diff-Path: ../patches/23_optimized/23_optimized-s-1796300219-3600.patch
+! Checksum: 63N7Trz+AJe9wb2LDQoqaQ
+! Diff-Path: ../patches/23_optimized/23_optimized-s-1797851378-3600.patch
 ! Title: AdGuard Ukrainian filter (Optimized)
 ! Description: Filter that enables ad blocking on websites in Ukrainian language.
-! Version: 2.0.9.69
-! TimeUpdated: 2026-12-03T12:14:31+00:00
+! Version: 2.0.9.75
+! TimeUpdated: 2026-12-21T11:08:34+00:00
 ! Expires: 10 days (update frequency)
 ?fre=*&nocredentials=1^$xmlhttprequest,third-party
 /assets/*.txt?fre=
@@ -287,6 +287,8 @@ sb.php?s=$script
 /?bn=*&ad=
 http://*.ru/leftunit.pl?
 /kadam.base.min.js?
+/wp-content/plugins/kinobalancer/assets/front/*/otvetai*.mp4^$media
+/endpoints/materials/otvetai/*
 /ay/loader.js?
 /img/sadse/*$subdocument
 ||vst.*/*?subid=
@@ -3487,6 +3489,7 @@ avtocod.ru,love.ngs.ru,mmo13.ru,altapress.ru,gastronom.ru,eg.ru,newsmaker.md,del
 *$xmlhttprequest,third-party,denyallow=mega.co.nz|mega.nz|libs.baidu.com|ilfcdn.li|bytecdntp.com|doodcdn.io|intensedebate.com|vixcloud.co|cdn.plyr.io|rsc.cdn77.org|linkvertise.com|fastly.net|statically.io|sharecast.ws|b-cdn.net|bunnycdn.ru|bootstrapcdn.com|cdn.ampproject.org|cloudflare.com|cdn.staticfile.org|disqus.com|disquscdn.com|dmca.com|ebacdn.com|facebook.net|fastlylb.net|fbcdn.net|fluidplayer.com|fontawesome.com|github.io|google.com|googleapis.com|googletagmanager.com|gstatic.com|jquery.com|jsdelivr.net|jwpcdn.com|jwplatform.com|recaptcha.net|shrink.pe|twitter.com|ulogin.ru|unpkg.com|userapi.com|vidazoo.com|vk.com|yastatic.net|ytimg.com|zencdn.net|youtube.com|cackle.me|googleoptimize.com|vuukle.com|chatango.com|twimg.com|google-analytics.com|hcaptcha.com|media-imdb.com|blogger.com|hwcdn.net|instagram.com|wp.com|fastcomments.com|plyr.io|imgsmail.ru|cloudflare.net|rabbitstream.net|x.com,_____,domain=lrepacks.net|ikinogo.com
 !+ NOT_PLATFORM(ext_ublock)
 /:\/\/([a-z-]{4,10}\.)?(?!aniqit|kodikapi)[a-z0-9]{4,}\.(video|com|in\.net|link|tech|ru)/$xmlhttprequest,domain=aniqit.com|kodik.info|start.u-cdn.top|u-stream.in|kodik.biz
+minfin.com.ua##body > div.mfz-section:has(> div.mfz-container > div.c-content-bn-slot-content)
 ||nikvesti.com/admin/advertisment/
 ||vgtimes.*/d/s?zones=
 shtampik.com##.sidebar > a[target="_blank"] > img
@@ -3844,6 +3847,8 @@ kodikplayer.com#%#//scriptlet('json-prune-xhr-response', 'advert_script vast res
 brokker.news##.container-bn
 /upload/rk/*$domain=citrus.ua|xsport.ua|zi.dn.ua|zi.ua
 citrus.ua,xsport.ua,zi.dn.ua,zi.ua##img[src^="/upload/rk/"]
+defence-ua.com#%#//scriptlet('abort-current-inline-script', 'String.prototype.indexOf', 'ShadowRoot')
+defence-ua.com##.mdtextad
 biz.nv.ua##.nts-ad
 megogo.net##div[class^="AdOverlayStyled-"]
 24tv.ua##div[app-ad]
@@ -3951,7 +3956,7 @@ dailylviv.com##.rightBanner
 day.kyiv.ua##div[class^="_ads-"]
 censor.net##[data-campaign-id]
 048.ua,032.ua##.popup-banner
-life.pravda.com.ua,cntime.cn.ua##.banner
+defence-ua.com,life.pravda.com.ua,cntime.cn.ua##.banner
 trueua.info##.zdorova_usmishka
 champion.com.ua##div.unit_grid_banner
 epicentrk.ua##div[itemprop="mainEntity"] > ul > li:not([data-test-small-card]):has(> aside > div[content*="Epicentr Ads"])

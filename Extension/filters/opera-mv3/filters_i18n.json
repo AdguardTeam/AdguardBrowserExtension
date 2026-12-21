@@ -17610,7 +17610,7 @@
 				"description": "Bu filtre, e-posta istemcilerindeki izleme etiketlerini engeller."
 			},
 			"uk": {
-				"name": "Фільтр захисту від відстеження пошти AdGuard",
+				"name": "Фільтр захисту від стеження пошти AdGuard",
 				"description": "Цей фільтр блокує пікселі відстеження у клієнтах електронної пошти."
 			},
 			"vi": {

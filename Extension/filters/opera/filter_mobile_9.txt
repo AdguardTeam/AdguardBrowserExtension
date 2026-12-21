@@ -1,10 +1,11 @@
-! Checksum: l1tJ8tbaMjtGnSR0IvgdBw
-! Diff-Path: ../patches/9_optimized/9_optimized-s-1796253245-3600.patch
+! Checksum: 3FFRMSLBV4FRxhkmtoAAcw
+! Diff-Path: ../patches/9_optimized/9_optimized-s-1797844386-3600.patch
 ! Title: AdGuard Spanish/Portuguese filter (Optimized)
 ! Description: Filter list that specifically removes ads on websites in Spanish, Portuguese, and Brazilian Portuguese languages.
-! Version: 2.0.36.60
-! TimeUpdated: 2026-12-02T23:10:10+00:00
+! Version: 2.0.36.81
+! TimeUpdated: 2026-12-21T09:12:11+00:00
 ! Expires: 10 days (update frequency)
+||latgw.fun^
 ||antiadblockguard.com^
 ||adstag0102.xyz^
 ||otzads.net^
@@ -156,6 +157,15 @@
 ||xad.dnoticias.pt^
 ||adclient-uol.lp.uol.com.br^
 ||adv.r7.com^
+formadeganhardinheiro.net,baixafilmestorrent10.com#%#//scriptlet('prevent-fetch', 'mode:no-cors')
+pornosubtitula2.com#%#//scriptlet('abort-on-stack-trace', 'document.createElement', 'checkAdBlocker')
+pornosubtitula2.com#%#//scriptlet('prevent-addEventListener', '/detect/', '')
+pornosubtitula2.com#%#//scriptlet('set-constant', '__sub2HandleAabcDetection', 'undefined')
+pornosubtitula2.com#@#[data-ad-manager-id]
+pornosubtitula2.com#@#.google-ads
+pornosubtitula2.com#@#.ads-banner
+mvsistema.com#%#//scriptlet('prevent-setTimeout', '.offsetHeight === 0')
+disentes.com##.swal2-container
 mmorpgbr.com.br#%#//scriptlet('prevent-setTimeout', '$.magnificPopup')
 techwithia.com#%#//scriptlet('abort-on-stack-trace', 'document.createElement', '/eval|aabcBoot/')
 linkliberado.xyz,planetadosfilmes.com,planetafilmes1.com###adblock-wall
@@ -179,6 +189,7 @@ tt18.info#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', 'detectA
 starckfilmestorrent.site#%#//scriptlet('abort-on-stack-trace', 'console.log', 'detectAdBlock')
 remedioscase.xyz#%#//scriptlet('prevent-fetch', 'adsbygoogle')
 pastes.app###support-notice-modal
+3xyaoi.com#%#//scriptlet('abort-current-inline-script', 'Math.random', '/_adbTrigger|_lockScreen|bloqueador/')
 3xyaoi.com#%#//scriptlet('abort-current-inline-script', 'RegExp.prototype.test', '/detect/i')
 3xyaoi.com#@#.c-ads
 3xyaoi.com#@#.sponsored-ad
@@ -415,18 +426,15 @@ $script,redirect-rule=noopjs,domain=sussytoons.*
 ||cdn.jsdelivr.net/gh/*/dist/antiAdBlocker$domain=sussytoons.*
 sussytoons.*#%#//scriptlet('prevent-element-src-loading', 'script', '/pagead2\.googlesyndication\.com|gnomicmaness\.com|bidgear\.com/')
 sussytoons.*#%#//scriptlet('prevent-fetch', 'www3.doubleclick.net')
-mundolucha.com#@#.ad-box:not(#ad-banner):not(:empty)
 mundolucha.com#%#//scriptlet('prevent-setTimeout', 'siteAccessPopup()')
 cursomecanet.com#@#.ads-div
 cursomecanet.com#%#//scriptlet('remove-node-text', 'script', 'modifiedParagraphs.add')
 cursomecanet.com#%#//scriptlet('prevent-setTimeout', 'Por favor')
 cursomecanet.com#$#center > a[href$=".exe"] { display: block !important; }
-enlacito.com#%#//scriptlet('prevent-fetch', 'method:HEAD')
 kumanga.com#%#//scriptlet('prevent-setInterval', 'console[_0x')
 informetecnologico.com,firesload.com,gourlcero.com,gourlpaste.com,softwarepc.es,gourlpro.com,casperhd.com,short.7hd.club#%#//scriptlet('prevent-fetch', 'pagead2.googlesyndication.com')
 ||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima3,domain=youtube-player.sbtlab.io
 file4go.net#%#//scriptlet('prevent-xhr', 'widgets.outbrain.com')
-animefire.io,animefire.plus,animesonlinecc.us,animesup.info,animeyabu.net,animeyabu.org,drstonebr.com,goanimes.vip,goyabu.us,otakuanimess.net#@#.ad-box:not(#ad-banner):not(:empty)
 animefire.io,animefire.plus,animesonlinecc.us,animesup.info,animeyabu.net,animeyabu.org,drstonebr.com,goanimes.vip,goyabu.us,otakuanimess.net#%#//scriptlet('prevent-setTimeout', 'window.getComputedStyle')
 animefire.io,animefire.plus,animesonlinecc.us,animesup.info,animeyabu.net,animeyabu.org,drstonebr.com,goanimes.vip,goyabu.us,otakuanimess.net#%#//scriptlet('prevent-fetch', 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
 @@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$xmlhttprequest,domain=animefire.plus|animesonlinecc.us|animesup.info|animeyabu.net|animeyabu.org|drstonebr.com|goanimes.vip|goyabu.us|otakuanimess.net|animefire.io
@@ -467,7 +475,7 @@ descargaseriestv.com###adBlockModal
 descargaseriestv.com#%#//scriptlet('set-constant', 'detectedAdblock', 'noopFunc')
 sbt.com.br#%#//scriptlet('google-ima3')
 descargas2024gratis.blogspot.com#%#//scriptlet('prevent-fetch', 'pagead2.googlesyndication.com')
-goyabu.to#@#.ad-placeholder:not(#filter_ads_by_classname):not(#detect_ad_empire):not(#detect):not(.adsbox)
+goyabu.to#@#.ad-placeholder:not(#detect, #detect_ad_empire, #filter_ads_by_classname, .adsbox)
 goyabu.to##div[class^="adblock-"]
 ||packsmega.info/abs.js
 packsmega.info#%#//scriptlet('prevent-setTimeout', 'ad blocker')
@@ -535,8 +543,8 @@ southparkstudios.com.br,southpark.lat#%#//scriptlet('google-ima3')
 @@||imasdk.googleapis.com/js/sdkloader/ima3_dai.js$domain=southparkstudios.com.br|southpark.lat
 ||imasdk.googleapis.com/pal/sdkloader/pal.js$script,redirect=noopjs,domain=southparkstudios.com.br|southpark.lat
 ||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima3,domain=southparkstudios.com.br|southpark.lat
-fotise.com,qwanturankpro.net,neworldtravel.com,financialtrust.info,tulink.org,acortados.com,notipostingt.com#%#//scriptlet('set-constant', 'AdBlockDetector.prototype.test', 'falseFunc')
-neworldtravel.com,financialtrust.info,tulink.org,acortados.com,todoandroid.live,gadgetzona.net,qwanturankpro.com#%#//scriptlet('prevent-fetch', 'method:HEAD')
+fotise.com,qwanturankpro.net,neworldtravel.com,financialtrust.info,acortados.com,notipostingt.com#%#//scriptlet('set-constant', 'AdBlockDetector.prototype.test', 'falseFunc')
+neworldtravel.com,financialtrust.info,acortados.com,todoandroid.live,gadgetzona.net,qwanturankpro.com#%#//scriptlet('prevent-fetch', 'method:HEAD')
 softwareany.net#%#//scriptlet('prevent-addEventListener', 'load', 'detect-modal')
 softwareany.net#@#ins.adsbygoogle[data-ad-client]
 softwareany.net#@#ins.adsbygoogle[data-ad-slot]
@@ -621,7 +629,6 @@ legendei.net###nonono
 legendei.net#%#//scriptlet('prevent-element-src-loading', 'script', 'pagead2.googlesyndication.com')
 ||legendei.net/traduzidocodenew.min.js
 csrevo.com#%#//scriptlet("abort-current-inline-script", "$", "!document.getElementById(")
-acortame.xyz#%#!function(){if(-1<window.location.href.indexOf("/#aHR0c")){var a=location.href.split("/#");if(a&&a[1])try{window.location=atob(a[1])}catch(b){}}}();
 costumbresmexico.com#%#//scriptlet('prevent-fetch', 'ads-twitter.com')
 link-descarga.site##.adp
 link-descarga.site##.adp-underlay
@@ -1130,7 +1137,6 @@ blizzpaste.com#%#(()=>{document.addEventListener('click',e=>{const b=e.target.cl
 play.mercadolibre.cl,play.mercadolivre.com.br,play.mercadolibre.com.ar#%#(()=>{const t=t=>{const e=t.match(/^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/);return e?86400*Number(e[1]||0)+3600*Number(e[2]||0)+60*Number(e[3]||0)+Number(e[4]||0):null},e=t=>`PT${Math.round(1e9*t)/1e9}S`,r={apply:(r,n,o)=>{try{o[0]instanceof Node&&(r=>{const n=r.nodeType===Node.DOCUMENT_NODE?r.documentElement:r;if(!n||"MPD"!==n.localName)return;const o=n.getAttribute("type");if(o&&"static"!==o)return;const i=Array.from(n.children).filter(t=>"Period"===t.localName);if(0===i.length)return;const u=[];for(const e of i){const r=e.getAttribute("duration"),n=null===r?null:t(r);if(null===n)return;u.push(n)}let a=0;for(const[t,r]of i.entries())r.setAttribute("start",e(a)),a+=u[t];n.getAttribute("mediaPresentationDuration");const l=e(a);n.setAttribute("mediaPresentationDuration",l)})(o[0])}catch{}return Reflect.apply(r,n,o)}};window.XMLSerializer.prototype.serializeToString=new Proxy(window.XMLSerializer.prototype.serializeToString,r)})();
 saopaulosecreto.com#%#//scriptlet('href-sanitizer', 'a[href^="https://adesampa.com.br/"]', '[href]', 'removeParam')
 ricoysuave.com#%#//scriptlet("set-constant", "dclm_ajax_var.disclaimer_redirect_url", "")
-enlacito.com#%#(()=>{document.addEventListener("DOMContentLoaded",(()=>{try{let t;"function"==typeof decode_link&&"string"==typeof link_out&&(t=decode_link(atob(link_out)),location.assign(t)),"string"==typeof api_key&&(document.cookie=`${api_key}=Wn275; path=/`);const e=document.querySelector("* > .button#contador");e&&t&&setTimeout((()=>{const o=e.cloneNode(!0);e.parentNode.replaceChild(o,e),o.addEventListener("click",(function(){location.assign(t)}),!1)}),500)}catch(t){}}));})();
 mundodeportivo.com#%#//scriptlet('googletagservices-gpt')
 mundodeportivo.com#%#//scriptlet('adjust-setTimeout', 'e(!0)', '*', '0.001')
 megafilmeshd.si#%#//scriptlet('remove-attr', 'href', 'a[href]#clickfakeplayer')
@@ -1222,7 +1228,7 @@ geeknetic.es#%#//scriptlet("prevent-window-open")
 solopc.net#%#//scriptlet('set-constant', 'global.noobMaxTry', '0')
 solopc.net#%#(function(){try{var a=location.href.split("out#!");if(a[1]){a=a[1];for(var b=0;10>b;b++){a=atob(a);try{var u=new URL(decodeURIComponent(a));var c=u.protocol==="http:"||u.protocol==="https:"}catch(d){c=!1}if(c)try{location.assign(u.href);break}catch(d){}}}}catch(d){}})();
 firesload.com,gourlcero.com,gourlpaste.com,gourlpro.com,short.7hd.club,acorto.xyz#%#(()=>{document.addEventListener('DOMContentLoaded',function(){if(window.deco_url_b64&&typeof deco_url_b64==='string'&&deco_url_b64.startsWith('http')){location.assign(deco_url_b64);}});})();
-short.7hd.club,acortame.xyz,acortaz.eu,onlypc.net,link.acortaz.eu,acorto.xyz#%#(function(){try{var a=location.href.split("#");if(a[1]){a=a[1];for(var b=0;10>b;b++){a=atob(a);try{var u=new URL(decodeURIComponent(a));var c=u.protocol==="http:"||u.protocol==="https:"}catch(d){c=!1}if(c)try{location.assign(u.href);break}catch(d){}}}}catch(d){}})();
+short.7hd.club,acortaz.eu,onlypc.net,link.acortaz.eu,acorto.xyz#%#(function(){try{var a=location.href.split("#");if(a[1]){a=a[1];for(var b=0;10>b;b++){a=atob(a);try{var u=new URL(decodeURIComponent(a));var c=u.protocol==="http:"||u.protocol==="https:"}catch(d){c=!1}if(c)try{location.assign(u.href);break}catch(d){}}}}catch(d){}})();
 player.hentaistube.com#%#//scriptlet("set-constant", "player.preroll", "noopFunc")
 canalnet.tv#%#//scriptlet('remove-class', '_theme-banner-upper', 'html')
 fiuxy2.com#%#//scriptlet("abort-on-property-read", "lolaop")
@@ -1486,6 +1492,26 @@ abola.pt,linkliberado.xyz,guardianocturna.mx,3djuegos.com.mx,cine.com,3djuegospc
 rapirecetas.com,tiohentai.com,maistocadas.mus.br,serviporno.com,solvetic.com,gamesfull.app,agazeta.com.br,lasexta.com,extra.ec,globo.com,amomeupet.org,cifras.com.br,gaz.com.br,placar.com.br,futebolinterior.com.br,tvhistoria.com.br,tribunapr.uol.com.br,diariodonordeste.verdesmares.com.br,sbt.com.br,atomixhq.*,jc.ne10.uol.com.br,internetpasoapaso.com,acidadeon.com,leouve.com.br,larazon.es,infoescola.com,cbn.globoradio.globo.com,abril.com.br,odia.ig.com.br,especiais.g1.globo.com,tribunapr.com.br,anime-tube.tv##.ads
 latinomegahd.net,muyinteresante.okdiario.com,subrayado.com.uy,cl1ca.com,periodicocorreo.com.mx,guiavidaesaude.com,muyinteresante.com,reporteindigo.com,omelete.com.mx,c5n.com,t13.cl,solowrestling.mundodeportivo.com,todojujuy.com,mendozapost.com,meiobit.com,brasilparalelo.com.br,tvonline.fan,laprensagrafica.com,ahoragranada.com,correio24horas.com.br,cnnespanol.cnn.com,motociclismo.es,sub100.com.br,theenemy.com.br,manhwas.net,rpp.pe,ambito.com,economipedia.com,informador.mx,elinformador.com.co,cronista.com,rionegro.com.ar,diariodecuyo.com.ar,voydeviaje.com.ar,guarda14.com,viapais.com.ar,agazeta.com.br,eleconomista.com.mx,metropolitanafm.com.br,tycsports.com,elespectador.com,bnews.com.br,migalhas.com.br,losandes.com.ar,lavoz.com.ar,mundo.sputniknews.com,omelete.com.br,lapoliticaonline.*,valenciaplaza.com,dalealbo.cl,globo.com,defesanet.com.br,mibrujula.com,lyon.kim,26noticias.com.ar,auniao.com,clickpb.com.br,emagister.com,lanacion.com.ar,parana-online.com.br,r7.com,toxico-pc.com,uol.com.br##body .banner
 mmorpgbr.com.br,mundoisosgratis.com,actualidadiphone.com,lucrandoideias.com,proandroid.com,lusometeo.com,kltutors.com,eloutput.com,mundobytes.com,techondicas.com,jornalrepercussao.com.br,zonaaps.com,gamevicio.com,blog.desdelinux.net,megacanais.com,terrabrasilnoticias.com,psxbrasil.com.br,elrincondecabra.com,atelevisao.com,ahnegao.com.br,anmosugoi.com,linuxadictos.com,juegosdepcfull.com,pizzafria.ig.com.br,paraveronline.org,sayrodigital.net,cineplus123.org,cinemitas.org,androidayuda.com,sport.es,comandoplay.com,comandotorrents.to,adrenaline.com.br,ncultura.pt,animesdigital.org,wwwhatsnew.com,descargaseriestv.com,lifeder.com,elrellano.com,elintransigente.com,comando.la,remender.pe,noticiasautomotivas.com.br,idinheiro.com.br,diariodocomercio.com.br##body .code-block:not(#style_important)
+vip.pt###vip_hp_mrecs
+vip.pt##div[style^="min-height:"]:has(> div[data-pub])
+fapfapgames.com##.rodape-flutuante-adulto
+cuevanas3.pro##section#publishers
+||dai.grupogodo.com/md/adloader.js
+mundodeportivo.com##.irr-container
+mundodeportivo.com##.ads-box
+pornosubtitula2.com#%#//scriptlet('set-constant', '__wpstPool', 'undefined')
+disentes.com##.klnsora
+bandaancha.eu##.adDsSdBr
+jornaleconomico.sapo.pt#$#.global-config-ad { display: none !important; }
+jornaleconomico.sapo.pt#$#.has-global-popup-ad-open { overflow: auto !important; }
+jornaleconomico.sapo.pt##.banner-publicidad
+jornaleconomico.sapo.pt##aside.listado-noticias-banner-lateral__right--banner
+jornaleconomico.sapo.pt##.wrapper-banners
+redecanais.is#%#//scriptlet('abort-current-inline-script', 'document.createElement', 'w.open')
+midiamax.com.br##.bt-ads
+nintenderos.com##.c-ad-kinguin-comments
+||nintenderos.com/wp-content/themes/nintenderos-v3/assets/banners/
+||estadao.com.br/pf/resources/js/prebid*.js
 mmorpgbr.com.br##.google-auto-placed
 estadao.com.br#$#header .container-fixed { position: static !important; top: auto !important; transform: none !important; }
 estadao.com.br#?#.already-sliced > div.styled-wrapper:has(> div > div.theme-title-tecmundo a:contains(Ofertas))
@@ -1707,9 +1733,9 @@ ecoticias.com##.inside-right-sidebar > div[class^="gb-element-"]:has(> p.gb-text
 lance.com.br##article > div.w-full > div[class*="desk-news"] > p:has(> strong.font-bold > a[href^="https://go.aff."])
 lance.com.br##article > div.w-full > div[class*="desk-news"] > section.w-full:has(> div.flex[style] > div[id^="quadrado"])
 lance.com.br##section[class*="desk-news"] > div[class*="desk-news"] > div.sticky:has(> div[class*="desk-news"] > div[id^="quadrado_"])
-redmas.com.co,eldiariodelapampa.com.ar,minutouno.com,yapo.cl,ratingcero.com,ambito.com##.banner-container
+ecuavisa.com,redmas.com.co,eldiariodelapampa.com.ar,minutouno.com,yapo.cl,ratingcero.com,ambito.com##.banner-container
 redmas.com.co##.bannersaas
-redmas.com.co##.banner-context
+ecuavisa.com,redmas.com.co##.banner-context
 record.pt##.masthead_pub
 record.pt##.m-rec_pub
 record.pt##.fechadoInit
@@ -1740,7 +1766,7 @@ estrelaseouricos.sapo.pt##.sapoAdsSingleHalfPageDesktop
 foreveryoung.sapo.pt###brxe-ucvtxx
 audiolatinohd.com##.module_single_ads ~ a[target="_blank"]:is(.module_single_ads + a, .module_single_ads + a + a)
 devoracine.com###unlock-overlay
-embedplayer2.xyz,playerflixapi.com,superflixapi.fit#%#//scriptlet('prevent-window-open', '_blank')
+disentes.com,embedplayer2.xyz,playerflixapi.com,superflixapi.fit#%#//scriptlet('prevent-window-open', '_blank')
 ||developersone.com.br/load.php$domain=playerflixapi.com
 legendei.net##.entry-content > a[target="_blank"] > img
 legendei.net,modapkbr.com,fonte1.com,loucosporti.com#$##colunas { display: block !important; }
@@ -1940,8 +1966,8 @@ clicrbs.com.br##div[class]:has(> div.bg-ad-placeholder)
 monoschino2.com##.smart-support
 monoschino2.com#%#//scriptlet('set-constant', '__SMARTLINKS__', 'undefined')
 monoschino2.com#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '__SMARTLINKS__')
-animepelix.net,monoschino2.com#%#//scriptlet('prevent-addEventListener', 'click', 'random')
-animepelix.net,monoschino2.com#%#//scriptlet('prevent-window-open')
+monoschino2.com#%#//scriptlet('prevent-addEventListener', 'click', 'random')
+monoschino2.com#%#//scriptlet('prevent-window-open')
 daemon-hentai.com#%#//scriptlet('abort-on-property-read', 'pumConfig')
 *$script,third-party,domain=perisxxx.com
 perisxxx.com##aside.widget_block:has(> ul:first-child)
@@ -2461,8 +2487,8 @@ motorsport.uol.com.br##.ms-ap-native
 ntn24.com##div[id^="gpt-ad-"]
 otempo.com.br##.inreadads
 otempo.com.br##.ads-anchor
-verpeliculasonline.org,ver-peliculas-online.com,ver-peliculas-online.org##.content a[class^="button"][target="_blank"]
-verpeliculasonline.org,ver-peliculas-online.com,ver-peliculas-online.org#%#//scriptlet('adjust-setTimeout', 'pframe', '*', '0.001')
+subtituladas.com,verpeliculasonline.net,verpeliculasonline.org,ver-peliculas-online.com,ver-peliculas-online.org##.content a[class^="button"]
+subtituladas.com,verpeliculasonline.net,verpeliculasonline.org,ver-peliculas-online.com,ver-peliculas-online.org#%#//scriptlet('adjust-setTimeout', 'pframe', '*', '0.001')
 anime-latino.com##.dce-animations:has(> .elementor-button-wrapper > a[target="_blank"])
 publico.pt#?#.pubHorz
 infopedia.pt##.books-authors-widget

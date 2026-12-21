@@ -1,9 +1,9 @@
-! Checksum: iNrRsEE2WCJb+355OwywWw
-! Diff-Path: ../patches/16/16-s-1796361044-3600.patch
+! Checksum: bHL75BLq48/pGEOxeIPT2w
+! Diff-Path: ../patches/16/16-s-1797837091-3600.patch
 ! Title: AdGuard French filter
 ! Description: Liste FR + AdGuard French filter. Filter list that specifically removes ads on websites in French language.
-! Version: 2.0.58.44
-! TimeUpdated: 2026-12-04T05:08:47+00:00
+! Version: 2.0.58.61
+! TimeUpdated: 2026-12-21T07:10:05+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -116,23 +116,6 @@ francoischarron.com#$##wrapfabtest { height: 1px !important; }
 journaldesfemmes.fr#%#//scriptlet("json-prune", "siteParams.aabMessage")
 ! https://github.com/AdguardTeam/AdguardFilters/issues/196709
 journaldunet.com#%#//scriptlet("json-prune", "siteParams.aabMessage")
-! https://github.com/easylist/listefr/issues/219
-/aff_*/banners/*$badfilter
-_adagency_$badfilter
-/image/ad.$badfilter
-/adscontroller.$badfilter
-/affiliate/*/banners/*$badfilter
-/banner-ads$badfilter
-/ad/*/728/*$badfilter
-/ad/ads.$badfilter
-/aff_*/banners/*$~xmlhttprequest
-_adagency_$~xmlhttprequest
-/image/ad.$~xmlhttprequest
-/adscontroller.$~xmlhttprequest
-/affiliate/*/banners/*$~xmlhttprequest
-/banner-ads$~xmlhttprequest
-/ad/*/728/*$~xmlhttprequest
-/ad/ads.$~xmlhttprequest
 ! https://github.com/uBlockOrigin/uAssets/issues/28666
 lecrabeinfo.net#%#//scriptlet('set-constant', 'LCI.adNetwork', 'undefined')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/196696
@@ -186,7 +169,7 @@ tv.free.fr,oqee.tv#%#//scriptlet('prevent-element-src-loading', 'script', 'imasd
 ! https://github.com/AdguardTeam/AdguardFilters/issues/179285
 ! https://github.com/uBlockOrigin/uAssets/issues/22363
 cookomix.com#%#//scriptlet('prevent-requestAnimationFrame', 'Date.now')
-cookomix.com#%#//scriptlet('set-constant', 'dAp', 'true')
+cookomix.com#%#//scriptlet('set-constant', 'dApp', 'true')
 cookomix.com#%#//scriptlet('prevent-setTimeout', 'detected')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/171636
 air-journal.fr###adblock-popup
@@ -210,8 +193,6 @@ rmcbfmplay.com#%#//scriptlet('prevent-fetch', '/www3\.doubleclick\.net|tagger\.o
 super-ethanol.com#%#//scriptlet('abort-current-inline-script', 'chp_ads_blocker_detector')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/167991
 ||pmur.org/scripts/HuffP_abChoice.js$domain=huffingtonpost.fr
-! https://github.com/AdguardTeam/AdguardFilters/issues/166960
-lequipe.fr#@#.ad-box:not(#ad-banner):not(:empty)
 ! https://github.com/AdguardTeam/AdguardFilters/issues/163478
 benjaminellisbernard.fr#%#//scriptlet('abort-on-property-read', 'adsBlocked')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/166857
@@ -246,7 +227,7 @@ empire-anime.com,empire-streamz.fr,empire-streaming.*,empire-stream.net#%#//scri
 ! https://github.com/AdguardTeam/AdguardFilters/issues/151986
 malekal.com#%#//scriptlet('prevent-fetch', 'js.sddan.com')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/150608
-ebookdz.com#@#.ad-placeholder:not(#filter_ads_by_classname):not(#detect_ad_empire):not(#detect):not(.adsbox)
+ebookdz.com#@#.ad-placeholder:not(#detect, #detect_ad_empire, #filter_ads_by_classname, .adsbox)
 ebookdz.com#$#body { overflow-y: auto !important; }
 ebookdz.com#$##abDetectorModal { display: none !important; }
 ebookdz.com#%#//scriptlet('abort-on-property-read', 'ABDetector')
@@ -346,7 +327,6 @@ sudinfo.be#%#//scriptlet('set-constant', 'bAdBlocker', 'false')
 @@||service.videoplaza.tv/proxy/pulse-sdk-html5/*/latest.min.js$domain=sudinfo.be
 ! https://github.com/AdguardTeam/AdguardFilters/issues/113462
 lesechos.fr#@#.adBox
-lesechos.fr#@#.ad-box:not(#ad-banner):not(:empty)
 ! https://github.com/uBlockOrigin/uAssets/issues/12099
 @@||rustica.fr/*.iads.js
 rustica.fr#%#//scriptlet("abort-on-property-write", "dtctAB")
@@ -921,6 +901,8 @@ $xmlhttprequest,third-party,denyallow=mega.co.nz|mega.nz|libs.baidu.com|ilfcdn.l
 !
 !
 !
+danslescoulisses.com##.content-ad
+||fs3.site/js/aeeb11a2.js
 gamekult.com##.row--nmrg:has(> div > a[href^="https://bit.ly/"])
 vide-greniers.org##.agw-banner
 ici.radio-canada.ca##div[class^="_adBoxReset_"]
@@ -1777,8 +1759,14 @@ adguard.info,adguard.com,adguard.app##.hello_from_adguard_ext
 ! TEMPORARY
 ! ---
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/250087
+everreed.app#@#.marketing-container
+! https://github.com/AdguardTeam/AdguardFilters/issues/249713
+way2movies.vip#@#div[data-ad]
+! https://github.com/AdguardTeam/AdguardFilters/issues/249036
+auto-data.net#@#div[data-ad]
 ! https://github.com/AdguardTeam/AdguardFilters/issues/247050
-$popup,domain=loritrainingstate.com,badfilter
+$popup,domain=allisonargueworker.com,badfilter
 ! https://github.com/AdguardTeam/AdguardFilters/issues/244447
 $script,third-party,domain=vidara.so,badfilter
 ! https://github.com/AdguardTeam/AdguardFilters/issues/243434
@@ -1931,7 +1919,9 @@ $popup,third-party,domain=luluvdo.com,badfilter
 $popup,domain=luluvdo.com,badfilter
 ! https://github.com/AdguardTeam/AdguardFilters/issues/200191
 $popup,domain=vidply.com,badfilter
+! https://github.com/AdguardTeam/AdguardFilters/issues/250297
 ! https://github.com/AdguardTeam/AdguardFilters/issues/200517
+$popup,domain=vidmoly.biz,badfilter
 $popup,domain=vidmoly.to,badfilter
 ! https://github.com/AdguardTeam/AdguardFilters/issues/198955
 $script,third-party,domain=luluvdo.com,badfilter
@@ -3545,6 +3535,7 @@ _werbebanner_
 ||advertsight.com^$third-party
 ||adverum.lt^$third-party
 ||advideo.ru^$third-party
+||advocito.com^$third-party
 ||advrich.com^$third-party
 ||adwidecenter.com^$third-party
 ||adwise.bg^$third-party
@@ -4190,6 +4181,7 @@ velduncinus.cfd
 voethrusts.cfd
 ||0u37vw5na9w0.top^
 ||0w1rqq69fi0e.com^
+||12b2xh3i9culz5v8xbj5vkgknr.cyou^
 ||12xgetsready12.monster^
 ||1337x.cz^
 ||167vxewyb4mbe7.rest^
@@ -4241,6 +4233,7 @@ voethrusts.cfd
 ||3jzg3zvt94y3g4t1f.cyou^
 ||3l3b9e3ey8mvn8o.cyou^
 ||3o5ozfhzbpytnh6uoh9.cyou^
+||3q83i4kz3txqgo9gu7wi.cyou^
 ||3qtw.com^
 ||3r1kwxcd.top^
 ||3wuy8xqr68gm3jc218r.rest^
@@ -4265,6 +4258,7 @@ voethrusts.cfd
 ||58mkn34t43wu8t21wcl.cyou^
 ||5bkob6ihgn12jxv7u.cyou^
 ||5i8xkqjmqubv.top^
+||5ijle4zi4nhcybq5o.cyou^
 ||5iu5fumi3jy3hj6qi4.cfd^
 ||5klitp1tgh6x1cvqj3jxyk2.rest^
 ||5ll4tm85g9f23cqmfv.cyou^
@@ -4272,6 +4266,7 @@ voethrusts.cfd
 ||5m2u9qfkgt7v2gncuw5kzygw5f.cyou^
 ||5mh7wp1gl3nvkx.cyou^
 ||5mmbn2pcmkzitj9b9257n4x9oyfe.rest^
+||5q6getzjgik1f2k.cyou^
 ||5r2vbquv2rxllmcf4m.rest^
 ||5rgxlg76b8ryhv.cyou^
 ||5totvzh1ep8tn7g4mqb83gfg5hhib11ptq46.cyou^
@@ -4284,6 +4279,7 @@ voethrusts.cfd
 ||64p3am9x95ct.com^
 ||693564ko1nupk3qfc.rest^
 ||69688qp.com^
+||69f4vkpv464bypp294if.cyou^
 ||6biqwrgtnu3cp98h4q4y1.cyou^
 ||6e7nv247bhbh2w8v.rest^
 ||6hptpq6butq5jbn.rest^
@@ -4306,6 +4302,7 @@ voethrusts.cfd
 ||7lp3hrzqwzryni94.cyou^
 ||7mvpnhvlpu9wbykfkfvqwtbti7cmn9klvk.cyou^
 ||7qehbnzceqi1wqzcnkib.cyou^
+||7qnxhkzii1rjmoc5g2ogim.cyou^
 ||7tg1vx2gobjurl9jpn9yb.cyou^
 ||7u6flx5rig64yt.cyou^
 ||8-kijljx-9-uirhh5a3g-q.cfd^
@@ -4381,6 +4378,7 @@ voethrusts.cfd
 ||ablazebust.com^
 ||ablazemahjong.shop^
 ||ablazesubconsciousadulate.com^
+||able-abuse.pro^
 ||ablebodiedpatarchaic.com^
 ||ablecheap.com^
 ||ablypanime.shop^
@@ -4463,6 +4461,7 @@ voethrusts.cfd
 ||accidentallycopiespatted.com^
 ||acclaimbedtime.com^
 ||acclaimed-exchange.com^
+||acclaimed-profession.com^
 ||acclaimeddates.com^
 ||acclaimhist.com^
 ||acclaimreek.com^
@@ -4516,6 +4515,7 @@ voethrusts.cfd
 ||achenesmuchly.rest^
 ||achievemaritalreduced.com^
 ||achievementpure.com^
+||aching-death.com^
 ||achyonwardballast.com^
 ||achyrepeatitchy.com^
 ||acidmercy.com^
@@ -4535,6 +4535,7 @@ voethrusts.cfd
 ||acquitmidst.com^
 ||acrasiatickles.com^
 ||acritoliters.com^
+||acrobaticcouple.com^
 ||acronychoofers.cfd^
 ||acrossclanconvenient.com^
 ||actaminiken.cfd^
@@ -4625,6 +4626,7 @@ voethrusts.cfd
 ||adoptworkplace.com^
 ||adorablecover.com^
 ||adorablefilter.com^
+||adorablereflection.com^
 ||adorehopedswelling.com^
 ||adoriinggirl.com^
 ||adorndiscussionhoarfrost.com^
@@ -4739,6 +4741,7 @@ voethrusts.cfd
 ||afikdvzf.com^
 ||afloatawenotion.com^
 ||afloatconcentratesanctify.com^
+||afraid-attempt.com^
 ||afraidferocious.com^
 ||afraidhardcover.com^
 ||afrayrot.com^
@@ -4927,6 +4930,7 @@ voethrusts.cfd
 ||alecreapstrategic.com^
 ||alertnesseagerpreposterous.com^
 ||alexisceilingrelease.com^
+||alfajespatheclomp.qpon^
 ||alfirkbraces.com^
 ||alfredthwart.com^
 ||algaehoaxed.cyou^
@@ -4952,6 +4956,7 @@ voethrusts.cfd
 ||alimonyhow.com^
 ||alimonylaterdevious.com^
 ||aliveconfinedunrest.com^
+||aliveprompt.com^
 ||allayselect.com^
 ||allegationbody.com^
 ||allegationmonks.com^
@@ -5104,6 +5109,7 @@ voethrusts.cfd
 ||ambiguityornamenttell.com^
 ||ambiguousinternational.com^
 ||ambiguousjaguarimpertinence.com^
+||ambitious-cook.com^
 ||ambitioussupreme.com^
 ||ambrestore.pl^
 ||ambulancebungalowequity.com^
@@ -5166,6 +5172,7 @@ voethrusts.cfd
 ||amuletdigitaldeform.com^
 ||amuletencourageretained.com^
 ||amuletgloom.com^
+||amused-twist.com^
 ||amuseer.com^
 ||amusementcombinationconfer.com^
 ||amuseproblems.com^
@@ -5224,6 +5231,7 @@ voethrusts.cfd
 ||angrydesist.com^
 ||angryethnic.com^
 ||angryincorporate.com^
+||anguished-dirt.com^
 ||anguishgrandpa.com^
 ||anguishharshlypoliceman.com^
 ||anguispee.shop^
@@ -5310,6 +5318,7 @@ voethrusts.cfd
 ||approoftacan.cfd^
 ||appropriateinaction.com^
 ||approvelongestrepel.com^
+||apt-manufacturer.com^
 ||aptlycover.com^
 ||aptlytree.com^
 ||aptoshoath.net^
@@ -5370,9 +5379,11 @@ voethrusts.cfd
 ||arsoncomelydove.com^
 ||artannagentlemen.com^
 ||articlewhistle.com^
+||artisticyellow.com^
 ||ascarecrees.shop^
 ||ascotpuffily.qpon^
 ||asexcadrillom.com^
+||ashamed-temperature.com^
 ||ashinetalk.com^
 ||asialiahersir.top^
 ||asiarchinnards.com^
@@ -5390,6 +5401,7 @@ voethrusts.cfd
 ||ateleneguniter.shop^
 ||ateletssuint.shop^
 ||atheismcard.com^
+||athletic-manner.com^
 ||athyriaafara.shop^
 ||atimaze.com^
 ||atimyugrian.cfd^
@@ -5401,6 +5413,7 @@ voethrusts.cfd
 ||attaintobiit.shop^
 ||attemptsbetween.com^
 ||attendingpets.com^
+||attentiveshock.com^
 ||attictop.com^
 ||attractglamorous.com^
 ||aubergedelaclamoux.com^
@@ -5490,6 +5503,7 @@ voethrusts.cfd
 ||babblelessenairline.com^
 ||babefocus.com^
 ||babyingpitiful.com^
+||babyishentry.com^
 ||babyismseedkin.shop^
 ||bacaoroller.com^
 ||baccharreapply.com^
@@ -5638,6 +5652,7 @@ voethrusts.cfd
 ||bevoltorba.com^
 ||bewearycommit.shop^
 ||bewiredfrument.shop^
+||bewitched-oven.com^
 ||bewitched-stay.pro^
 ||bezelswawled.cfd^
 ||bfbu14hyzk81wt.cyou^
@@ -5647,11 +5662,11 @@ voethrusts.cfd
 ||bhabhiporn.pro^
 ||bhaktabuoyage.life^
 ||bharsilked.com^
-||bhfczdyxxggdt.space^
 ||bhishtispail.com^
 ||biddersacate.cfd^
 ||biffinsluteins.cfd^
 ||biggedchocard.com^
+||bighearted-ring.com^
 ||biglovegirls.com^
 ||bignessglom.help^
 ||bigosearch.com^
@@ -5668,6 +5683,7 @@ voethrusts.cfd
 ||bingiesaeolian.shop^
 ||binibeetfly.com^
 ||binioujipper.com^
+||biodegradableinevitable.pro^
 ||biokrfvnvs.com^
 ||biolithberm.top^
 ||bioxiderattage.com^
@@ -5691,6 +5707,7 @@ voethrusts.cfd
 ||blgogjlzyvgjn.top^
 ||blickeyturkman.rest^
 ||blighiaspree.com^
+||blind-poem.com^
 ||blindsinkaward.com^
 ||blippedvawscapsid.qpon^
 ||blissful-action.pro^
@@ -5719,6 +5736,7 @@ voethrusts.cfd
 ||bluggyutahan.cyou^
 ||bluishalmosterror.com^
 ||blunderfluffy.com^
+||blushing-band.com^
 ||blushingbackup.com^
 ||blusterflintbig.com^
 ||blusterhawspontaneous.com^
@@ -5733,6 +5751,8 @@ voethrusts.cfd
 ||bogatyrwarding.cfd^
 ||bogeysauf.shop^
 ||bogiesmudrock.top^
+||bogusdrop.com^
+||bogusmath.com^
 ||bogydompays.com^
 ||bohmitevoiced.help^
 ||boiling-international.com^
@@ -5749,6 +5769,8 @@ voethrusts.cfd
 ||borghjism.com^
 ||borucadowse.cyou^
 ||bosscrystudious.com^
+||bossy-hat.com^
+||bossy-talk.com^
 ||botedidymia.cfd^
 ||bothpersonality.com^
 ||botkano.info^
@@ -5757,6 +5779,7 @@ voethrusts.cfd
 ||bottlestonightapp.com^
 ||bougiesptinus.top^
 ||bouglema.net^
+||bouncyeffective.com^
 ||bourbonoutline.com^
 ||boutonwiner.cfd^
 ||bowelslipperypraised.com^
@@ -5791,8 +5814,10 @@ voethrusts.cfd
 ||bridalplums.com^
 ||bridegaspjustification.com^
 ||bridlealacrityleak.com^
+||briefsection.com^
 ||briiiiantsdates.com^
 ||brililantsdates.net^
+||brilliant-expression.com^
 ||brilliantsdates.com^
 ||bringsruinedstab.com^
 ||brlliiantsdates.com^
@@ -5812,6 +5837,7 @@ voethrusts.cfd
 ||brutalmathematics.com^
 ||bryndzatetrous.com^
 ||bryoniaagnosis.com^
+||bubbly-newspaper.com^
 ||bubblyzucchini.com^
 ||buckanimateretired.com^
 ||bucketychevied.com^
@@ -5828,8 +5854,10 @@ voethrusts.cfd
 ||bumkincoobah.com^
 ||bumpingcarfax.com^
 ||bumpmoss.com^
+||bumpytask.com^
 ||bundersiding.cyou^
 ||bunniesnymphly.com^
+||buoyant-coast.com^
 ||burboltolid.top^
 ||burelytriens.qpon^
 ||burgerscapra.shop^
@@ -5851,6 +5879,7 @@ voethrusts.cfd
 ||butomuskainah.com^
 ||buyerneedly.help^
 ||buzbeckon.shop^
+||buzzing-girlfriend.com^
 ||bvyepg32omkvnv2f.cyou^
 ||bw5t2ucqtn3lho.rest^
 ||bwb83vbtwfel9zlt.rest^
@@ -5858,9 +5887,11 @@ voethrusts.cfd
 ||bwvqjqmbammyr.top^
 ||bwyguvb4kpp6c8.cyou^
 ||bwzlmmqalvevl.top^
+||by31x2o62bknl6996wv.cyou^
 ||byardskilpot.com^
 ||bybkomvqblgqa.top^
 ||bydefuzes.qpon^
+||byiwkw2jc43hr8q7.cyou^
 ||byjmlkkbwjvmo.top^
 ||bymetapodchan.com^
 ||byouslyfrit.cfd^
@@ -5887,6 +5918,7 @@ voethrusts.cfd
 ||caicaipoop.com^
 ||cainartel.cyou^
 ||caizuwailou.net^
+||calculatingauthor.com^
 ||caldenyobboes.qpon^
 ||calefbelial.com^
 ||calfshelots.shop^
@@ -5903,6 +5935,7 @@ voethrusts.cfd
 ||candideontal.qpon^
 ||candouraggravate.com^
 ||candygainpeace.com^
+||canineambition.com^
 ||cankergyokuro.com^
 ||cannedrestrict.com^
 ||cannonclam.com^
@@ -6070,6 +6103,7 @@ voethrusts.cfd
 ||commasbelve.cfd^
 ||commissionepochknuckle.com^
 ||commixcoldercrave.help^
+||complicatedlock.com^
 ||compoerhayz.com^
 ||conchybutyral.shop^
 ||conedreworks.cyou^
@@ -6083,6 +6117,7 @@ voethrusts.cfd
 ||contekgasted.com^
 ||contemplateirony.com^
 ||convenebeice.com^
+||conventionalnatural.com^
 ||coochesvifda.qpon^
 ||coochig.com^
 ||coodleborstal.com^
@@ -6165,6 +6200,7 @@ voethrusts.cfd
 ||cxmolk.com^
 ||cyathijozy.shop^
 ||cyhennish.com^
+||cylindrical-presentation.com^
 ||cyniasgenarch.com^
 ||cynkwpuoam.com^
 ||cyqpyewbelw1w7.cyou^
@@ -6222,6 +6258,7 @@ voethrusts.cfd
 ||deitaterhodiumananke.cyou^
 ||delascalles.com^
 ||delayedlocust.com^
+||deliciousdealer.com^
 ||delictoindexermars.cfd^
 ||delimeddoles.com^
 ||dellyabby.qpon^
@@ -6269,6 +6306,7 @@ voethrusts.cfd
 ||difficultfog.com^
 ||digiads.tv^
 ||digueravi.cfd^
+||diligentresident.com^
 ||dimensionvegana.com^
 ||dimmestvalvata.shop^
 ||dinkiersenhora.com^
@@ -6330,6 +6368,7 @@ voethrusts.cfd
 ||dostunkyan.com^
 ||dotomi.com^
 ||dottilyjerky.com^
+||doublestatement.com^
 ||doubsamory.com^
 ||douveejoalastu.net^
 ||downerschancre.top^
@@ -6346,6 +6385,7 @@ voethrusts.cfd
 ||draweesoutkiss.com^
 ||drawlerfourche.shop^
 ||drchgaoledtwee.qpon^
+||dreary-hunt.com^
 ||dreary-muscle.com^
 ||driverwheyish.com^
 ||drogueaueto.top^
@@ -6385,6 +6425,7 @@ voethrusts.cfd
 ||e1b954bkt9pl9x5wy.cyou^
 ||e3p4txk8xk2gi5.cyou^
 ||e4j6pczz1eoxu1in2y5.cfd^
+||e4mxll6lmqt7pjb8.cyou^
 ||e6fulx1rb2cmgu6ux1fte3hnyj.rest^
 ||e81zuhuuxctcmwj.cfd^
 ||eaglingauslaut.com^
@@ -6435,11 +6476,13 @@ voethrusts.cfd
 ||eldnucule.cfd^
 ||electorshreds.top^
 ||electricfeminine.com^
+||elementaryvideo.com^
 ||elephoch.com^
 ||elfpetsic.com^
 ||ellipsenip.com^
 ||elvqk3xktrb7bulygyrhw76k99t6ozx.cyou^
 ||embainlimites.com^
+||embellishedcoffee.com^
 ||embercascademaple.com^
 ||embostatmobanco.cyou^
 ||emboxlond.qpon^
@@ -6463,17 +6506,9 @@ voethrusts.cfd
 ||enolsmosser.shop^
 ||entry.org^
 ||envelopoutshow.com^
+||enviousinevitable.com^
 ||enviousthread.com^
 ||enx1li3pghve5cz1iqzk.cyou^
-||eomail1.com^
-||eomail2.com^
-||eomail3.com^
-||eomail4.com^
-||eomail5.com^
-||eomail6.com^
-||eomail7.com^
-||eomail8.com^
-||eomail9.com^
 ||eonads.com^
 ||eongoats.top^
 ||ephodrolfe.com^
@@ -6482,6 +6517,8 @@ voethrusts.cfd
 ||epiurallass.com^
 ||eppescanning.com^
 ||equalaglossa.cfd^
+||equatorialprior.com^
+||er1kz2j8x3cohtn8npx.cyou^
 ||erbiawerecat.rest^
 ||erebussmokematelow.cyou^
 ||erepsinslavian.shop^
@@ -6508,6 +6545,7 @@ voethrusts.cfd
 ||evermoto.xyz^
 ||evolutesaveloy.help^
 ||ex8gw73rg6l6v71n.cyou^
+||exalted-funny.com^
 ||exaltedlucy.com^
 ||exceiientdates.com^
 ||exceptlonaidate.com^
@@ -6518,6 +6556,7 @@ voethrusts.cfd
 ||exinesriles.com^
 ||exotrck.com^
 ||expansioneggnog.com^
+||experienced-stupid.com^
 ||exquirelikest.com^
 ||ext-files.net^
 ||exypnes-idees.gr^
@@ -6526,6 +6565,7 @@ voethrusts.cfd
 ||eymwxhqck.com^
 ||ezx5kzoqorc18uerzyxm21.cyou^
 ||f2kif7rht23wkr6kwqftuw99m1u7.cyou^
+||f2klpjuu8qrm4hgn75ywqmkc3oyeez.cyou^
 ||f3rfmvl2cr5w1nztqtqhx9tf.cyou^
 ||f4nbnc1mhxyq7yv7g3if.rest^
 ||f5c8x32gf3o8exqm.cyou^
@@ -6563,6 +6603,7 @@ voethrusts.cfd
 ||farleylathee.com^
 ||fasder12.ru^
 ||fastlycdn.com^
+||fatal-oil.com^
 ||fathmurcurable.com^
 ||fatlikeaiwain.com^
 ||fattingnines.com^
@@ -6604,6 +6645,7 @@ voethrusts.cfd
 ||filmoljupci.com^
 ||finallyswirly.cfd^
 ||findyouramour.com^
+||finished-storage.com^
 ||firmsepacme.com^
 ||fisheyeskimmed.click^
 ||fisnogaferine.com^
@@ -6633,10 +6675,12 @@ voethrusts.cfd
 ||foggilytraps.cfd^
 ||fogrumupspout.rest^
 ||follisspiss.qpon^
+||fond-king.com^
 ||fondleaegipan.shop^
 ||fondonberake.com^
 ||fonduesrhythms.cfd^
 ||forabomasnowan.com^
+||forcefulwest.com^
 ||forducklettr.com^
 ||forgivenessdaresuck.com^
 ||formalhood.com^
@@ -6661,8 +6705,10 @@ voethrusts.cfd
 ||friendshipmale.com^
 ||frightenedworkout.com^
 ||frigpixyish.com^
+||frilly-bottle.com^
 ||friscahierosgironde.help^
 ||frontthirteencuff.com^
+||froomwhirken.qpon^
 ||frownsulta.com^
 ||frrrerolls22.monster^
 ||frugalseck.com^
@@ -6676,6 +6722,7 @@ voethrusts.cfd
 ||full-regular.com^
 ||fullyslape.shop^
 ||fulupatinkle.com^
+||fumblingrun.com^
 ||fumiercrapper.com^
 ||funbrebutylic.qpon^
 ||funninglimpers.com^
@@ -6767,9 +6814,11 @@ voethrusts.cfd
 ||gleetresis.com^
 ||glimsleaning.com^
 ||glintarkoses.qpon^
+||glistening-staff.com^
 ||glodsidrik.net^
 ||gloochie.com^
 ||gloupa.com^
+||glucidestealy.qpon^
 ||gluphordoweb.net^
 ||glutenwell.com^
 ||glwmjwwi.com^
@@ -6788,6 +6837,7 @@ voethrusts.cfd
 ||gofimtaisa.net^
 ||gogglednaps.help^
 ||goisbasting.com^
+||golden-prize.com^
 ||goldenuntent.shop^
 ||goldurncalando.com^
 ||goobreamed.com^
@@ -6811,8 +6861,10 @@ voethrusts.cfd
 ||grammeseeling.com^
 ||granddadgigwarehouse.com^
 ||granteesixtes.com^
+||gratefulexamination.com^
 ||gratpinkeen.rest^
 ||grauptogaimp.net^
+||grb24e28ovlqn5e8m3wohjr.cyou^
 ||grc4lulcygf1mz7.cyou^
 ||greatmidship.com^
 ||greenbluefrog.click^
@@ -6826,6 +6878,7 @@ voethrusts.cfd
 ||grifanme.com^
 ||grights.xyz^
 ||grimescolons.qpon^
+||grimy-recover.com^
 ||grindermiffy.cfd^
 ||gringosbrocket.cfd^
 ||grintracks.com^
@@ -6844,6 +6897,7 @@ voethrusts.cfd
 ||gsurl.in^
 ||gsurl.me^
 ||gsznojgkyw.com^
+||guerebaledlinemen.qpon^
 ||guhrbowie.help^
 ||guimpefesses.com^
 ||guindeencurl.com^
@@ -6867,9 +6921,11 @@ voethrusts.cfd
 ||gypsiesalmost.com^
 ||gztllwfbrmdhg.com^
 ||gzvpy351qk6zccb.cyou^
+||gzxuj4ngzye6y7y4i5xfw7.cyou^
 ||h2gbw2pg252qyj8ruq5jq.cyou^
 ||h3btw6r6728cfqn313.cyou^
 ||h48tbijz7jfmwzuh9icg61m2.rest^
+||h57ozk5mkk8z62fmumtkm.cyou^
 ||h5jejgb55mhb1urfo.cyou^
 ||h79xho6zgijze24hv94.cyou^
 ||habukaiambics.com^
@@ -6968,11 +7024,13 @@ voethrusts.cfd
 ||honanniggun.com^
 ||honkinggaut.com^
 ||honksbiform.com^
+||honorable-panic.com^
 ||hoodingafaced.com^
 ||hooligapps.com^
 ||hoongramme.com^
 ||hoopoosnoring.com^
 ||hooshoushach.com^
+||hopeful-literature.com^
 ||hoptreeanser.rest^
 ||hormeswizzle.com^
 ||horsierbathe.com^
@@ -6997,6 +7055,7 @@ voethrusts.cfd
 ||hundredtrk.com^
 ||hunnianswallo.com^
 ||huranope.com^
+||hurtfulcell.com^
 ||huspilsympode.com^
 ||hw4bw9lrnbep1b.cyou^
 ||hxxkalmsovxvcp.com^
@@ -7031,6 +7090,7 @@ voethrusts.cfd
 ||iliacjewingscilla.qpon^
 ||iliustriousdate.com^
 ||illestchines.com^
+||illfated-feed.com^
 ||illishgasan.com^
 ||ilovego.org^
 ||ilovemobi.com^
@@ -7075,6 +7135,8 @@ voethrusts.cfd
 ||insistentbonus.com^
 ||inspirationhistorical.com^
 ||inteindwormer.com^
+||intelligent-gate.com^
+||internal-bank.com^
 ||inthralfissle.qpon^
 ||intrlgulngdate.com^
 ||intuseearl.shop^
@@ -7161,6 +7223,7 @@ voethrusts.cfd
 ||jkajyrkjmoljl.top^
 ||jkzakzazlokww.top^
 ||jljhiampirfh.com^
+||jlnhgxkklo7t9iu.cyou^
 ||jlxctoig.top^
 ||jobbetkatik.rest^
 ||jobmkewkzwrkb.top^
@@ -7197,6 +7260,7 @@ voethrusts.cfd
 ||jx3r7mj72hl2q36.cyou^
 ||jx68evol5ttomevy.rest^
 ||jxbqurpezx.com^
+||jyl3b2lgnggvfoeezg3glo5bi6r.cyou^
 ||jynumir2vh7xhj8.rest^
 ||jytzgxco5p8zopwj.cyou^
 ||jz5w8n9hc9hcjqko.cyou^
@@ -7263,8 +7327,10 @@ voethrusts.cfd
 ||koolaufutural.com^
 ||koophoogloophie.net^
 ||koosheew.com^
+||kopecksareolae.qpon^
 ||kor54ifwhyrug2.cyou^
 ||koscheilushed.shop^
+||kosher-version.com^
 ||kosseanmudpack.com^
 ||kq5tj32ffy4xxm.rest^
 ||krantzreal.life^
@@ -7314,6 +7380,7 @@ voethrusts.cfd
 ||laudercambia.cfd^
 ||lavantpita.top^
 ||laverspreyed.cyou^
+||lawfulpatience.com^
 ||lawnjinsi.com^
 ||lawyersbespy.com^
 ||laymanesprit.com^
@@ -7341,6 +7408,7 @@ voethrusts.cfd
 ||liasingmyxopod.com^
 ||liasonmerrilylemmon.help^
 ||libardwannish.com^
+||light-breast.com^
 ||lightbrights.xyz^
 ||lightrights.xyz^
 ||ligninkeftiu.com^
@@ -7503,12 +7571,12 @@ voethrusts.cfd
 ||mesodeliegierrockat.cfd^
 ||messard.com^
 ||messyfuck.com^
+||metalliceducation.com^
 ||metasaveloz.rest^
 ||meticulousdate.net^
 ||meyoudate.com^
 ||mf1pc4nwlrc23u59wf7191.cyou^
 ||mfdaudubon.com^
-||mgysschftlmwa.site^
 ||mh-bv.eu^
 ||mhzlevered.com^
 ||miaopartlet.com^
@@ -7606,6 +7674,7 @@ voethrusts.cfd
 ||muletascaconym.qpon^
 ||muletasyarr.rest^
 ||mulleyhoer.shop^
+||multicolored-girl.com^
 ||multiupload.com^
 ||mumbledbelate.com^
 ||munchslurbow.cfd^
@@ -7625,6 +7694,7 @@ voethrusts.cfd
 ||mvojg61g6g6iwekgg.cyou^
 ||mw19c3mi5a.com^
 ||mxgi4yblnquujool.rest^
+||mxl2bnph3nfevx.cyou^
 ||my4upet4hch73iq8m8fphk7j.cyou^
 ||mybad.fr^
 ||mybestclick.net^
@@ -7645,7 +7715,9 @@ voethrusts.cfd
 ||n1lzeh6ezgkbjq.cyou^
 ||n4gh8kku3lyuipr97b69q8euntl2o38h68.cyou^
 ||n6b7v1blut3r3b44n8jnmumwgpy.cyou^
+||n6xrv9n5jnzrknhp42.cyou^
 ||n7n7i6luuv9ewonimoor3vo.cyou^
+||n9k7epqcer3n2tepwepgx4hrcyt.cyou^
 ||nablabee.com^
 ||nachoomto.net^
 ||naghtcultus.com^
@@ -7661,6 +7733,7 @@ voethrusts.cfd
 ||naplpzlrgslcwj.com^
 ||nashgobirones.cfd^
 ||nassatermor.life^
+||nasty-bus.com^
 ||native.com^
 ||natpygnk.com^
 ||nattytrouty.cfd^
@@ -7745,6 +7818,7 @@ voethrusts.cfd
 ||nougatdimetry.com^
 ||noveladulses.com^
 ||novusbet.com^
+||noxious-theme.com^
 ||nqvkjt9uxx48f71cfg.cyou^
 ||nrged.com^
 ||nservw.net^
@@ -7765,6 +7839,7 @@ voethrusts.cfd
 ||nvrrnuyz87k9xcwc2o4c3x.cyou^
 ||nw1n6cycmox7f4lky5n6c38j.cyou^
 ||nwmum.com^
+||nyptububi.com^
 ||nyrsfkfpavaht.site^
 ||nzurlmq.com^
 ||o000oo.com^
@@ -7981,7 +8056,9 @@ voethrusts.cfd
 ||pepebalance.com^
 ||pepinapig.xyz^
 ||peppaping.xyz^
+||peppery-talk.com^
 ||perditbastard.com^
+||perfumedstretch.com^
 ||permissjalet.qpon^
 ||perriessmeech.com^
 ||personalizedtab.com^
@@ -8135,6 +8212,7 @@ voethrusts.cfd
 ||priustellen.com^
 ||prizefamily.com^
 ||prizzemagic.net^
+||probableregret.com^
 ||probandchiders.help^
 ||producercoconutgroup.com^
 ||promen.monster^
@@ -8210,6 +8288,7 @@ voethrusts.cfd
 ||qtoeofqazggu.com^
 ||qtpwgglrohgp.com^
 ||qtvimspxpee.com^
+||queasyassignment.com^
 ||queasytimeout.com^
 ||quebec-bin.com^
 ||quelmesale.com^
@@ -8217,6 +8296,7 @@ voethrusts.cfd
 ||questionfly.com^
 ||queuernonjury.com^
 ||quickieossein.com^
+||quickwittedmany.com^
 ||quickwittedpronunciation.com^
 ||quickwriter.com^
 ||quillswartier.shop^
@@ -8305,6 +8385,7 @@ voethrusts.cfd
 ||reicezenana.com^
 ||relaxinstummer.shop^
 ||reliablefaucet.com^
+||reliablerelative.com^
 ||reliantsarsars.cfd^
 ||relicwippen.com^
 ||relideroman.rest^
@@ -8313,6 +8394,7 @@ voethrusts.cfd
 ||remisedtabet.help^
 ||remitalamends.qpon^
 ||remorseful-cancel.com^
+||remorsefulwear.com^
 ||remotepwn.com^
 ||renaissanto.com^
 ||repaysdemerse.qpon^
@@ -8379,6 +8461,7 @@ voethrusts.cfd
 ||rorialonely.com^
 ||roscianmushru.cfd^
 ||rosillacowpat.qpon^
+||rosy-sector.com^
 ||rotiqucdne.me.uk^
 ||rottemuckna.com^
 ||rottlebarytic.qpon^
@@ -8420,6 +8503,7 @@ voethrusts.cfd
 ||saltatoizars.qpon^
 ||saluterblamed.com^
 ||samanidebts.rest^
+||same-upstairs.com^
 ||samiana.com^
 ||sampugly.net^
 ||sancvquz.com^
@@ -8441,6 +8525,7 @@ voethrusts.cfd
 ||scaphauncle.shop^
 ||scbargees.qpon^
 ||schmoesnutcake.com^
+||scholarlybalance.com^
 ||schwasorielleach.qpon^
 ||scixlyampavogxp.com^
 ||sckxppzdm.com^
@@ -8648,6 +8733,8 @@ voethrusts.cfd
 ||special2date.net^
 ||speciedevex.com^
 ||specificationfingertip.com^
+||spectacular-temporary.com^
+||spectacularpercentage.com^
 ||spinachfaveolibetorn.cfd^
 ||spinknappers.help^
 ||spiraeadurums.com^
@@ -8722,6 +8809,7 @@ voethrusts.cfd
 ||streamsforu.com^
 ||streamswedish.life^
 ||strictedits.com^
+||stridentuser.com^
 ||stripchat.com^
 ||studdyspearsyoop.help^
 ||stuntoffer.com^
@@ -8741,6 +8829,7 @@ voethrusts.cfd
 ||supersbugsha.com^
 ||supportxmr.com^
 ||surbatebeclose.com^
+||surefootedbusiness.com^
 ||surestisis.com^
 ||surfcountor.com^
 ||surgeryunhairy.shop^
@@ -8811,6 +8900,7 @@ voethrusts.cfd
 ||tastingraport.world^
 ||tathgraping.com^
 ||tatsmanaffects.com^
+||tatteredpassenger.com^
 ||taulasaynete.com^
 ||tauvineebisigi.net^
 ||taxlantcha.help^
@@ -8865,6 +8955,7 @@ voethrusts.cfd
 ||threwdownth.xyz^
 ||thriftywaste.com^
 ||thstvv.com^
+||thunderoussolid.com^
 ||ti-files.org^
 ||tibiaescourer.com^
 ||tidleyrakh.com^
@@ -8872,12 +8963,15 @@ voethrusts.cfd
 ||tiepinshazings.com^
 ||tiercespetaledambers.qpon^
 ||tiffanypinworm.tech^
+||tight-bathroom.com^
 ||tighterskyfte.cyou^
 ||tigualuffs.shop^
 ||tiltersresidua.shop^
 ||timistdousing.shop^
 ||tinklyquist.rest^
 ||tinnerydunging.com^
+||tintedjoint.com^
+||tintedvideo.com^
 ||tipplermartian.cyou^
 ||tirosagalite.com^
 ||titterystrigae.com^
@@ -8946,6 +9040,7 @@ voethrusts.cfd
 ||trumphsawny.shop^
 ||trustedpubs.com^
 ||trustiseverything.de^
+||trustworthy-cable.com^
 ||tryonline.bid^
 ||tsuwyehyxvis.com^
 ||tuarnroyt.shop^
@@ -9056,6 +9151,7 @@ voethrusts.cfd
 ||untiingterton.com^
 ||untzemeril.com^
 ||unwhiptrypan.shop^
+||unwieldy-goal.com^
 ||unwinlyelixircomedia.qpon^
 ||unwovepoditic.life^
 ||unwrungaurung.shop^
@@ -9105,6 +9201,7 @@ voethrusts.cfd
 ||vagancypearl.com^
 ||vaguishtrepak.com^
 ||vahinisimcon.com^
+||valuable-distance.com^
 ||vamoseannectigorot.help^
 ||vaqykqeoeaeby.top^
 ||vastusyale.shop^
@@ -9130,6 +9227,7 @@ voethrusts.cfd
 ||verandasandbag.cfd^
 ||vercorslet.rest^
 ||verdmanque.com^
+||verifiablemarketing.com^
 ||veritabiedate.net^
 ||veritabledate.com^
 ||veritabledates.net^
@@ -9166,6 +9264,7 @@ voethrusts.cfd
 ||viisupport.com^
 ||viiwzrlr.com^
 ||viixjjgk.com^
+||villainous-end.com^
 ||vilreeroucm.net^
 ||vimeonk.com^
 ||vincentincludesuccessful.com^
@@ -9228,7 +9327,6 @@ voethrusts.cfd
 ||waugauwhaigrur.net^
 ||waulsetalage.com^
 ||waulslashing.help^
-||wcjqnakugigmf.site^
 ||we31wwxw5n3651zt49tx2ju2bwo8qr252h5.cyou^
 ||wearbiolite.rest^
 ||wearishgapers.cfd^
@@ -9299,6 +9397,7 @@ voethrusts.cfd
 ||wonnerdirging.com^
 ||wontedpencels.com^
 ||wooden-comfort.com^
+||wordycourage.com^
 ||worse-mine.com^
 ||worsesraftageparify.qpon^
 ||wowcon.net^
@@ -9401,6 +9500,7 @@ voethrusts.cfd
 ||zaudephaigrauto.net^
 ||zauroonephofiph.com^
 ||zbn2h2bc4rrbquylf.cfd^
+||zebroidstanestrevet.help^
 ||zebrulereproof.com^
 ||zesemen.cz^
 ||zestfulpate.click^
@@ -12930,7 +13030,6 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ||papvacances.fr/images/*-partenaire-
 ||papystreaming.*/bn-cs.gif
 ||parlonspiscine.com/pubs/
-||partenaire.leparticulier.fr^
 ||partners.challenges.fr^
 ||passback.free.fr/console/html/pub.html
 ||passeportsante.net^*/controls/pub/
@@ -15853,7 +15952,6 @@ fipradio.fr,francemusique.fr,girlsgogames.fr,jeu.fr,lesoir.be,lestrepublicain.co
 decitre.fr##.advertise
 lemoniteur.fr,skipass.com,telerama.fr##.advertisement
 ccm.net,commentcamarche.com,commentcamarche.net,latribune.fr,nouvelobs.com,traildesforts.com##.advertising
-statistiks.fr##.adz
 aufeminin.com##.af-block-native
 permaculteurs.com##.aff
 neko-sama.fr##.aff-wrapper
@@ -16709,6 +16807,7 @@ decodesign.space-blogs.com##a[href="http://www.bleuhabitat.fr/"]
 space-blogs.net##a[href="http://www.bleuhabitat.fr/"] > img
 leparking.fr##a[href="http://www.ligloo.fr"]
 capital.fr##a[href="https://innoveralacampagne.fr"] > img
+lyonpeople.com##a[href="https://sda-france.fr/"]
 jemangejemincis.fr##a[href="https://track.webgains.com/"]
 basketusa.com##a[href="https://www.basketusa.com/go-unibet-hp"]
 radioalgerie.dz##a[href="https://www.radioalgerie.dz/pub/"]
@@ -16943,7 +17042,7 @@ israelmagazine.co.il##img[Width="600"][height="90"]
 mediaguinee.org##img[Width="692"][height="100"]
 mediaguinee.org##img[Width="692"][height="85"]
 mediaguinee.org##img[Width="695"][height="86"]
-africaguinee.com,algerie-eco.com,autosurfs.fr,framboise314.fr,francoischarron.com,frenchweb.fr,jeu.fr,maliweb.net,mediacritik.com,norefer.com,tlemcen-electronic.com,undernews.fr##img[Width="728"][height="90"]
+africaguinee.com,algerie-eco.com,autosurfs.fr,framboise314.fr,francoischarron.com,frenchweb.fr,jeu.fr,lyonpeople.com,maliweb.net,mediacritik.com,norefer.com,tlemcen-electronic.com,undernews.fr##img[Width="728"][height="90"]
 mediaguinee.org##img[Width="740"][height="161"]
 mediaguinee.org##img[Width="740"][height="185"]
 mediaguinee.org##img[Width="800"][height="150"]
