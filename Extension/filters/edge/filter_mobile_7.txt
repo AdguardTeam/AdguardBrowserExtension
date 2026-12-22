@@ -1,9 +1,9 @@
-! Checksum: 3IYN65mYXYqLfmtdKDzYiw
-! Diff-Path: ../patches/7_optimized/7_optimized-s-1797847884-3600.patch
+! Checksum: BFxEDOM/B402zAD1YZ1Y/g
+! Diff-Path: ../patches/7_optimized/7_optimized-s-1797923486-3600.patch
 ! Title: AdGuard Japanese filter (Optimized)
 ! Description: Filter that enables ad blocking on websites in Japanese language.
-! Version: 2.0.79.47
-! TimeUpdated: 2026-12-21T10:10:31+00:00
+! Version: 2.0.79.51
+! TimeUpdated: 2026-12-22T07:10:45+00:00
 ! Expires: 10 days (update frequency)
 ||ias.rakuten.co.jp^$third-party,domain=~rakuten-co.jp|~rakuten.ne.jp
 ||stralia.link^$third-party
@@ -25,7 +25,6 @@
 ||ee.nukido.net^$third-party
 ||pa.wew.jp^$third-party
 ||tomonavi.xyz^$all
-||adwell.app^$third-party
 ||scrollpop.online^$third-party
 ||insiad.com^
 ||dailyrumor-jp.co.in^$all
@@ -412,6 +411,7 @@
 ||advert.punyu.com^
 ||adm.shinobi.jp/abd.js$script,xmlhttprequest,redirect=noopjs
 hitorikoubou.com,erotaredogaonly.xyz,hirotron.com,jyankuotakarakanteidan.blogspot.com,lyrics-jpop.net,marvelousact.hatenablog.jp,masa-web.jp,monte-carlo-lab.pages.dev,presscarry.com,travel-bookmark.net,momoiroadult.com#%#//scriptlet('set-constant', '__ninjaAdMaxAbdLoaded', 'true')
+knshow.com#%#//scriptlet('set-local-storage-item', 'abw', '0')
 ||tabooyna.com/assets/js/tabu-client-guard.js
 boxcard.jp#%#//scriptlet('prevent-setTimeout', 'bx-probe')
 fujiyama.tv##.adblock-overlay
@@ -767,11 +767,6 @@ modalina.jp#%#//scriptlet('abort-on-property-read', 'AdBlockLimitation')
 @@||sekai-kabuka.com^$generichide
 ||googleads.g.doubleclick.net/pagead/ads?$subdocument,redirect=noopframe,domain=realtime-chart.info|sekai-kabuka.com
 ouminews.net#$#.ad_unit.ad-unit.text-ad.text_ad.pub_300x250 { display: block !important; }
-knshow.com#$#body > #wrapper ~ div[id][role="dialog"][style*="2147483647"] { display: none !important; }
-knshow.com#$#.fc-ab-root { display: none !important; }
-knshow.com#$#html, body { overflow: auto !important; }
-knshow.com#%#//scriptlet('prevent-setTimeout', 'brave')
-knshow.com#$#.ads { display: block!important;height: 1px!important; }
 crefan.jp#%#//scriptlet('prevent-setTimeout', 'objDef.resolve')
 nihongo-pro.com#%#//scriptlet('prevent-element-src-loading', 'script', 'pagead2.googlesyndication.com')
 ||googlesyndication.com/pagead/js/adsbygoogle.js$script,redirect=googlesyndication-adsbygoogle,important,domain=nihongo-pro.com
@@ -943,7 +938,6 @@ kyukyoku-matome.com##.widget_pc_ad
 ##.t_b ~ div > a[href^="https://www.amazon.co.jp"]
 ##.textwidget a[href^="https://pcmax.jp/lp/?ad_id="] > img
 ##.widget_custom_html > .custom-html-widget > a[href^="https://www.e-nls.com/access.php"]
-mivatter.com#%#//scriptlet('json-prune', 'ads', 'ads.[].imageUrl')
 daily.co.jp#%#//scriptlet('trusted-replace-argument', 'Document.prototype.getElementById', '0', 'dspc-bottomRecommend', 'dspc-inread')
 !+ NOT_PLATFORM(windows, mac, android, cli, ios, ext_safari)
 daily.co.jp#%#//scriptlet('trusted-create-element', 'head', 'script', '', '(()=>{window.addEventListener("load",(()=>{const t=document.querySelector("#openwebSection"),e=document.querySelector("div[data-spot-id]");if(!e||!t)return;const d=e.getAttribute("data-spot-id");if(!d)return;var o;((t,e,d)=>{const o=document.createElement("div");o.setAttribute("data-spotim-module","conversation"),o.setAttribute("data-spot-id",t),o.dataset.postId=e,d.appendChild(o)})(d,Math.abs((o=document.title,[...o].reduce(((t,e)=>Math.imul(31,t)+e.charCodeAt(0)|0),0))),t);const a=document.createElement("script");a.setAttribute("src",`https://launcher.spot.im/spot/${d}`),a.setAttribute("async",""),document.head.appendChild(a)}));})();')
@@ -973,7 +967,7 @@ chibanippo.co.jp,engineweb.jp,kenshonavi.com,maidonanews.jp,nkreport.jp,riajo.co
 jav380.com#%#//scriptlet('set-constant', 'document.write', 'noopFunc')
 anacap.doorblog.jp#%#//scriptlet('prevent-addEventListener', 'scroll', 'b.type')
 anianierosuki.work#%#//scriptlet('prevent-addEventListener', 'click', 'event')
-signalskey.signal-st.com,empire.miyaco.moe,stormskey.works,m.eskey.click,labo.wovs.tk,nukers-misskey.hpc-densi.f5.si,msk.kitamiss.com,uneune.one,posskey.com,redfuku.com,misskey.secinet.jp,msk.ilnk.info,uttaeruyo.com,ikaskey.bktsk.com,live-theater.net,misskey.resonite.love,misskeytsf.love,misskirara.net,p1.a9z.dev,takusuki.com,trpger.us,mk.yopo.work,sushi.ski,warpday.net,zadankai.club,misskey.*#%#//scriptlet('json-prune', 'ads.[].imageUrl')
+mivatter.com,misskey.gamelore.fun,signalskey.signal-st.com,empire.miyaco.moe,stormskey.works,m.eskey.click,labo.wovs.tk,nukers-misskey.hpc-densi.f5.si,msk.kitamiss.com,uneune.one,posskey.com,redfuku.com,misskey.secinet.jp,msk.ilnk.info,uttaeruyo.com,ikaskey.bktsk.com,live-theater.net,misskey.resonite.love,misskeytsf.love,misskirara.net,p1.a9z.dev,takusuki.com,trpger.us,mk.yopo.work,sushi.ski,warpday.net,zadankai.club,misskey.*#%#//scriptlet('json-prune', 'ads.[].imageUrl')
 agora-web.jp#%#//scriptlet('abort-current-inline-script', 'document.currentScript', 'insertAdjacentHTML')
 video.laxd.com#%#//scriptlet('remove-class', 'with-ad', 'section.main')
 shico.xyz#%#//scriptlet('abort-on-property-read', 'fanza_link')
@@ -1253,6 +1247,7 @@ hostlove.com#$##index_nav > h1 { padding-top: 30px!important; }
 /wp-content/plugins/kyujin-box/*
 /wp-content/themes/CashLINESystem/js/modal.$script
 /wp-content/uploads/2024/09/fanza_ad$image
+://cart-registration-payment-*.com/$document
 /api/download.php?action=init|$xmlhttprequest
 /download/cloud/c9_googlePlayCashBack_*.apk$document
 ||amazonaws.com/*.apk$document
@@ -1561,18 +1556,22 @@ city.aomori.aomori.jp,lg.jp,city.numata.gunma.jp,city.tokai.aichi.jp,city.noda.c
 city.iwakura.aichi.jp,city.gose.nara.jp,city.inazawa.aichi.jp,city.kawasaki.jp,city.nagoya.jp,city.yao.osaka.jp,city.ikoma.lg.jp,city.higashiosaka.lg.jp,city.higashiomi.shiga.jp,city.ogaki.lg.jp,city.tama.lg.jp,city.inzai.lg.jp,city.kyotanabe.lg.jp,city.himeji.lg.jp,city.hirakata.osaka.jp,city.osaka.lg.jp,city.kyoto.lg.jp,city.maizuru.kyoto.jp,city.iga.lg.jp##.bana
 city.shiroishi.miyagi.jp,city.motomiya.lg.jp,city.sanyo-onoda.lg.jp,pref.hiroshima.lg.jp,city.fukuyama.hiroshima.jp,city.niiza.lg.jp,city.kure.lg.jp,city.hatsukaichi.hiroshima.jp,city.ebetsu.hokkaido.jp,city.shunan.lg.jp,city.tondabayashi.lg.jp,city.miki.lg.jp,city.ozu.ehime.jp,city.toda.saitama.jp,city.ageo.lg.jp,pref.fukushima.lg.jp,pref.okayama.jp,city.oyama.tochigi.jp,city.kimitsu.lg.jp,city.ishikari.hokkaido.jp,city.minamiawaji.hyogo.jp,city.yamaguchi.lg.jp###banner_footer1
 gundamlog.com###more > iframe[src^="https://richlink.blogsys.jp"]
+kenbiya.com###box_side_right > .box_banner
+higashiaichi.jp##.client_ads
+||higashiaichi.jp/images/client_ads/
+||adwell.app/sdk.js
+||media.cld.navitime.jp/scripts/media/web/infeed/
 navitime.co.jp###st-kyujinbox-job-list
 tabooyna.com##.play-top-ad
 tabooyna.com###turn-summary-ad-footer
 ||5ch.io/test/read.cgi/_tadaima/
-world-tt.com##[aria-label="Advertisement"]
-world-tt.com##div[class$="_ad"]
-world-tt.com##div[class$="Slot"]:not(#okoku-article-ad-pc-host)
+o-koku.com,world-tt.com##[aria-label="Advertisement"]
+o-koku.com,world-tt.com##div[class$="_ad"]
+o-koku.com,world-tt.com##div[class$="AdSlot"]
 bcnretail.com##.textBanner
+goxfile.net##.ad-preview-content
 goxfile.net##.ad-preview-overlay
 ||goxfile.net/pc-runtime/*/insight/bnctag.js
-gamemakers.jp##a.banner[href^="https://hr.geeq.co.jp/"]
-gamemakers.jp##a.banner[href^="https://www.amazon.co.jp/"]
 roboin.io##article > article > h1 ~ div[class^="_"]:has(> div > ins.adsbygoogle)
 kotaro269.com###pc-footer-ad
 eiga.com,kochinews.co.jp,libre-co.com,livedoor.com,living.jp,mobagate.net,news.infoseek.co.jp##.ad-box
@@ -1757,7 +1756,7 @@ pormo.me###lcStrip
 pormo.me##.header-rec
 pormo.me#%#//scriptlet('set-constant', 'scPopped', 'true')
 pormo.me#%#//scriptlet('prevent-addEventListener', 'click', 'ad-nex.com')
-gofile-douga.com##[aria-label="広告"]
+hoikaten.com,gofile-douga.com##[aria-label="広告"]
 gofile-douga.com##article[aria-label="PR"]
 gofile-douga.com##.grid > div.col-span-2:has(> div.relative.max-w-full > div[aria-label="広告"])
 matomeantena.com###ranking_ad1
@@ -4211,9 +4210,9 @@ eow.alc.co.jp###pc-sticky-ad
 eow.alc.co.jp##.rectangle_right
 eow.alc.co.jp###eijiro_pc_top_01
 cyclesports.jp##.newsWrap > .banner
-nullpoantenna.com##li.list-group-item[data-visit-view]
-nullpoantenna.com##.list > li:has(> script[src^="https://img.ad-nex.com/"])
-nullpoantenna.com##.list > li:has(> span.text > a[title^="(PR)"])
+||nullpoantenna.com/w/$script
+||matomeantena.com/w/$script
+nullpoantenna.com,matomeantena.com##li[data-exposure]
 yomiuri.co.jp###latest_list > .p-ad-list-item + li.p-list-item
 yomiuri.co.jp##.p-ad-txt-wrap
 yomiuri.co.jp##.p-ad-list-item
@@ -5688,7 +5687,8 @@ totoneko.net###pc_text-19
 totoneko.net###pc_text-23
 free.foto.ne.jp##.list_row3_ad_2column
 ||zadankai.club/ads/
-signalskey.signal-st.com,empire.miyaco.moe,stormskey.works,m.eskey.click,labo.wovs.tk,nukers-misskey.hpc-densi.f5.si,msk.kitamiss.com,uneune.one,posskey.com,redfuku.com,misskey.secinet.jp,msk.ilnk.info,uttaeruyo.com,ikaskey.bktsk.com,live-theater.net,misskey.resonite.love,misskeytsf.love,misskirara.net,p1.a9z.dev,takusuki.com,trpger.us,mk.yopo.work,sushi.ski,warpday.net,zadankai.club,misskey.*##div[data-scroll-anchor] > div[tabindex] + div[class]:has(> div > div[class] > a[rel])
+||misskey.io/_p/v1/s?
+mivatter.com,misskey.gamelore.fun,signalskey.signal-st.com,empire.miyaco.moe,stormskey.works,m.eskey.click,labo.wovs.tk,nukers-misskey.hpc-densi.f5.si,msk.kitamiss.com,uneune.one,posskey.com,redfuku.com,misskey.secinet.jp,msk.ilnk.info,uttaeruyo.com,ikaskey.bktsk.com,live-theater.net,misskey.resonite.love,misskeytsf.love,misskirara.net,p1.a9z.dev,takusuki.com,trpger.us,mk.yopo.work,sushi.ski,warpday.net,zadankai.club,misskey.*##div[data-scroll-anchor] > div[class^="x"][tabindex] + div[class]:has(> div > div[class] a)
 aaieba.livedoor.biz###more > div[align="center"]:last-of-type > table
 aaieba.livedoor.biz###scroll
 aaieba.livedoor.biz##.aaieba-e
@@ -12130,7 +12130,6 @@ service.webgoto.net##a[href^="https://www.amazon.co.jp"][target="_blank"]
 adguard.info,adguard.com,adguard.app##.hello_from_adguard_japanese
 !+ NOT_PLATFORM(windows, mac, android, cli, ios, ext_ublock) NOT_OPTIMIZED
 adguard.info,adguard.com,adguard.app##.hello_from_adguard_ext
-@@||cdn.adwell.app/thank-images/$domain=world-tt.com
 @@||i.daily.jp/Koukoku/Images/2026_tigers_slogan400x222.webp
 @@||i.daily.jp/Koukoku/Images/vsc_logo900x136.png
 @@||gstatic.com/admanager/outstream/rewarded_web_video_$domain=pointmall.rakuten.co.jp

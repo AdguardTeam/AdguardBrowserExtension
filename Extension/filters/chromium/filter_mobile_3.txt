@@ -1,9 +1,9 @@
-! Checksum: WCdfg60jllq3cLasA7oslw
-! Diff-Path: ../patches/3_optimized/3_optimized-s-1797847873-3600.patch
+! Checksum: WlFfo9PEOVgmPT2n7HdEeA
+! Diff-Path: ../patches/3_optimized/3_optimized-s-1797916294-3600.patch
 ! Title: AdGuard Tracking Protection filter (Optimized)
 ! Description: The most comprehensive list of various online counters and web analytics tools. Use this filter if you do not want your actions on the Internet to be tracked.
-! Version: 2.1.18.39
-! TimeUpdated: 2026-12-21T10:10:15+00:00
+! Version: 2.1.18.46
+! TimeUpdated: 2026-12-22T05:10:32+00:00
 ! Expires: 10 days (update frequency)
 bilibili.com#%#//scriptlet('trusted-replace-argument', 'history.pushState', '2', 'replace:/(?<=[?&])(?:vd_source|trackid|spm_id_from)=[^&#]*&?//g')
 bilibili.com#%#//scriptlet('trusted-replace-argument', 'history.replaceState', '2', 'replace:/(?<=[?&])(?:vd_source|trackid|spm_id_from)=[^&#]*&?//g')
@@ -253,6 +253,8 @@ biteki.com#$?#.slick-slide > div[id] + script:upward(1) { remove: true; }
 ||ib.snssdk.com^
 ||xlog.snssdk.com^
 ||log.snssdk.com^
+||g4blin.ru^
+||rmetrics.ru^
 ||centinelanalytica.com^
 ||tryvisitor.com^$third-party
 ||rtbtrackie.com^
@@ -534512,6 +534514,7 @@ mexc.com#%#//scriptlet('set-local-storage-item', '_yjsu_yjad', '$remove$')
 naver.com#%#//scriptlet('trusted-json-set', 'JSON.stringify', '$.env.device_sr', '3840x2160', '$.evts[*].nlog_id', 'args', '', 'jsonpath')
 naver.com#%#//scriptlet('trusted-json-set', 'JSON.stringify', '$.env.br_sr', '3840x2160', '$.evts[*].nlog_id', 'args', '', 'jsonpath')
 @@||nlog.naver.com/n|$domain=search.naver.com|www.naver.com
+||hisarhospital.com/fdyr/
 ||analytics.twitter.com/measurement/personalization_id_sync
 ||kurocore.com/analytics.js
 ||tenbizt.com/w3v?
@@ -545882,6 +545885,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||bandborder.com^
 ||bandboxprints.com^
 ||bannerave.com^
+||banyanweb.com^
 ||barbarousbase.com^
 ||barbershirts.com^
 ||barcodetool.com^
@@ -545974,6 +545978,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||blitzcampaigns.com^
 ||blockdial.com^
 ||bloomsend.com^
+||bloomsfair.com^
 ||bluebellbooks.com^
 ||bluebirdteam.com^
 ||bluecollarmuse.com^
@@ -545991,6 +545996,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||boatsbuilding.com^
 ||boatssolar.com^
 ||boatsvest.com^
+||bogusreality.com^
 ||boiledegglabs.com^
 ||boilingbeetle.com^
 ||boilingcredit.com^
@@ -546002,6 +546008,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||bookroadtest.com^
 ||boomboomcloud.com^
 ||boostbehavior.com^
+||boosterfunnel.com^
 ||boredcrown.com^
 ||borefee.com^
 ||boringberry.com^
@@ -546116,6 +546123,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||cattlecommittee.com^
 ||cauldronfest.com^
 ||causecherry.com^
+||causeguru.com^
 ||cautiouscherries.com^
 ||cautiouscrate.com^
 ||cautiouscredit.com^
@@ -546222,6 +546230,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||comfortablecheese.com^
 ||commitlogs.com^
 ||commswap.com^
+||commzen.com^
 ||comparereaction.com^
 ||compilework.com^
 ||condemnedcomb.com^
@@ -546418,6 +546427,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||discopond.com^
 ||discreetfield.com^
 ||discreetquarter.com^
+||discusfishinfo.com^
 ||dispeldesign.com^
 ||distantflame.com^
 ||distilltable.com^
@@ -546487,6 +546497,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||echoturkey.com^
 ||economysoil.com^
 ||edshowpigs.com^
+||educationbyte.com^
 ||educationcar.com^
 ||effervescentcoral.com^
 ||effervescentvista.com^
@@ -546555,6 +546566,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||excitingtub.com^
 ||executeknowledge.com^
 ||exhibitsneeze.com^
+||existholistic.com^
 ||exitblocked.com^
 ||expansioneggnog.com^
 ||expertfang.com^
@@ -546631,6 +546643,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||finalleague.com^
 ||finaloptics.com^
 ||financefear.com^
+||financepunch.com^
 ||findcalculator.com^
 ||findpenny.com^
 ||findyourdelight.com^
@@ -546648,6 +546661,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||fitnessmapper.com^
 ||fitnesssponsor.com^
 ||fitwithalpine.com^
+||fivebits.net^
 ||fiveplusthree.com^
 ||fivesidedsquare.com^
 ||fixedfold.com^
@@ -548692,6 +548706,7 @@ foxbusiness.com,foxnews.com#%#//scriptlet('ubo-nostif', ',G=null),clearTimeout(K
 247sports.com,cbssports.com,indiewire.com,nypost.com,pagesix.com,pennlive.com#%#//scriptlet('ubo-rmnt', 'script', '"data-adm-url"')
 abc17news.com,al.com,artforum.com,artnews.com,awkward.com,awkwardmom.com,bailiwickexpress.com,barnsleychronicle.com,becomingpeculiar.com,bethcakes.com,blogher.com,bluegraygal.com,briefeguru.de,carmagazine.co.uk,cattime.com,cbr.com,chaptercheats.com,collider.com,comingsoon.net,commercialobserver.com,competentedigitale.ro,crafty.house,dailyvoice.com,decider.com,didyouknowfacts.com,dogtime.com,dualshockers.com,dustyoldthing.com,faithhub.net,femestella.com,footwearnews.com,freeconvert.com,frogsandsnailsandpuppydogtail.com,fsm-media.com,funtasticlife.com,fwmadebycarli.com,gamerant.com,gfinityesports.com,givemesport.com,gulflive.com,helloflo.com,homeglowdesign.com,honeygirlsworld.com,hotcars.com,howtogeek.com,insider-gaming.com,insurancejournal.com,jasminemaria.com,kion546.com,lehighvalleylive.com,lettyskitchen.com,lifeinleggings.com,liveandletsfly.com,lizzieinlace.com,localnews8.com,lonestarlive.com,madeeveryday.com,maidenhead-advertiser.co.uk,makeuseof.com,mardomreport.net,melangery.com,milestomemories.com,mlive.com,modernmom.com,momtastic.com,mostlymorgan.com,motherwellmag.com,movieweb.com,muddybootsanddiamonds.com,musicfeeds.com.au,nationalreview.com,nordot.app,nothingbutnewcastle.com,nsjonline.com,oakvillenews.org,observer.com,pagesix.com,pennlive.com,pinkonthecheek.com,predic.ro,puckermom.com,qtoptens.com,realgm.com,robbreport.com,royalmailchat.co.uk,samchui.com,sandrarose.com,screenrant.com,sheknows.com,sherdog.com,sidereel.com,simpleflying.com,sloughexpress.co.uk,spacenews.com,sportsgamblingpodcast.com,spotofteadesigns.com,ssnewstelegram.com,stacysrandomthoughts.com,superherohype.com,tablelifeblog.com,thebeautysection.com,thecelticblog.com,thecurvyfashionista.com,thefashionspot.com,thegamer.com,thenerdyme.com,thenonconsumeradvocate.com,thethings.com,timesnews.net,topspeed.com,toyotaklub.org.pl,travelingformiles.com,tvline.com#%#//scriptlet('ubo-rmnt', 'script', '"v4ac1eiZr0"')
 baeldung.com,cheatsheet.com,pcwelt.de,pwinsider.com,tasteofhome.com#%#//scriptlet('ubo-rmnt', 'script', 'admiral')
+cbssports.com#%#//scriptlet('ubo-rmnt', 'script', 'loadAdmiralScript')
 cbssports.com,gbatemp.net,news.com.au,pcworld.com,usatoday.com#%#//scriptlet('ubo-set', 'admiral', 'noopFunc')
 usatoday.com#%#//scriptlet('ubo-set', 'gnt.x.adm', '')
 foxnews.com#%#//scriptlet('ubo-set-constant', 'admrlWpJsonP', 'emptyObj')

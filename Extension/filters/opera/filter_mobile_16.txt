@@ -1,5 +1,5 @@
-! Checksum: fjiWeIYpHpyTFJEbp9btnQ
-! Diff-Path: ../patches/16_optimized/16_optimized-s-1797837098-3600.patch
+! Checksum: du/xVUoTX4mXk2g/brdnUw
+! Diff-Path: ../patches/16_optimized/16_optimized-s-1797905592-3600.patch
 ! Title: AdGuard French filter (Optimized)
 ! Description: Liste FR + AdGuard French filter. Filter list that specifically removes ads on websites in French language.
 ! Version: 2.0.58.61
@@ -411,7 +411,6 @@ carbu.com##.fmsBanner
 marmiton.org##.adslot__container
 kami-labs.fr##div[id^="kl-ad-"]
 ||kami-labs.fr/wp-content/uploads/*/ad-
-||kami-labs.fr/wp-content/plugins/autoarticle-receiver/assets/js/house-ads.js
 ||kami-labs.fr/wp-content/plugins/autoarticle-receiver/assets/js/ads-widget.js
 footmercato.net##.article__iframe--dailymotion-sticky
 femmeactuelle.fr##.article-outbrain
@@ -859,6 +858,7 @@ $script,third-party,domain=vipleague.im,badfilter
 @@||flashb.id/universal/$domain=lejournaldelamaison.fr
 @@||flashb.id/assets/$domain=lejournaldelamaison.fr
 @@||srv.flashb.id/cfg/$domain=lejournaldelamaison.fr
+@@||sonar.viously.com/*/js$domain=lejournaldelamaison.fr
 ||platform.edisound.com^$domain=lejournaldelamaison.fr,badfilter
 ||publishers.edisound.com^$domain=lejournaldelamaison.fr,badfilter
 $script,third-party,domain=asd.homes,badfilter
@@ -1243,13 +1243,13 @@ androidpit.fr#@##ad-sticky-container
 trackitonline.ru#@#.liketable
 nudogram.com#@#.is-ad-visible
 tnaflix.com#@##hideAd
-@@||out.pladform.ru/getVideo^
 tubedupe.com#@#.is-ad-visible
 @@||animeland.tv/thumbnail^
 @@||shoosh.co^$image,domain=shooshtime.com
 tennisactu.net#@##bgclicable
 porngem.com#@#.is-ad-visible
 @@||video.repubblica.it/embed^
+@@||zone-telechargement1.com^$domain=zone-telechargement1.com
 ||svonm.com^$third-party,badfilter
 @@||amazonaws.com/homad-global-configs.schneevonmorgen.com^
 @@||svonm.com^$third-party
@@ -1546,6 +1546,7 @@ alfresco-holidays.com,alfresco-holidays.nl,alfresco-camping.de,eurocamp.co.uk#@#
 =publicite&
 =videoAd&
 =WebAdsLinks&
+?300&250&
 ?468&60&
 ?728&90&
 ?ad_sub=
@@ -1749,6 +1750,7 @@ _werbebanner_
 ||380tl.com^$third-party
 ||3xdl.com^$third-party
 ||3xtraffic.com^$third-party
+||acces-charme.com^$third-party
 ||acexedge.com^$third-party
 ||acxiom-online.com^$third-party
 ||ad-spire.net^$third-party
@@ -1757,7 +1759,6 @@ _werbebanner_
 ||ad6.fr^$third-party
 ||adclick.lt^$third-party
 ||adconnect.fr^$third-party
-||adgoal.net^$third-party
 ||adhslx.com^$third-party
 ||adintop.com^$third-party
 ||adkontekst.pl^$third-party
@@ -1785,6 +1786,7 @@ _werbebanner_
 ||adsbtrack.com^$third-party
 ||adschoom.com^$third-party
 ||adsenseguard.com^$third-party
+||adserver.pm^$third-party
 ||adsgarden.com^$third-party
 ||adskom.com^$third-party
 ||adsmmgp.com^$third-party
@@ -1794,7 +1796,6 @@ _werbebanner_
 ||adswinner.com^$third-party
 ||adsximg.com^$third-party
 ||adten.eu^$third-party
-||adtrafic.com^$third-party
 ||adultwork.com^$third-party
 ||adverdata.net^$third-party
 ||adverline.com^$third-party
@@ -1812,11 +1813,9 @@ _werbebanner_
 ||algocashmaster.com^$third-party
 ||apypxl.com^$third-party
 ||aquaplatform.com^$third-party
-||aquipelis.tv^$third-party
 ||arabyads.com^$third-party
 ||askmecca.com^$third-party
 ||atedra.com^$third-party
-||bayard-pub.com^$third-party
 ||bazardux.com^$third-party
 ||best-deals-products.com^$third-party
 ||bestcontentwork.top^$third-party
@@ -1824,7 +1823,6 @@ _werbebanner_
 ||boruto.fr^$third-party
 ||broadcast.pm^$third-party
 ||camsoda.com^$third-party
-||camsympa.com^$third-party,domain=~camsympa.fr
 ||captchme.net^$third-party
 ||caramec.fr^$third-party
 ||carasexe.name^$third-party
@@ -1853,7 +1851,6 @@ _werbebanner_
 ||datvantage.com^$third-party
 ||digidip.net^$third-party
 ||digital-metric.com^$third-party
-||dm.gg^$third-party
 ||dolead.com^$third-party
 ||dorcelcash.com^$third-party
 ||e-mailit.com^$third-party
@@ -1864,6 +1861,7 @@ _werbebanner_
 ||echangedebannieres.fr^$third-party
 ||edomz.com^$third-party
 ||egnatius-ear.com^$third-party
+||esprit-click.com^$third-party
 ||eurolive.com^$~image,third-party
 ||eurowebbiz.com^$third-party
 ||explorads.com^$third-party
@@ -2021,7 +2019,6 @@ _werbebanner_
 ||2zxg8qlei23bc8h.cfd^
 ||3692022.com^
 ||38j96ge9tkrp443.cyou^
-||3f7gjgpy44xzxli.cfd^
 ||3q83i4kz3txqgo9gu7wi.cyou^
 ||3yvfmvymxemboxpq1b8vlo291uc.cyou^
 ||548bxi4qcrtt82v.cfd^
@@ -2035,7 +2032,6 @@ _werbebanner_
 ||69f4vkpv464bypp294if.cyou^
 ||6mb4y6c2rfupx2q148nu7r7.cyou^
 ||71692fai4cc0.com^
-||7cijg6jt7pjpm5.rest^
 ||7qehbnzceqi1wqzcnkib.cyou^
 ||7qnxhkzii1rjmoc5g2ogim.cyou^
 ||7tg1vx2gobjurl9jpn9yb.cyou^
@@ -2968,6 +2964,7 @@ _werbebanner_
 ||incontro-veloce.com^$popup
 ||iqoption.com^$popup
 ||jewhouca.net^$popup
+||jnbhi.com^$popup
 ||juicyads.rocks^$popup,third-party
 ||lenzmx.com^$popup
 ||livepartners.com^$popup,third-party
@@ -3407,7 +3404,6 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ||geny.com/web/images/genybet/
 ||goal.*/uploads/promotion/
 ||goal.com^$subdocument,~third-party
-||goziga.com/ban/
 ||guide-piscine.fr/medias/emc/
 ||hackforums.net/uploads/mam/$image
 ||handroit.com/upl/slideshows/
@@ -3667,6 +3663,7 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ###home-advert
 ###home-pub
 ###iframe-anAdScPpNgb160x600
+###iframe-pub-120x600
 ###ima-ad-container
 ###inReadVideo
 ###incontent_ad
@@ -3688,7 +3685,6 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ###pagelet_advertiser_panel
 ###partner-ads
 ###partner-ads2
-###pave1_ad
 ###pavePub
 ###pavepub
 ###pie_pub_google
@@ -3756,6 +3752,7 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ###pub_brique
 ###pub_carre
 ###pub_container
+###pub_contener_right
 ###pub_content
 ###pub_dfp_article
 ###pub_dfp_banniere_basse
@@ -4219,7 +4216,6 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ##.river-ad
 ##.sd-ad-container
 ##.sd-ad-wrapper
-##.search_publicity_box
 ##.section-ads-center
 ##.shareaholic-canvas
 ##.shopperAds
@@ -4300,6 +4296,7 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ##.xads-wrappe
 ##.xadv-invid
 ##.xplayer-banner-bottom
+##.yourcolor-ads
 ##.zone_pub_orange
 ##.zonepub
 ##[class*="-ad-placeholder-"]
@@ -4314,6 +4311,7 @@ $stylesheet,third-party,domain=1fichier.com|7-up.net|9xupload.me|allviid.xyz|dai
 ##a[href*=".antj.link/"]
 ##a[href*=".atimaze.com/"]
 ##a[href*=".digital2cloud.com/?"]
+##a[href*=".gkrtmc.com/"]
 ##a[href*=".irtyd.com/"]
 ##a[href*=".slext2.com/"]
 ##a[href*="//obqj2.com/"]
@@ -4563,8 +4561,8 @@ nestoria.fr##.dfpDiv
 beaute-test.com##.dfp_banner_atf
 linguee.com,linguee.fr##.dlTopBanner
 doctissimo.fr##.doc-sticky-col-container
-zktorrent.org##.downpremium
 echoroukonline.com##.ech-live__ads
+gamekult.com##.ed__news-h--native
 howtofix.guide##.eds-animate
 manga-news.com##.external-link
 sous-la-mer.com##.flexslider

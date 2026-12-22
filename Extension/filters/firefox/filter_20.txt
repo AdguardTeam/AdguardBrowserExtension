@@ -1,9 +1,9 @@
-! Checksum: xxGI3+Bs4C7G8jYg/C1vcw
-! Diff-Path: ../patches/20/20-s-1797808193-3600.patch
+! Checksum: /HML4uhoV02eqaYGr9c4qg
+! Diff-Path: ../patches/20/20-s-1797912713-3600.patch
 ! Title: AdGuard Mobile App Banners filter
 ! Description: Blocks irritating banners that promote mobile apps of websites.
-! Version: 2.0.35.20
-! TimeUpdated: 2026-12-20T23:08:40+00:00
+! Version: 2.0.35.23
+! TimeUpdated: 2026-12-22T04:10:14+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -453,7 +453,7 @@ kcra.com,wlwt.com##div.two-cols > div[class^="css-"]:has(> a[href="/apps"])
 kcra.com,wlwt.com,wisn.com,wjcl.com##div[aria-label=" App Promo"] > div[class^="css-"] > div[class^="css-"]:has(a[href="/apps"])
 meduza.io##.GeneralMaterial-module-article > p:has(> a[href^="https://onelink.to/appication"])
 trf1.net##.kan-banner
-xprimehub.bond,rogmovies.cv,vegamoviez.cv,xprimehub.*,rogmovies.*,vegamovies.*##a[class="btn-pill"]
+xprimehub.bond,rogmovies.cv,vegamoviez.im,xprimehub.*,rogmovies.*,vegamovies.*##a[class="btn-pill"]
 pluang.com##div[class^="BottomDownloadWidget_toast-chip"]
 anidb.app##div[x-init*="anilab_promo"]
 livescore.com##div.bottom:is(.android, .ios)
@@ -3515,7 +3515,7 @@ radio.fr##a[data-testid^="broadcast-appstore-"]
 m.hurriyet.com.tr##a[href="https://link-to.app/egazete-banner"] > img
 mobi.yahoo.com###header-2-GoldenGate-Proxy
 uteka.ru##.app-qr-code-popover
-uteka.ru,investing.com,xo.gr##.mobile-apps
+anywayanyday.com,uteka.ru,investing.com,xo.gr##.mobile-apps
 vprok.ru#$#.fo-mobile-app-popup { display: none!important; }
 diariosanrafael.com.ar##.toppersecond
 mashina.kg##.download-app-plashka
@@ -4650,6 +4650,7 @@ m.tokopedia.com#$#div[data-testid="divOverlay"] { display: none!important; }
 ! Limit it to mobile versions only
 ! causes some issues: https://github.com/AdguardTeam/AdguardForMac/issues/550
 !
+kamigame.jp##.store-dl-navigation--header
 thejakartapost.com##.smart-banner-wrapper
 tver.jp##a[class^="AppBanner_link__"]
 geogebra.org##main > div[class]:has(> a[href="https://play.google.com/store/apps/details?id=org.geogebra.math.solver"])

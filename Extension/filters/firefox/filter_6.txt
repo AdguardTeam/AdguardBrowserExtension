@@ -1,9 +1,9 @@
-! Checksum: OM1+c/iZ9C2qCaLRdSLRIQ
-! Diff-Path: ../patches/6/6-s-1797847892-3600.patch
+! Checksum: xKiJpaD6zNWIYfyiqRhY3A
+! Diff-Path: ../patches/6/6-s-1797869484-3600.patch
 ! Title: AdGuard German filter
 ! Description: EasyList Germany + AdGuard German filter. Filter list that specifically removes ads on websites in German language.
-! Version: 2.0.55.43
-! TimeUpdated: 2026-12-21T10:10:30+00:00
+! Version: 2.0.55.45
+! TimeUpdated: 2026-12-21T16:10:24+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -2031,7 +2031,7 @@ giga.de#$#div[class*="ad--top"] { display: block !important; min-height: 40px !i
 !
 ! ippen.media
 !+ NOT_PLATFORM(ios, ext_android_cb, ext_safari)
-/^https:\/\/[a-z]{3,6}\.[a-z]+\.[a-z]{2,5}\/(?:[0-9a-z]{3,6}\/){3}.+\.js$/$script,third-party,match-case,domain=24auto.de|24books.de|24garten.de|24hamburg.de|24rhein.de|24royal.de|24vita.de|absolutfussball.com|az-online.de|baden24.de|bgland24.de|buzzfeed.at|buzzfeed.de|bw24.de|chiemgau24.de|come-on.de|costanachrichten.com|dasgelbeblatt.de|deichstube.de|echo24.de|einfach-tasty.de|extratipp.com|fehmarn24.de|fnp.de|fr.de|fuldaerzeitung.de|giessener-allgemeine.de|giessener-anzeiger.de|gmuender-tagespost.de|hallo-eltern.de|hallo-muenchen.de|hanauer.de|heidelberg24.de|herbstfest-rosenheim.de|hersfelder-zeitung.de|hna.de|homeofsports.de|ingame.de|innsalzach24.de|kreis-anzeiger.de|kreisbote.de|kreiszeitung.de|kurierverlag.de|landtiere.de|lauterbacher-anzeiger.de|leinetal24.de|ludwigshafen24.de|mangfall24.de|mannheim24.de|meine-anzeigenzeitung.de|merkur.de|news.bayern|nextg.tv|oberhessische-zeitung.de|oktoberfest.bayern|op-online.de|rosenheim24.de|sauerlandkurier.de|schwaebische-post.de|serienjunkies.de|soester-anzeiger.de|suedwest24.de|torgranate.de|tz.de|usinger-anzeiger.de|volksfest-freising.de|wa.de|wahl.news|wasserburg24.de|werra-rundschau.de|wetterauer-zeitung.de|wiesn.bayern|wlz-online.de
+/^https:\/\/[a-z]{3,6}\.[a-z]+\.[a-z]{2,5}\/[0-9a-z]{3,6}\/\w[3,6]\/[0-9a-z]{3,6}\/.+\.js$/$script,third-party,match-case,domain=24auto.de|24books.de|24garten.de|24hamburg.de|24rhein.de|24royal.de|24vita.de|absolutfussball.com|az-online.de|baden24.de|bgland24.de|buzzfeed.at|buzzfeed.de|bw24.de|chiemgau24.de|come-on.de|costanachrichten.com|dasgelbeblatt.de|deichstube.de|echo24.de|einfach-tasty.de|extratipp.com|fehmarn24.de|fnp.de|fr.de|fuldaerzeitung.de|giessener-allgemeine.de|giessener-anzeiger.de|gmuender-tagespost.de|hallo-eltern.de|hallo-muenchen.de|hanauer.de|heidelberg24.de|herbstfest-rosenheim.de|hersfelder-zeitung.de|hna.de|homeofsports.de|ingame.de|innsalzach24.de|kreis-anzeiger.de|kreisbote.de|kreiszeitung.de|kurierverlag.de|landtiere.de|lauterbacher-anzeiger.de|leinetal24.de|ludwigshafen24.de|mangfall24.de|mannheim24.de|meine-anzeigenzeitung.de|merkur.de|news.bayern|nextg.tv|oberhessische-zeitung.de|oktoberfest.bayern|op-online.de|rosenheim24.de|sauerlandkurier.de|schwaebische-post.de|serienjunkies.de|soester-anzeiger.de|suedwest24.de|torgranate.de|tz.de|usinger-anzeiger.de|volksfest-freising.de|wa.de|wahl.news|wasserburg24.de|werra-rundschau.de|wetterauer-zeitung.de|wiesn.bayern|wlz-online.de
 ! VRM group
 hochheimer-zeitung.de,wormser-zeitung.de,mittelhessen.de,allgemeine-zeitung.de,wiesbadener-kurier.de,echo-online.de##.advertBorder
 hochheimer-zeitung.de,wormser-zeitung.de,mittelhessen.de,allgemeine-zeitung.de,wiesbadener-kurier.de,echo-online.de##.topBlock__teaserGrid > div:has(> .adSlot)
@@ -2065,6 +2065,9 @@ it-administrator.de,formel1.de,krautundrueben.de,motorsport-total.com,traktorpoo
 !
 ! NOTE: Specific rules
 !
+chip.de##div[class$="Wrapper"] > div > div[aria-label="Anzeige"] ~ div:has(> a > img[src^="https://quadro.burda-forward.de/ctf/"])
+chip.de##div[class$="Wrapper"] > div:has(> span > span  > a > picture > img[src^="https://quadro.burda-forward.de/ctf/"])
+chip.de##div[class$="Wrapper"] > div[aria-label="Anzeige"] ~ div:has(> span > a > picture > img[src^="https://quadro.burda-forward.de/ctf/"])
 gmx.net##div[data-dsa-slot]
 nydus.org##header ~ div#n68
 petbook.de,techbook.de,fitbook.de,myhomebook.de##.sticky-bottom-bar-banner__link
@@ -6582,9 +6585,9 @@ amateurbusters.com#?#.sb_area > .sb_area_headline:contains(Urlaub)
 ||imi-online.de^$replace=/(<html xmlns="http:.*?" lang=".*?")/\$1>/,document
 ! Glomex video ads - kabeleins.de,prosieben.de,prosiebenmaxx.de,ran.de,sat1.de,sixx.de,the-voice-of-germany.de,wetter.com
 ! https://github.com/AdguardTeam/AdguardFilters/issues/21525
-config.player.p7s1.io/sat1-de.js$replace=/"adScheduler":\{"cobra":\{"advertiser":"[\s\S]*?_[\s\S]*?"/"adScheduler":\{"cobra":\{"advertiser":"x"/,important
+||player.p7s1.io/sat1-de.js$replace=/"adScheduler":\{"cobra":\{"advertiser":"[\s\S]*?_[\s\S]*?"/"adScheduler":\{"cobra":\{"advertiser":"x"/,important
 ! https://github.com/AdguardTeam/AdguardFilters/issues/21494
-config.player.p7s1.io/prosieben-de.js$replace=/"adScheduler":\{"cobra":\{"advertiser":"[\s\S]*?_[\s\S]*?"/"adScheduler":\{"cobra":\{"advertiser":"x"/,important
+||player.p7s1.io/prosieben-de.js$replace=/"adScheduler":\{"cobra":\{"advertiser":"[\s\S]*?_[\s\S]*?"/"adScheduler":\{"cobra":\{"advertiser":"x"/,important
 ! https://github.com/AdguardTeam/AdguardFilters/issues/20595
 ! https://forum.adguard.com/index.php?threads/prosieben-de.20468/
 ! https://forum.adguard.com/index.php?threads/resolved-wetter-com.17669/

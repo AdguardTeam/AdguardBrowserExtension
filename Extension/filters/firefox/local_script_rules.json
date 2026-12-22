@@ -328,20 +328,6 @@
                 "restrictedDomains": []
             }
         ],
-        "(()=>{try{const real=window.navigator,ua=String(real.userAgent),bot=ua+\" Lighthouse\",h=location.hostname.replace(/^www\\./,\"\");const p=new Proxy(real,{get(t,k){if(k===\"userAgent\"){try{if(h&&String(new Error().stack||\"\").indexOf(h)>=0)return bot}catch(e){}return ua}if(k===\"webdriver\")return false;const v=Reflect.get(t,k);return typeof v===\"function\"?v.bind(t):v}});Object.defineProperty(window,\"navigator\",{configurable:!0,get:()=>p,set:()=>{}})}catch(e){}})();": [
-            {
-                "permittedDomains": [
-                    "fast-down.com",
-                    "lnbzi.com",
-                    "linegee.net",
-                    "aii.sh",
-                    "srnky.com",
-                    "clksz.com",
-                    "fcportables.com"
-                ],
-                "restrictedDomains": []
-            }
-        ],
         "(()=>{try{const re=/__tlm|uaForged|preForged|byp_tamper/,big=function(v){try{return typeof v===\"string\"&&v.length>20000&&re.test(v)}catch(e){return false}},p=function(proto,key){try{const d=Object.getOwnPropertyDescriptor(proto,key);if(!d||!d.set)return;Object.defineProperty(proto,key,{configurable:!0,get:d.get,set(v){if(big(v))return;d.set.call(this,v)}})}catch(e){}};p(HTMLScriptElement.prototype,\"text\");p(Node.prototype,\"textContent\");p(Element.prototype,\"innerHTML\");const w=document.write;document.write=function(){try{if(Array.prototype.some.call(arguments,big))return}catch(e){}return w.apply(this,arguments)};const ac=Node.prototype.appendChild;Node.prototype.appendChild=function(n){try{if(n&&n.nodeType===3&&this&&this.nodeName===\"SCRIPT\"&&big(n.nodeValue))return n;if(n&&n.nodeName===\"SCRIPT\"&&big(n.textContent))return n}catch(e){}return ac.call(this,n)};const ib=Node.prototype.insertBefore;Node.prototype.insertBefore=function(n,r){try{if(n&&n.nodeType===3&&this&&this.nodeName===\"SCRIPT\"&&big(n.nodeValue))return n;if(n&&n.nodeName===\"SCRIPT\"&&big(n.textContent))return n}catch(e){}return ib.call(this,n,r)}}catch(e){}})()": [
             {
                 "permittedDomains": [

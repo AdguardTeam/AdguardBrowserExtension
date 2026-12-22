@@ -1,9 +1,9 @@
-! Checksum: las0JJBRtDC3DGfdSgnxsA
-! Diff-Path: ../patches/19/19-s-1797855137-3600.patch
+! Checksum: ll/kzXCwMiPkZHWFNkIVlw
+! Diff-Path: ../patches/19/19-s-1797880155-3600.patch
 ! Title: AdGuard Popups filter
 ! Description: Blocks all kinds of pop-ups that are not necessary for websites' operation according to our Filter policy.
-! Version: 2.0.90.26
-! TimeUpdated: 2026-12-21T12:11:05+00:00
+! Version: 2.0.90.28
+! TimeUpdated: 2026-12-21T19:07:54+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -598,6 +598,7 @@ armidaleexpress.com.au,bendigoadvertiser.com.au,canberratimes.com.au,centralwest
 ! The rules for content blockers only:
 ! LINK: AnnoyancesFilter/Popups/sections/antiadblock.txt#content_blockers
 !
+||gethomebank.org/inc/js-adblocker-old.js
 lequipe.fr#@#.ad-unit:not(.textads)
 lequipe.fr#@#.ad-wrapper
 lequipe.fr#@#.ad-slot
@@ -3507,6 +3508,7 @@ sport-express.ru,pikabu.ru##iframe[src^="https://autofill.yandex.ru/suggest?"]
 !
 ! SECTION: Popups - Regular rules
 !
+kamigame.jp###daily_gacha_banner
 ok.ru##.auth_login_banner_auth-login-banner
 handelsblatt.com#$#.cdk-overlay-container { display: none !important; }
 handelsblatt.com#$#.cdk-global-scrollblock { position: static !important; }
@@ -13263,6 +13265,9 @@ connect.de,lastwordonsports.com,barcelonasecreta.com,wiwo.de,rocket-boys.co.jp,a
 !
 ! SECTION: Subscriptions - Regular rules
 !
+anywayanyday.com##.subscriptionBlock-form
+techno-edge.net##.main-membership-sp
+kenbiya.com###btn_reg
 ixbt.games##footer ~ div.mx-6:has(> p[class] > span[class] > span[google-add-preferred-source-btn])
 lac.co.jp##.entryInfoMagazine
 gamedrive.org##.gridlove-text-module-content > div:has(> a[href="https://join.gamedrive.org/discord"])
@@ -14208,7 +14213,7 @@ patronlardunyasi.com##.subscribe-generalform
 patronlardunyasi.com##footer > div:has(> div.container input[type="email"])
 yorkregion.com##custom-tooltip[tooltip-id^="newsletter-desktop-"]
 pciconcursos.com.br###lateral_compartilhar
-sparhandy.de##main > div.MuiBox-root:has(> div.MuiContainer-root > article > div.card-type-bannerCompact > button + a[href^="https://api.whatsapp.com/send/"])
+deinhandy.de,sparhandy.de##main > div.MuiBox-root:has(> div.MuiContainer-root > article > div.card-type-bannerCompact > button + a[href^="https://api.whatsapp.com/send/"])
 bz-berlin.de##section[data-block-id="B.Z. folgen"]
 ssga.com#%#//scriptlet('trusted-click-element', '#ssmp-self-identifier-modal #js-ssmp-clrButtonLabel', '', '1500')
 verbraucherzentrale-hessen.de##article section[data-theme="white"]:has(.block-layout-builder a[href="/newsletter"])

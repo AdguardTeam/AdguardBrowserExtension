@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed cosmetic, script and scriptlet rules not being applied to a newly
+  opened page in Firefox MV2 until the page was reloaded.
+
 ## [5.6.4.13-beta] - 2026-12-21
 
 ### Fixed
