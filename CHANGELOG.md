@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.4.14-beta] - 2026-12-22
+
 ### Fixed
 
 - Fixed cosmetic, script and scriptlet rules not being applied to a newly
   opened page in Firefox MV2 until the page was reloaded.
+
+[5.6.4.14-beta]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.4-beta.13...v5.6.4-beta.14
 
 ## [5.6.4.13-beta] - 2026-12-21
 
