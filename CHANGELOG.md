@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.4.15] - 2026-12-22
+
+[5.6.4.15]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.3...v5.6.4
+
 ## [5.6.4.14-beta] - 2026-12-22
 
 ### Fixed
