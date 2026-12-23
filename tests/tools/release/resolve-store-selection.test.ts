@@ -1102,18 +1102,7 @@ describe('resolve-store-selection CLI', () => {
         }
     }, 30000);
 
-    // The stable auto-build increments the package.json build counter
-    // (e.g. 5.6.4+16) independently of the latest CHANGELOG heading (5.6.4.15),
-    // which resolve-version rejects by design; the retry scenario below applies
-    // only while the two agree, as they do on master after prepare-release.
-    const latestHeading = extractLatestEntry(fs.readFileSync(CHANGELOG_PATH, 'utf8')).version;
-    const headingManifest = formatManifestVersion(parseExtensionVersion(latestHeading));
-    const packageManifest = getFormattedVersion(
-        JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, 'utf8')).version,
-    );
-    const hasCounterDrift = headingManifest !== packageManifest;
-
-    it.skipIf(hasCounterDrift)('retry resolves the same tag and four-component build without prepare-release', () => {
+    it('retry resolves the same tag and four-component build without prepare-release', () => {
         const originalChangelog = fs.readFileSync(CHANGELOG_PATH, 'utf8');
         const originalPackageJson = fs.readFileSync(PACKAGE_JSON_PATH, 'utf8');
         const expectedHeading = extractLatestEntry(originalChangelog).version;
@@ -1123,7 +1112,36 @@ describe('resolve-store-selection CLI', () => {
         const expectedManifest = getFormattedVersion(JSON.parse(originalPackageJson).version);
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resolve-version-retry-'));
 
-        expect(formatManifestVersion(expectedVersion)).toBe(expectedManifest);
+        // The stable auto-build increments the package.json build counter
+        // (e.g. 5.6.4+16) independently of the latest CHANGELOG heading
+        // (5.6.4.15), which resolve-version rejects by design; the retry
+        // scenario below applies only while the two agree, as they do on
+        // master after prepare-release.
+        const headingManifest = formatManifestVersion(expectedVersion);
+        if (headingManifest !== expectedManifest) {
+            try {
+                const result = spawnSync(TSX_PATH, [RESOLVE_VERSION_PATH], {
+                    cwd: REPO_ROOT,
+                    env: {
+                        ...process.env,
+                        GITHUB_OUTPUT: path.join(dir, 'output'),
+                    },
+                    encoding: 'utf8',
+                });
+
+                expect(result.status).toBe(1);
+                expect(result.stderr).toContain(
+                    `Changelog version ${headingManifest} does not match package.json version`,
+                );
+                expect(fs.readFileSync(CHANGELOG_PATH, 'utf8')).toBe(originalChangelog);
+                expect(fs.readFileSync(PACKAGE_JSON_PATH, 'utf8')).toBe(originalPackageJson);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
+            return;
+        }
+
+        expect(headingManifest).toBe(expectedManifest);
         expect(expectedHeading.endsWith('-beta')).toBe(expectedVersion.channel === ReleaseChannel.Beta);
 
         const outputs: string[] = [];
