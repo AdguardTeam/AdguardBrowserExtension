@@ -232,7 +232,7 @@ jobs:
         env:
           TOKENGUARD_API_KEY: ${{ steps.vault-tokenguard.outputs.TOKENGUARD_API_KEY }}
           TOKENGUARD_BASE_URL: ${{ vars.TOKENGUARD_BASE_URL || 'https://tokenguard.int.agrd.dev/api/v1/' }}
-          TOKENGUARD_MODEL: ${{ vars.TOKENGUARD_MODEL || 'deepseek-v4-flash' }}
+          TOKENGUARD_MODEL: ${{ vars.TOKENGUARD_MODEL || 'deepseek-flash' }}
           BETA_CHANNEL_AVAILABLE: ${{ needs.check-cws.outputs.beta-available }}
           RELEASE_CHANNEL_AVAILABLE: ${{ needs.check-cws.outputs.release-available }}
         run: |
@@ -278,9 +278,11 @@ jobs:
           # the autobuild-v* tag name, which is no longer created).
           version="$(grep '^version=' output/auto-build/artifacts/build.txt | cut -d= -f2 || true)"
           [ -n "${version}" ] || { echo "::error::version missing in output/auto-build/artifacts/build.txt"; exit 1; }
-          echo "has-changes=true" >> "$GITHUB_OUTPUT"
-          echo "files=${files}" >> "$GITHUB_OUTPUT"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          {
+            echo "has-changes=true"
+            echo "files=${files}"
+            echo "version=${version}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Commit and push to the stable branch
         if: steps.commit.outputs.has-changes == 'true'
@@ -588,20 +590,23 @@ jobs:
           echo "::error::CWS ${blocked} publish skipped: the build is not eligible for the requested review, so the store keeps the previous build until a standard-review submission ships the changes. The Edge submission is not affected. See DEPLOYMENT.md for the recovery."
           exit 1
 
-  notify-failure:
-    name: Notify (failure)
+  # The single notification job: the `Decide whether to notify` step keeps the
+  # benign publish classifier (a failed publish whose verify job proved the
+  # build is in the store does not notify), and the `Send alert` step posts the
+  # failed, repeat or recovered status through the shared alert action, which
+  # deduplicates alerts per workflow and ref. Adding a job to `needs` requires
+  # only an entry in the classifier's `RESULTS` list.
+  notify:
+    name: Notify
     needs: [check-cws, lint, unit-tests, update-filters-and-build, integration-tests, publish-cws-beta, verify-cws-beta, publish-cws-release, verify-cws-release, publish-edge, report-cws-scope]
-    # The decision is computed in the `Decide whether to notify` step from the
-    # results of every job in `needs`: a publish failure whose verify job proved
-    # the build is in the store is benign, which `needs.*.result` alone cannot
-    # express. Adding a job to `needs` requires only an entry in that step's
-    # `RESULTS` list.
     if: always()
     runs-on: team-extensions
     timeout-minutes: 5
     permissions:
-      contents: read
+      actions: read
+      checks: read
       id-token: write
+      pull-requests: read
     steps:
       - name: Decide whether to notify
         id: decide
@@ -626,7 +631,7 @@ jobs:
           while IFS='=' read -r job result; do
             [ -n "${job}" ] || continue
             case "${result}" in
-              failure|cancelled) ;;
+              failure) ;;
               *) continue ;;
             esac
             # A failed publish whose verify job succeeded is benign: the store
@@ -642,10 +647,12 @@ jobs:
           echo "notify=${should_notify}" >> "$GITHUB_OUTPUT"
           echo "Should notify: ${should_notify}"
 
-      - name: Send Slack notification
-        if: steps.decide.outputs.notify == 'true'
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+      - name: Send alert
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/alert@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* auto-build failed (check-cws: ${{ needs.check-cws.result }}, lint: ${{ needs.lint.result }}, unit: ${{ needs.unit-tests.result }}, build: ${{ needs.update-filters-and-build.result }}, integration: ${{ needs.integration-tests.result }}, cws-beta: ${{ needs.publish-cws-beta.result }}, cws-beta-verify: ${{ needs.verify-cws-beta.result }}, cws-release: ${{ needs.publish-cws-release.result }}, cws-release-verify: ${{ needs.verify-cws-release.result }}, edge: ${{ needs.publish-edge.result }}, cws-scope: ${{ needs.report-cws-scope.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
-          color: danger
+          status: ${{ steps.decide.outputs.notify == 'true' && 'failed' || 'recovered' }}
+          workflow: ${{ github.workflow }}
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          mention_slack: ${{ github.event_name == 'schedule' && 'extensions-duty' || '' }}
+          mention_github: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor || '' }}

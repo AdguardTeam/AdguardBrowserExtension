@@ -29,8 +29,11 @@ import { pathToFileURL } from 'node:url';
  * Composite action entry point — see `.github/actions/pin-tsurlfilter-dev/action.yml`.
  *
  * Pins the six bridged @adguard/* packages to the Artifact Keeper (AK) dev
- * builds of a tsurlfilter PR, workspace-local via pnpm.overrides, so the whole
- * CI pipeline builds the extension against unmerged tsurlfilter work.
+ * builds of a tsurlfilter PR, workspace-local via the overrides map in
+ * pnpm-workspace.yaml, so the whole CI pipeline builds the extension against
+ * unmerged tsurlfilter work. Pin mode also temporarily adds a marker comment
+ * and `blockExoticSubdeps: false` to pnpm-workspace.yaml so pnpm 12 allows the
+ * tarball URL overrides; `--remove` deletes both.
  *
  * The run-numbered dev versions (`<next-patch>-dev.pr<N>.<run_number>`) are
  * resolved by the pin tool itself: it selects the highest run number visible
@@ -112,7 +115,7 @@ const readPrFromFile = () => {
  *
  * The team-extensions runner user cannot write to the global npm prefix, so the
  * tools go into `~/.local` (used only via PATH inside the tool invocation).
- * Pin the exact versions the repo/Docker use (pnpm 10.34.10 rewrites the
+ * Pin the exact versions the repo/Docker use (pnpm 12.26.0 writes the
  * lockfile here and consumes it in Docker; tsx 4.19.2 is in package.json) so a
  * version skew cannot surface as a confusing frozen-lockfile failure inside
  * Docker.
@@ -120,7 +123,7 @@ const readPrFromFile = () => {
 const installTools = () => {
     execFileSync(
         'npm',
-        ['install', '--prefix', path.join(os.homedir(), '.local'), 'pnpm@10.34.10', 'tsx@4.19.2'],
+        ['install', '--prefix', path.join(os.homedir(), '.local'), 'pnpm@12.26.0', 'tsx@4.19.2'],
         { stdio: 'inherit' },
     );
 };

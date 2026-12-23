@@ -1,9 +1,9 @@
-! Checksum: XJhOVczdEcTjYzX/lIuh7A
-! Diff-Path: ../patches/23/23-s-1796300232-3600.patch
+! Checksum: JuPaYey7Iy6ABfcrpA7V+Q
+! Diff-Path: ../patches/23/23-s-1797851386-3600.patch
 ! Title: AdGuard Ukrainian filter
 ! Description: Filter that enables ad blocking on websites in Ukrainian language.
-! Version: 2.0.9.69
-! TimeUpdated: 2026-12-03T12:14:31+00:00
+! Version: 2.0.9.75
+! TimeUpdated: 2026-12-21T11:08:34+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -395,6 +395,8 @@ http://*.ru/leftunit.pl?
 ! Kadam ads
 /kadam.base.min.js?
 !
+/wp-content/plugins/kinobalancer/assets/front/*/otvetai*.mp4^$media
+/endpoints/materials/otvetai/*
 /ay/loader.js?
 /img/sadse/*$subdocument
 ||vst.*/*?subid=
@@ -3517,7 +3519,6 @@ inforesist.org,newsyou.info,newsua.one,textreferat.com,socportal.info,vsetv.com#
 !
 !
 ://s.zmctrack.net^$replace=/.+//,important,domain=censor.net
-.klcheck.com^$replace=/.+//,important
 wss://s.zmctrack.net/
 ://s.zmctrack.net^$websocket
 ||zmctrack.net^$third-party
@@ -3894,6 +3895,7 @@ avtocod.ru,love.ngs.ru,mmo13.ru,altapress.ru,gastronom.ru,eg.ru,newsmaker.md,del
 !
 ! NOTE: Specific rules
 !
+minfin.com.ua##body > div.mfz-section:has(> div.mfz-container > div.c-content-bn-slot-content)
 ||nikvesti.com/admin/advertisment/
 ||vgtimes.*/d/s?zones=
 shtampik.com##.sidebar > a[target="_blank"] > img
@@ -4281,6 +4283,8 @@ citrus.ua,xsport.ua,zi.dn.ua,zi.ua##img[src^="/upload/rk/"]
 !
 !
 !
+defence-ua.com#%#//scriptlet('abort-current-inline-script', 'String.prototype.indexOf', 'ShadowRoot')
+defence-ua.com##.mdtextad
 biz.nv.ua##.nts-ad
 megogo.net##div[class^="AdOverlayStyled-"]
 24tv.ua##div[app-ad]
@@ -4388,7 +4392,7 @@ dailylviv.com##.rightBanner
 day.kyiv.ua##div[class^="_ads-"]
 censor.net##[data-campaign-id]
 048.ua,032.ua##.popup-banner
-life.pravda.com.ua,cntime.cn.ua##.banner
+defence-ua.com,life.pravda.com.ua,cntime.cn.ua##.banner
 trueua.info##.zdorova_usmishka
 champion.com.ua##div.unit_grid_banner
 epicentrk.ua##div[itemprop="mainEntity"] > ul > li:not([data-test-small-card]):has(> aside > div[content*="Epicentr Ads"])

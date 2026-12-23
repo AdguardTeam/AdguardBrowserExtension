@@ -1,9 +1,9 @@
-! Checksum: wnfoY+RML+7mktvIldMK2A
-! Diff-Path: ../patches/17_optimized/17_optimized-s-1794996743-3600.patch
+! Checksum: 4UOsWvkDZRi55GXfOUvlyA
+! Diff-Path: ../patches/17_optimized/17_optimized-s-1797505755-3600.patch
 ! Title: AdGuard URL Tracking filter (Optimized)
 ! Description: Filter that enhances privacy by removing tracking parameters from URLs.
-! Version: 2.0.14.87
-! TimeUpdated: 2026-11-18T10:09:15+00:00
+! Version: 2.0.14.92
+! TimeUpdated: 2026-12-17T11:07:34+00:00
 ! Expires: 10 days (update frequency)
 $removeparam=pjclid
 $removeparam=/^weekend-reading-link-\d{6}$/
@@ -247,6 +247,7 @@ $removeparam=utm_viz_id
 $removeparam=utm_source_code
 $removeparam=utm_campaign_name
 $removeparam=utm_journey_id
+$removeparam=googsrc
 $removeparam=gad_campaignid
 $removeparam=gad_source
 $removeparam=gbraid
@@ -340,6 +341,7 @@ $removeparam=erid
 $removeparam=oly_enc_id
 $removeparam=_ga
 $removeparam=tduid
+||homes.co.jp^$removeparam=referral_content
 ||flugladen.de/checkout/metalanding$removeparam=subch
 ||flugladen.de/checkout/metalanding$removeparam=flow
 ||flugladen.de/checkout/metalanding$removeparam=upsell
@@ -669,7 +671,6 @@ ref=shadcn.com^$removeparam=ref
 ||reifen24.de^$removeparam=sv1
 ||urban-vpn.com^$removeparam=cid
 ||carviewform.yahoo.co.jp^$removeparam=src
-||mynoise.net^$removeparam=l
 ||kaigonoshigoto.jp^$removeparam=scid
 ||coco.fun/share/$removeparam=share_to
 ||coco.fun/share/$removeparam=m
@@ -2418,7 +2419,6 @@ $removeparam=search_domain,domain=ya.ru|yandex.*
 ||google.*/search$removeparam=ved
 ||google.*/search$removeparam=oe
 ||google.*/websearch$removeparam=visit_id
-||google.*/search$removeparam=sa
 ||google.*/search$removeparam=source
 ||google.*/search$removeparam=aqs
 ||google.*/search$removeparam=sourceid
@@ -2428,7 +2428,6 @@ $removeparam=search_domain,domain=ya.ru|yandex.*
 ||google.*/search$removeparam=uds
 ||google.*/search$removeparam=fbs
 ||google.*/search$removeparam=iflsig
-||google.*/search$removeparam=sstk
 ||google.*/webhp$removeparam=sca_esv
 ||google.*/webhp$removeparam=ved
 ||google.*/maps$removeparam=sca_esv
@@ -2455,6 +2454,16 @@ $removeparam=search_domain,domain=ya.ru|yandex.*
 $removeparam=asc_campaign,domain=aboutamazon.com|amazon.*|amzn.to
 $removeparam=asc_refurl,domain=aboutamazon.com|amazon.*|amzn.to
 $removeparam=asc_source,domain=aboutamazon.com|amazon.*|amzn.to
+||amazon.*$removeparam=mcid
+||amazon.*$removeparam=hvpos
+||amazon.*$removeparam=hvpone
+||amazon.*$removeparam=hvptwo
+||amazon.*$removeparam=hvdvcmdl
+||amazon.*$removeparam=hvlocint
+||amazon.*$removeparam=hvcampaign
+||amazon.*$removeparam=hvocijid
+||amazon.*$removeparam=hvexpln
+||amazon.*$removeparam=content-id
 ||amazon.*/stores/$removeparam=lp_asin
 ||amazon.*/stores/$removeparam=store_ref
 ||amazon.*&linkCode=*&tag=*&linkId=$removeparam=crid

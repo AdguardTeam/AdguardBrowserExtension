@@ -3,3 +3,32 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@adguard/*'
+
+# pnpm 12 verifies every locked tarball against the registry metadata. If the
+# lockfile pins a @adguard/dnr-rulesets version that lives only on the internal
+# Artifact Keeper npm registry, declare that registry so verification checks the
+# tarball against AK metadata. The `ak` prefix lets callers address it
+# explicitly (e.g. `ak:@adguard/dnr-rulesets@<version>`); specifiers without the
+# `ak:` prefix keep resolving from npm, and the `@adguard` scope is not routed
+# to AK.
+registries:
+  'https://ak.int.agrd.dev/npm/npm-internal/':
+    prefix: ak
+
+# pnpm 11 replaces onlyBuiltDependencies/neverBuiltDependencies with this map.
+# A build script runs only when its package is set to true. strictDepBuilds
+# defaults to true, so a package with a build script that is missing from this
+# map fails the install with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  # Places the platform-specific esbuild binary.
+  esbuild: true
+  # Rebuilds the native macOS file watcher used by chokidar. The package is
+  # optional and is not installed on Linux, but macOS installs need the script.
+  fsevents: true
+  # Only prints a donation banner. The package works without the script.
+  core-js: false
+  # Not in the current dependency tree. Keep the build scripts denied so a
+  # future dependency cannot run them without review.
+  sharp: false
+  puppeteer: false
+  unrs-resolver: false

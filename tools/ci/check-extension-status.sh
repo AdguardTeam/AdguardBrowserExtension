@@ -27,8 +27,10 @@
 set -ex
 
 # Shared helpers for the `go-webext status` invocation, the API-failure
-# pattern and the field parsing (also used by check-publish-state.sh).
+# pattern and the field parsing (also used by check-publish-state.sh and
+# cws-summary-status.sh).
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=tools/ci/cws-status-lib.sh
 . "$SCRIPT_DIR/cws-status-lib.sh"
 
 CHANNEL="${1:-release}"

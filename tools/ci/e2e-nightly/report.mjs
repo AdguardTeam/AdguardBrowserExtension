@@ -1,8 +1,8 @@
 /**
  * Copyright (c) 2015-2026 Adguard Software Ltd.
  *
- * @file Report step of the nightly E2E workflow: sums the targets up, sets
- * the commit status and prepares the notification.
+ * @file Report step of the nightly E2E workflow: sums the targets up and sets
+ * the commit status.
  *
  * This file is part of AdGuard Browser Extension (https://github.com/AdguardTeam/AdguardBrowserExtension).
  *
@@ -26,8 +26,6 @@ import path from 'node:path';
 import {
     classifyResult,
     CommitState,
-    decideNotification,
-    Notification,
     Outcome,
     selectTargets,
     STATUS_CONTEXT,
@@ -55,21 +53,11 @@ const OUTCOME_LABELS = {
 };
 
 /**
- * Colors of the Slack message.
- */
-const MessageColor = Object.freeze({
-    Danger: 'danger',
-    Good: 'good',
-});
-
-/**
  * Branch of the run, as the plan step passes it on.
  *
  * @typedef {object} PlannedBranch
  * @property {string} name Branch name.
  * @property {string} sha Commit the run checked.
- * @property {'success' | 'failure' | null} previousState State of the previous verified commit.
- * @property {boolean} isNightlyBranch Whether the branch is in the list of the scheduled run.
  */
 
 /**
@@ -124,38 +112,13 @@ export const readJsonFiles = (directory) => {
 };
 
 /**
- * Returns the state the notification of a green branch is compared with.
- *
- * @param {import('./github-api.mjs').GitHubApi} api GitHub API client.
- * @param {PlannedBranch} branch Branch of the run.
- * @param {(line: string) => void} log Writes a line to the step log.
- *
- * @returns {Promise<'success' | 'failure' | null>} The status the checked
- * commit has right now, otherwise the state the plan step found. The commit
- * gets a status after the plan step when only the failed jobs of a red run are
- * run again: the plan step is not repeated then.
- */
-const getPreviousState = async (api, branch, log) => {
-    try {
-        return await api.getStatusState(branch.sha, STATUS_CONTEXT) ?? branch.previousState;
-    } catch (error) {
-        // The report must not stop here: the summary, the notification and
-        // the statuses are still to come.
-        log(`::warning::${branch.name}: the current commit status was not read: ${error.message}`);
-
-        return branch.previousState;
-    }
-};
-
-/**
- * Sums the run up: writes the run summary and the notification outputs and,
- * for a full run, sets the commit status of every branch.
+ * Sums the run up: writes the run summary and, for a full run, sets the
+ * commit status of every branch.
  *
  * @param {object} dependencies What the step works with.
  * @param {ReportEnv} dependencies.env Environment of the step.
  * @param {import('./github-api.mjs').GitHubApi} dependencies.api GitHub API client.
  * @param {(directory: string) => any[]} dependencies.readFiles Reads the JSON files of a directory.
- * @param {(name: string, value: string) => void} dependencies.writeOutput Writes a step output.
  * @param {(markdown: string) => void} dependencies.writeSummary Appends to the run summary.
  * @param {(line: string) => void} [dependencies.log] Writes a line to the step log.
  *
@@ -167,7 +130,6 @@ export const runReport = async ({
     env,
     api,
     readFiles,
-    writeOutput,
     writeSummary,
     log = logLine,
 }) => {
@@ -179,13 +141,10 @@ export const runReport = async ({
     const results = readFiles(env.RESULTS_DIR);
     /** @type {TargetLaunch[]} */
     const launches = readFiles(env.LAUNCHES_DIR);
-    const runLink = `<${env.RUN_URL}|run>`;
 
     const summaries = [];
-    const messages = [];
     const rows = [];
     const notes = [];
-    let color = MessageColor.Good;
 
     for (const branch of branches) {
         /**
@@ -200,7 +159,6 @@ export const runReport = async ({
 
         const {
             state,
-            failedTargets,
             description,
             outcomes,
         } = summarizeBranch(
@@ -233,40 +191,10 @@ export const runReport = async ({
         }
 
         notes.push(`- \`${branch.name}\`: commit status \`${STATUS_CONTEXT}\` is \`${state}\` — ${description}`);
-
-        // Only the branches of the scheduled run are reported to the channel.
-        if (!branch.isNightlyBranch) {
-            continue;
-        }
-
-        // A red branch is reported whatever came before it, so only a green
-        // one needs the previous state.
-        const notification = state === CommitState.Failure
-            ? Notification.Failure
-            : decideNotification(state, await getPreviousState(api, branch, log));
-
-        if (notification === Notification.Failure) {
-            const launchLinks = failedTargets
-                .filter((target) => getLaunchUrl(target) !== '')
-                .map((target) => `<${getLaunchUrl(target)}|TestOPS ${target}>`);
-
-            color = MessageColor.Danger;
-            messages.push(
-                `:cross-mark: *browser-extension* nightly E2E failed on \`${branch.name}\` (${shortSha}): `
-                + `${failedTargets.join(', ')} — ${[runLink, ...launchLinks].join(', ')}`,
-            );
-        }
-
-        if (notification === Notification.Recovery) {
-            messages.push(
-                `:white_check_mark: *browser-extension* nightly E2E is green again on \`${branch.name}\` `
-                + `(${shortSha}) — ${runLink}`,
-            );
-        }
     }
 
     if (!fullRun) {
-        notes.push('Partial run: the commit status and the notifications are left as they are.');
+        notes.push('Partial run: the commit status is left as it is.');
     }
 
     const summary = [
@@ -284,12 +212,6 @@ export const runReport = async ({
     writeSummary(summary);
     // The summary is not available through the API, so the log repeats it.
     log(summary);
-
-    // The outputs go first: if setting a status fails, the notification about
-    // a red run still has to leave.
-    writeOutput('notify', String(messages.length > 0));
-    writeOutput('color', color);
-    writeOutput('message', messages.join('\n'));
 
     if (fullRun) {
         const errors = [];

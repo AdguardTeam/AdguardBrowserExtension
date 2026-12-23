@@ -51,7 +51,7 @@ Edge, and Opera. Licensed under GPL-3.0.
 
 ## Technical Context
 
-- **Language/Version**: TypeScript 5.6, Node.js v22, pnpm v10.34.10
+- **Language/Version**: TypeScript 5.6, Node.js v22, pnpm v12.26.0
 - **Primary Dependencies**: React 17, MobX 6, XState 5, `@adguard/tsurlfilter`,
   `@adguard/tswebextension`, `@adguard/scriptlets`, Zod 3
 - **Bundler**: Rspack (via `@rspack/core`)
@@ -424,7 +424,8 @@ Descriptions must be complete sentences.
 
 - Workflows: `.github/workflows/` (`ci.yml`, `cleanup-merged-branch.yml`,
   `e2e.yml`, `e2e-nightly.yml`, `prepare-release.yml`, `publish-release.yml`,
-  `auto-build.yml`, `tsurlfilter-dev-builds.yml`)
+  `publish-release-cancelled.yml`, `auto-build.yml`,
+  `tsurlfilter-dev-builds.yml`)
 - `e2e-nightly.yml` runs the nightly E2E suite on a schedule and sets the
   `e2e-nightly` commit status (see DEVELOPMENT.md, "Nightly runs on CI"). Its
   logic lives in `tools/ci/e2e-nightly/*.mjs`: these scripts run on the
@@ -449,9 +450,14 @@ Descriptions must be complete sentences.
 **Script Conventions** (apply to `tools/ci/*.sh`, called by the workflows and
 the Dockerfile):
 
-- Every script starts with `set -ex` and includes the standard comment block
-  explaining `-e` and `-x`
-- Use `exec 2>&1` after `set -ex` to fix mixed stdout/stderr logs in CI
+- Every script starts with `set -ex` (or `set -euxo pipefail` when the script
+  uses pipelines or checks unset variables) and includes the standard comment
+  block explaining the options
+- Use `exec 2>&1` after `set` to fix mixed stdout/stderr logs in CI
+- Exception: a machine-readable script MUST NOT use `exec 2>&1` when its
+  stdout is the single data line read by the caller (for example
+  `cws-summary-status.sh`, which the Dockerfile redirects to a file). Such a
+  script writes diagnostics to stderr and keeps stdout clean
 - Scripts should not be sourced for `set` options (they don't propagate)
 
 #### Bundle Size Monitoring

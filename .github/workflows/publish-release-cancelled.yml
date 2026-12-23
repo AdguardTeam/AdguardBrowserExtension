@@ -1,0 +1,43 @@
+name: Publish release cancelled
+
+# Reports a cancelled Publish release run when the `Notify` job in
+# publish-release.yml did not run successfully (a pending run replaced by a
+# newer release, or a run cancelled before `Notify` ran). A cancelled run
+# with a successful `Notify` job already alerted there, so this observer
+# skips its Slack step. Every other conclusion skips the job without a
+# runner.
+
+on:
+  workflow_run:
+    workflows: [Publish release]
+    types: [completed]
+
+jobs:
+  notify-cancelled:
+    name: Notify (cancelled)
+    if: github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Check whether Notify ran
+        id: jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notify_posts="$(gh api --paginate \
+            "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs" \
+            --jq '[.jobs[] | select(.name == "Notify" and .conclusion == "success")] | length' \
+            | awk '{sum += $1} END {print sum + 0}')"
+          echo "notify_posts=${notify_posts}" >> "$GITHUB_OUTPUT"
+      - name: Send Slack notification
+        if: steps.jobs.outputs.notify_posts == '0'
+        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+        with:
+          channel: '#adguard-extension-vcs'
+          message: ":x: *${{ github.repository }}* *Publish release* cancelled (event: ${{ github.event.workflow_run.event }}, run_id: ${{ github.event.workflow_run.id }}) — <${{ github.event.workflow_run.html_url }}|run>"
+          color: danger

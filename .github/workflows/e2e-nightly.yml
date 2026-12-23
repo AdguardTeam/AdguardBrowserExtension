@@ -3,9 +3,9 @@ name: E2E nightly
 # Runs the nightly E2E suite (tests/e2e-nightly/) once a day and on demand.
 # For every branch of NIGHTLY_BRANCHES it builds the beta extension from the
 # HEAD of the branch, runs the suite on three targets in Docker, uploads the
-# results to TestOPS and sets the `e2e-nightly` commit status. With
-# notifications on, a red run and the first green run after it are reported to
-# Slack.
+# results to TestOPS and sets the `e2e-nightly` commit status. Full runs report
+# failures and recoveries to Slack through the shared alert action in the
+# `notify` job.
 #
 # A scheduled run takes this file from the default branch, so a change to the
 # schedule works only once it is in master. A manual run takes the file from
@@ -340,7 +340,7 @@ jobs:
             echo "- ⚠️ TestOPS, \`${BRANCH}\`, ${TARGET}: ${reason}" >> "${GITHUB_STEP_SUMMARY}"
           fi
 
-      # The report job links the launch in the run summary and in the message.
+      # The report job links the launch in the run summary.
       - name: Write the launch of the target
         if: steps.upload.outputs.launch-url != ''
         shell: bash
@@ -413,12 +413,9 @@ jobs:
           merge-multiple: true
           path: launches
 
-      # Sets the commit status of a full run and prepares the Slack message.
-      # The step fails when a branch is red; the failure is raised by the last
-      # step, so that the notification leaves first.
+      # Sets the commit status of a full run. The step fails when a branch is
+      # red.
       - name: Sum the run up
-        id: report
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BRANCHES: ${{ needs.plan.outputs.branches }}
@@ -428,14 +425,37 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node tools/ci/e2e-nightly/report.mjs
 
-      - name: Send Slack notification
-        if: steps.report.outputs.notify == 'true' && vars.E2E_NIGHTLY_NOTIFY == 'true'
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+  # The single notification job for the nightly run. The alert action reports
+  # the failed jobs of a full red run and the recovery of the first full green
+  # run in `#adguard-extension-vcs`; the per-branch `e2e-nightly` commit
+  # statuses stay in the `report` job. Partial and empty runs stay silent, and
+  # a cancelled run posts nothing. Scheduled runs mention the duty group, a
+  # manual run mentions its starter. A failed `plan` is reported; a skipped
+  # `plan` (the mirror repository) starts no notification job.
+  notify:
+    name: Notify
+    needs: [plan, test, publish, report]
+    if: >-
+      ${{ always()
+        && !cancelled()
+        && needs.plan.result != 'skipped'
+        && (needs.plan.result == 'failure'
+          || (needs.plan.outputs.full-run == 'true'
+            && needs.plan.outputs.has-work == 'true')) }}
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      id-token: write
+      pull-requests: read
+    steps:
+      - name: Send alert
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/alert@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ${{ steps.report.outputs.message }}
-          color: ${{ steps.report.outputs.color }}
-
-      - name: Fail the run when a branch is red
-        if: steps.report.outcome == 'failure'
-        run: exit 1
+          status: ${{ contains(needs.*.result, 'failure') && 'failed' || 'recovered' }}
+          workflow: ${{ github.workflow }}
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          mention_slack: ${{ github.event_name == 'schedule' && 'extensions-duty' || '' }}
+          mention_github: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor || '' }}

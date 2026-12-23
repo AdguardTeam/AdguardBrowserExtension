@@ -29,6 +29,11 @@ import {
     BuildTargetEnv,
 } from '../constants';
 
+import { AssetsFiltersBrowser } from './resources/browser-enums';
+import { EXTENSION_FILTERS_SERVER_URL_FORMAT, FILTERS_DEST } from './resources/filters-paths';
+
+export { AssetsFiltersBrowser };
+
 /* eslint-disable @typescript-eslint/naming-convention */
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,19 +114,6 @@ export const isValidBrowserTarget = (target: any): target is Browser => {
 };
 
 /**
- * List of browsers which has its own filters assets directory.
- */
-export const enum AssetsFiltersBrowser {
-    Chromium = 'chromium',
-    ChromiumMv3 = 'chromium-mv3',
-    Edge = 'edge',
-    EdgeMv3 = 'edge-mv3',
-    Firefox = 'firefox',
-    Opera = 'opera',
-    OperaMv3 = 'opera-mv3',
-}
-
-/**
  * List of {@link AssetsFiltersBrowser} values that are MV3 extension.
  */
 export const MV3_ASSETS_FILTERS_BROWSERS = [
@@ -195,10 +187,9 @@ export const ANALYZE_REPORTS_DIR = path.resolve(__dirname, '../build/analyze-rep
 
 /* eslint-disable max-len */
 // filters constants
-export const EXTENSION_FILTERS_SERVER_URL_FORMAT = 'https://filters.adtidy.org/extension/%browser';
+export { EXTENSION_FILTERS_SERVER_URL_FORMAT, FILTERS_DEST };
 export const METADATA_DOWNLOAD_URL_FORMAT = `${EXTENSION_FILTERS_SERVER_URL_FORMAT}/${REMOTE_METADATA_FILE_NAME}`;
-export const FILTERS_DEST = 'Extension/filters/%browser';
-export const DECLARATIVE_FILTERS_DEST = 'Extension/filters/%browser/declarative';
+export const DECLARATIVE_FILTERS_DEST = `${FILTERS_DEST}/declarative`;
 export const METADATA_I18N_DOWNLOAD_URL_FORMAT = `${EXTENSION_FILTERS_SERVER_URL_FORMAT}/${REMOTE_I18N_METADATA_FILE_NAME}`;
 export const FILTER_DOWNLOAD_URL_FORMAT = `${EXTENSION_FILTERS_SERVER_URL_FORMAT}/filters/%filter.txt`;
 export const OPTIMIZED_FILTER_DOWNLOAD_URL_FORMAT = `${EXTENSION_FILTERS_SERVER_URL_FORMAT}/filters/%s_optimized.txt`;

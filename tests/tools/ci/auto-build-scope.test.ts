@@ -106,13 +106,6 @@ describe('auto-build CWS scope wiring', () => {
         expect(block).toContain('exit 1');
     });
 
-    it('keeps the report job in the failure notification', () => {
-        const block = getJobBlock(AUTO_BUILD, 'notify-failure');
-
-        expect(block).toMatch(/report-cws-scope=\$\{\{ needs\.report-cws-scope\.result \}\}/);
-        expect(block).toMatch(/cws-scope: \$\{\{ needs\.report-cws-scope\.result \}\}/);
-    });
-
     it('parses and validates the per-channel scope outcomes', () => {
         expect(AUTO_BUILD).toMatch(/beta-scope: \$\{\{ steps\.publish-mode\.outputs\.beta-scope \}\}/);
         expect(AUTO_BUILD).toMatch(/release-scope: \$\{\{ steps\.publish-mode\.outputs\.release-scope \}\}/);

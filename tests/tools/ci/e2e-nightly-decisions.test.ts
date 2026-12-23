@@ -28,9 +28,6 @@ import {
     ALL_TARGETS,
     buildMatrix,
     classifyResult,
-    decideNotification,
-    findPreviousState,
-    firstParentChain,
     isFullRun,
     parseBranchList,
     planBranch,
@@ -229,7 +226,6 @@ describe('summarizeBranch', () => {
         ]);
 
         expect(summary.state).toBe('success');
-        expect(summary.failedTargets).toEqual([]);
         expect(summary.description).toBe('All 3 targets passed');
     });
 
@@ -241,7 +237,6 @@ describe('summarizeBranch', () => {
         ]);
 
         expect(summary.state).toBe('failure');
-        expect(summary.failedTargets).toEqual(['chrome-mv2']);
     });
 
     it('counts a target without a record as having no result', () => {
@@ -266,90 +261,5 @@ describe('summarizeBranch', () => {
         ]);
 
         expect(summary.description).toBe('Failed: chrome-mv3, firefox-mv2');
-    });
-});
-
-describe('decideNotification', () => {
-    it('reports a failure after a green run', () => {
-        expect(decideNotification('failure', 'success')).toBe('failure');
-    });
-
-    it('reports a failure after a red run', () => {
-        expect(decideNotification('failure', 'failure')).toBe('failure');
-    });
-
-    it('reports a failure of the first run', () => {
-        expect(decideNotification('failure', null)).toBe('failure');
-    });
-
-    it('reports a recovery when a green run follows a red one', () => {
-        expect(decideNotification('success', 'failure')).toBe('recovery');
-    });
-
-    it('stays silent when a green run follows a green one', () => {
-        expect(decideNotification('success', 'success')).toBeNull();
-    });
-
-    it('stays silent when the first run is green', () => {
-        expect(decideNotification('success', null)).toBeNull();
-    });
-});
-
-describe('findPreviousState', () => {
-    it('takes the status of the HEAD', () => {
-        expect(findPreviousState(['failure', 'success'])).toBe('failure');
-    });
-
-    it('takes the status of the nearest ancestor that has one', () => {
-        expect(findPreviousState([null, null, 'success', 'failure'])).toBe('success');
-    });
-
-    it('returns null when no commit has a status', () => {
-        expect(findPreviousState([null, null])).toBeNull();
-    });
-});
-
-describe('firstParentChain', () => {
-    it('follows a linear history', () => {
-        const commits = [
-            { sha: 'd', parents: ['c'] },
-            { sha: 'c', parents: ['b'] },
-            { sha: 'b', parents: ['a'] },
-            { sha: 'a', parents: [] },
-        ];
-
-        expect(firstParentChain('d', commits, 10)).toEqual(['c', 'b', 'a']);
-    });
-
-    it('follows only the first parent of a merge commit', () => {
-        const commits = [
-            { sha: 'merge', parents: ['own', 'foreign'] },
-            { sha: 'foreign', parents: ['foreign-base'] },
-            { sha: 'own', parents: ['base'] },
-            { sha: 'foreign-base', parents: ['base'] },
-            { sha: 'base', parents: [] },
-        ];
-
-        expect(firstParentChain('merge', commits, 10)).toEqual(['own', 'base']);
-    });
-
-    it('stops where the parent is outside the list', () => {
-        const commits = [
-            { sha: 'c', parents: ['b'] },
-            { sha: 'b', parents: ['a'] },
-        ];
-
-        expect(firstParentChain('c', commits, 10)).toEqual(['b', 'a']);
-    });
-
-    it('returns at most the given number of ancestors', () => {
-        const commits = [
-            { sha: 'd', parents: ['c'] },
-            { sha: 'c', parents: ['b'] },
-            { sha: 'b', parents: ['a'] },
-            { sha: 'a', parents: [] },
-        ];
-
-        expect(firstParentChain('d', commits, 2)).toEqual(['c', 'b']);
     });
 });

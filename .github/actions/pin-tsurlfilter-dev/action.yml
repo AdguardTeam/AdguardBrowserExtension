@@ -11,10 +11,19 @@
 # When neither is set the action is a no-op (regular CI builds against npm
 # versions). Set required: 'true' to fail instead (the QA workflow does).
 #
-# The pin is workspace-local (pnpm.overrides in package.json + refreshed
+# The pin is workspace-local (overrides in pnpm-workspace.yaml + refreshed
 # pnpm-lock.yaml); nothing is committed, so every job re-downloads fresh AK
 # builds. Subsequent Docker build steps in the same job pick the pin up
-# automatically (the Dockerfile COPYs package.json and pnpm-lock.yaml).
+# automatically (the Dockerfile COPYs package.json, pnpm-lock.yaml and
+# pnpm-workspace.yaml).
+#
+# pnpm 12 blocks tarball URL overrides in subdependencies by default, so pin
+# mode also writes the marker comment
+# `# Added by use-dev-builds.ts: dev overrides use tarball URLs.` and
+# `blockExoticSubdeps: false` into pnpm-workspace.yaml. `--remove` deletes both
+# the marker and the setting; a pre-existing `blockExoticSubdeps: false` is
+# preserved, and a stricter value fails the pin. Reverting the overrides by
+# hand without `--remove` leaves the temporary setting behind.
 #
 # The pin tool (tools/ci/use-dev-builds.ts, the TypeScript consumer-side half
 # of the DevEx bridge) pins the bridged package set passed as --with-<package>
@@ -29,8 +38,9 @@ name: Pin tsurlfilter PR dev builds
 
 description: >-
   Pins bridged @adguard/* packages to Artifact Keeper dev builds of a
-  tsurlfilter PR (workspace-local pnpm.overrides). No-op unless a PR number
-  is configured via the `pr` input or tsurlfilter-dev-pr.txt.
+  tsurlfilter PR (workspace-local overrides in pnpm-workspace.yaml). No-op
+  unless a PR number is configured via the `pr` input or
+  tsurlfilter-dev-pr.txt.
 
 inputs:
   pr:

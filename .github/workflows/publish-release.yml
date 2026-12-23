@@ -23,7 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Ref to publish manually (defaults to the merged PR commit)
+        description: >-
+          Ref to publish manually: master, a vX.Y.Z[-beta.N] tag, stable/vX.Y,
+          or release/vX.Y. Empty uses the selected workflow ref.
         required: false
         type: string
       rollout-percentage:
@@ -34,23 +36,52 @@ on:
           PR body, so pass the value again to retry a release.
         required: false
         type: string
+      store-cws:
+        description: >-
+          Include the Chrome Web Store publish. A dispatch uses these inputs;
+          a merged release-bump PR uses its store marker lines.
+        required: false
+        type: boolean
+        default: true
+      store-amo:
+        description: >-
+          Include the Firefox AMO publish. A dispatch uses these inputs; a
+          merged release-bump PR uses its store marker lines.
+        required: false
+        type: boolean
+        default: true
+      store-edge:
+        description: >-
+          Include the Edge Add-ons publish. A dispatch uses these inputs; a
+          merged release-bump PR uses its store marker lines. Edge is always
+          excluded on beta.
+        required: false
+        type: boolean
+        default: true
 
 # Serialize all publishes for this repo: two release-bump PRs merged close
 # together (or a merged PR racing a manual dispatch) would otherwise run in
 # parallel and race on the same store environments, Deployer modules and tag.
 # An in-flight release is never cancelled.
 concurrency:
-  group: publish-release-${{ github.repository }}
+  # The group predicate repeats resolve-version.if, including the 285975488
+  # fallback for an unset RELEASE_BOT_USER_ID. A release keeps the shared
+  # publish group; any other event gets a unique group so it cannot cancel or
+  # replace a pending release.
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release-bump/') && github.event.pull_request.user.id == fromJSON(vars.RELEASE_BOT_USER_ID || '285975488'))) && format('publish-release-{0}', github.repository) || format('publish-release-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 
 env:
-  PNPM_VERSION: 10.34.10
+  PNPM_VERSION: 12.26.0
   NODE_VERSION: 22.23.5
 
 jobs:
   resolve-version:
     # Publish only on manual dispatch or a merged release-bump/* PR from the
     # release bot (matched by immutable user id, so renames can't break it).
+    # Keep in sync with the concurrency.group expression above, including the
+    # 285975488 fallback: drift breaks release queue isolation and the
+    # release-bot check.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
@@ -61,16 +92,76 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      deployments: read   # resolve store selection from GitHub Deployments
     outputs:
+      sha: ${{ steps.sha.outputs.sha }}
       tag: ${{ steps.resolve.outputs.tag }}
       channel: ${{ steps.resolve.outputs.channel }}
       notes: ${{ steps.resolve.outputs.notes }}
       cws-rollout-percentage: ${{ steps.rollout.outputs.rollout-percentage }}
+      selected: ${{ steps.stores.outputs.selected }}
+      submitted: ${{ steps.stores.outputs.submitted }}
+      pending: ${{ steps.stores.outputs.pending }}
     steps:
+      - name: Resolve and validate publish ref
+        id: ref
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            if [[ -n "${INPUT_REF}" ]]; then
+              REF="${INPUT_REF}"
+              SOURCE="the ref input"
+            else
+              REF="${SELECTED_REF}"
+              SOURCE="the selected workflow ref"
+            fi
+            # Resolve to a fully qualified ref so a branch named like a version
+            # tag cannot satisfy the tag rule: actions/checkout resolves a short
+            # ref as a branch before a tag.
+            if [[ "${REF}" == "master" || "${REF}" == "refs/heads/master" ]]; then
+              REF="refs/heads/master"
+            elif [[ "${REF}" =~ ^(refs/heads/)?(stable|release)/v[0-9]+\.[0-9]+$ ]]; then
+              REF="refs/heads/${REF#refs/heads/}"
+            elif [[ "${REF}" =~ ^(refs/tags/)?v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
+              REF="refs/tags/${REF#refs/tags/}"
+            else
+              # Arbitrary SHAs/branches would run unreviewed Dockerfiles with
+              # CRX/AMO secrets mounted. Allow master, supported stable/release
+              # branches, and version tags only (vX.Y.Z, optionally with a
+              # -beta.N suffix). The release-wip/* refs are excluded.
+              # Strip CR/LF so the raw input cannot inject workflow commands.
+              SAFE_REF="${REF//$'\r'/}"
+              SAFE_REF="${SAFE_REF//$'\n'/}"
+              echo "::error::workflow_dispatch ref from ${SOURCE} must be master, a vX.Y.Z[-beta.N] tag, stable/vX.Y, or release/vX.Y (or refs/heads/master, refs/heads/stable/vX.Y, refs/heads/release/vX.Y, or refs/tags/vX.Y.Z[-beta.N]); empty input uses the selected workflow ref (got '${SAFE_REF}')"
+              exit 1
+            fi
+          else
+            REF="${MERGE_SHA:-${SELECTED_REF}}"
+          fi
+          echo "Resolved publish ref: ${REF}"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ steps.ref.outputs.ref }}
+
+      # Downstream jobs run at different times; pin every checkout to the
+      # commit resolved here so the build, CHANGELOG check and tag job agree.
+      - name: Resolve checked-out commit
+        id: sha
+        shell: bash
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          echo "Resolved publish commit: ${HEAD_SHA}"
+          echo "sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -98,11 +189,46 @@ jobs:
           set -euo pipefail
           pnpm tsx tools/release/resolve-version.ts >> "$GITHUB_OUTPUT"
 
+      # Fail loudly when vars.ARTIFACT_KEEPER_URL is not visible to this
+      # repository before the freshness guard derives the internal registry.
+      - name: Check Artifact Keeper URL
+        env:
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ARTIFACT_KEEPER_URL}" ]; then
+            echo "::error::vars.ARTIFACT_KEEPER_URL is not visible to browser-extension; ask infra to grant the org variable to this repository"
+            exit 1
+          fi
+
+      # Refuse to build a release whose pinned MV3 DNR rulesets version is
+      # older than the registry. This runs in resolve-version where Node, pnpm and
+      # the dependencies are already installed. A tag that already exists on
+      # origin belongs to an existing release, so re-runs and re-tagging are
+      # not blocked by a newer DNR rulesets version. The guard is also skipped when
+      # the checked-out ref predates the freshness script (old stable/* or
+      # release/* branches).
+      - name: Check resources freshness
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+          ARTIFACT_KEEPER_URL: ${{ vars.ARTIFACT_KEEPER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]; then
+            echo "Tag ${TAG} already exists on origin; skipping the resources freshness guard."
+            exit 0
+          fi
+          if [ ! -f tools/release/check-resources-freshness.ts ]; then
+            echo "::notice::tools/release/check-resources-freshness.ts is missing at the checked-out ref; skipping the resources freshness guard."
+            exit 0
+          fi
+          pnpm tsx tools/release/check-resources-freshness.ts
+
       # Reads the rollout from the merged release-bump PR body or the manual
       # dispatch input, appends rollout-percentage= to $GITHUB_OUTPUT, and
       # reports a malformed PR-body line as a warning. The release publish job
-      # and the success notification consume this output; the beta channel
-      # resolves to an empty percentage.
+      # and the release summary consume this output; the beta channel resolves
+      # to an empty percentage.
       - name: Resolve CWS rollout
         id: rollout
         env:
@@ -122,6 +248,26 @@ jobs:
             echo 'rollout-percentage=' >> "$GITHUB_OUTPUT"
           fi
 
+      # Resolves the selected stores and checks GitHub Deployments for the
+      # release-bump branch ref and, when the tag exists, the peeled release
+      # commit. Appends selected=, submitted= and pending= JSON outputs to
+      # $GITHUB_OUTPUT. No fallback for a ref that predates this script: an
+      # older ref fails before preflight, build and approvals.
+      - name: Resolve store selection
+        id: stores
+        env:
+          REF_INPUT: ${{ inputs.ref }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          CHANNEL: ${{ steps.resolve.outputs.channel }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          STORE_CWS_INPUT: ${{ inputs.store-cws }}
+          STORE_AMO_INPUT: ${{ inputs.store-amo }}
+          STORE_EDGE_INPUT: ${{ inputs.store-edge }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pnpm tsx tools/release/resolve-store-selection.ts
+
   # Restores the Bamboo "Size and locales check": bundle-size and translation
   # validation gate every release before any build/upload happens. An oversize
   # or invalid bundle would otherwise surface only as a store rejection.
@@ -136,7 +282,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       # Fails the Docker build on size regressions (MV3 32MB / Firefox 4MB
       # stores limits) or invalid translations.
@@ -170,7 +316,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       # Only beta builds the CRX, and only beta needs the production
       # certificate. Release builds never touch the signing material.
@@ -402,31 +548,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
-      # Create the tag only after the main build succeeds. If it already
-      # exists at the release commit, a re-run continues without touching it.
-      # If it exists at another commit, fail instead of moving it. A manual
-      # retry must use the tag or its release commit, not a moved master.
-      # The remote check is authoritative. Force only the local tag because a
-      # previous attempt can leave it on the shared runner before a failed push.
-      - name: Create git tag
-        env:
-          TAG: ${{ needs.resolve-version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          EXISTING_TAG_SHA=$(git ls-remote --tags --refs origin "refs/tags/${TAG}" | awk '{print $1}')
-          if [ -n "${EXISTING_TAG_SHA}" ]; then
-            HEAD_SHA=$(git rev-parse HEAD)
-            if [ "${EXISTING_TAG_SHA}" != "${HEAD_SHA}" ]; then
-              echo "::error::Tag ${TAG} already exists at ${EXISTING_TAG_SHA}, not at ${HEAD_SHA}. For a manual retry, dispatch on ${TAG} or ${EXISTING_TAG_SHA}. Otherwise bump the patch version instead of re-releasing ${TAG}. Tags are never force-moved."
-              exit 1
-            fi
-            echo "Tag ${TAG} already points to the release commit; keeping it as is."
-          else
-            git tag -f "${TAG}"
-            git push origin "${TAG}"
-          fi
+      # Call the shared action only after the main build succeeds. The tag is
+      # created once and never moved: a missing tag is created and pushed
+      # without force, an existing tag at the release commit is kept as is
+      # without a push, and an existing tag at another commit fails the job.
+      # Only the tag name is passed, so the tag is lightweight. A manual retry
+      # must use the tag, not a moved master.
+      - name: Create immutable tag
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master
+        with:
+          tag: ${{ needs.resolve-version.outputs.tag }}
 
       # A tag pushed with GITHUB_TOKEN does not start workflow runs, so
       # mirror.yml's `push: tags` trigger never fires for release tags.
@@ -453,7 +586,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       - name: Generate find excludes
         run: ./tools/ci/generate-find-excludes.sh gitignore-excludes.txt
@@ -531,7 +664,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref || github.event.pull_request.merge_commit_sha || github.ref_name }}
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
       - name: Generate find excludes
         run: ./tools/ci/generate-find-excludes.sh gitignore-excludes.txt
@@ -647,7 +780,7 @@ jobs:
   publish-cws-mv3-beta:
     name: Publish MV3 beta to Chrome Web Store
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'beta'
+    if: needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.pending).cws
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-chrome-web-store.yml@master
     with:
       team: extensions
@@ -667,7 +800,7 @@ jobs:
   publish-cws-mv3-release:
     name: Publish MV3 release to Chrome Web Store
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).cws
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-chrome-web-store.yml@master
     with:
       team: extensions
@@ -690,7 +823,7 @@ jobs:
   publish-amo-release:
     name: Publish release to Firefox AMO
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).amo
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-firefox-addons.yml@master
     with:
       team: extensions
@@ -709,7 +842,7 @@ jobs:
   publish-amo-beta:
     name: Publish beta to Firefox AMO
     needs: [resolve-version, tag, build-firefox-amo-beta, approve-release]
-    if: needs.resolve-version.outputs.channel == 'beta'
+    if: needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.pending).amo
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-firefox-addons.yml@master
     with:
       team: extensions
@@ -728,7 +861,7 @@ jobs:
   publish-edge-release:
     name: Upload release draft to Edge Add-ons
     needs: [resolve-version, tag, build, approve-release]
-    if: needs.resolve-version.outputs.channel == 'release'
+    if: needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.pending).edge
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-edge-addons.yml@master
     with:
       team: extensions
@@ -824,69 +957,132 @@ jobs:
       contents: write
       id-token: write
 
-  notify-success:
-    name: Notify (success)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
-    # Skipped channel-specific jobs count as success; any failure or
-    # cancellation switches to the failure notification.
-    if: >-
-      always() &&
-      needs.resolve-version.result == 'success' &&
-      needs.tag.result == 'success' &&
-      !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled')
+  # The single notification job for a release run that started. A closed PR
+  # without a release-bump branch skips `resolve-version`, so the job must not
+  # start for it. `Decide notification` computes whether the run is a
+  # successful release (post one summary and resolve the alert state) or a
+  # failed or cancelled run (post one alert, including cancelled runs). The
+  # `publish-release-cancelled.yml` observer checks whether this `Notify` job
+  # succeeded and only alerts for a cancelled run without a successful
+  # `Notify` job (for example a pending run replaced before it ran), so one
+  # run never posts two alerts. The summary preparation steps run fail-open:
+  # a failed checkout, Vault fetch or live store read must not redden a
+  # successful release run, and `Send alert` has no step `if:` so the summary
+  # still posts and resolves the state.
+  notify:
+    name: Notify
+    needs: [resolve-version, preflight, build, tag, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
+    # A non-release closed PR skips `resolve-version` and must not start this
+    # job; every other outcome, failures and cancellations included, is
+    # reported.
+    if: always() && needs.resolve-version.result != 'skipped'
     runs-on: team-extensions
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
+      actions: read
+      checks: read
       id-token: write
+      pull-requests: read
     steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
-        with:
-          channel: '#adguard-extension-vcs'
-          message: ":white_check_mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* (${{ needs.resolve-version.outputs.channel }}) deployed to static.adtidy.org + stores; ${{ needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) }}; GitHub Releases ready — <${{ needs.gh-release.outputs.release-url }}|private release> | <${{ needs.create-release.outputs.release-url }}|public draft> | <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>"
-          color: good
+      - name: Decide notification
+        id: decide
+        env:
+          SUMMARY: ${{ needs.resolve-version.result == 'success' && needs.tag.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: |
+          set -euo pipefail
+          echo "summary=${SUMMARY}" >> "$GITHUB_OUTPUT"
+          echo "Post release summary: ${SUMMARY}"
 
-  notify-failure:
-    name: Notify (failure)
-    needs: [resolve-version, tag, preflight, build, build-firefox-standalone, build-firefox-amo-beta, approve-release, deploy-static-chrome, deploy-static-edge, deploy-static-firefox-beta, deploy-static-firefox-release, publish-cws-mv3-beta, publish-cws-mv3-release, publish-amo-release, publish-amo-beta, publish-edge-release, gh-release, gh-release-firefox-beta, create-release, attach-firefox-assets-beta]
-    # resolve-version must succeed so we have a tag to report; build jobs are
-    # included so a build failure is never hidden behind "deploy: skipped".
-    # Cancellation (manual cancel or a lost runner) is reported too so a
-    # cancelled publish is never silent.
-    if: >-
-      always() &&
-      needs.resolve-version.result == 'success' &&
-      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
-    runs-on: team-extensions
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+      - name: Checkout
+        if: steps.decide.outputs.summary == 'true'
+        continue-on-error: true
+        uses: actions/checkout@v6
         with:
-          channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* *${{ needs.resolve-version.outputs.tag }}* deploy failed (preflight: ${{ needs.preflight.result }}, tag: ${{ needs.tag.result }}, build: ${{ needs.build.result }}, build-ff: ${{ needs.build-firefox-standalone.result }}, build-ff-amo: ${{ needs.build-firefox-amo-beta.result }}, approval: ${{ needs.approve-release.result }}, static-chrome: ${{ needs.deploy-static-chrome.result }}, static-edge: ${{ needs.deploy-static-edge.result }}, static-ff-beta: ${{ needs.deploy-static-firefox-beta.result }}, static-ff-release: ${{ needs.deploy-static-firefox-release.result }}, cws-mv3-beta: ${{ needs.publish-cws-mv3-beta.result }}, cws-mv3-release: ${{ needs.publish-cws-mv3-release.result }}, amo-release: ${{ needs.publish-amo-release.result }}, amo-beta: ${{ needs.publish-amo-beta.result }}, edge: ${{ needs.publish-edge-release.result }}, gh-release-private: ${{ needs.gh-release.result }}, gh-release-public: ${{ needs.create-release.result }}, ff-assets: ${{ needs.attach-firefox-assets-beta.result }}, ff-assets-private: ${{ needs.gh-release-firefox-beta.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
-          color: danger
+          ref: ${{ needs.resolve-version.outputs.sha }}
 
-  notify-resolve-failure:
-    name: Notify (resolve failure)
-    needs: [resolve-version]
-    if: >-
-      always() &&
-      (needs.resolve-version.result == 'failure' || needs.resolve-version.result == 'cancelled')
-    runs-on: team-extensions
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Send Slack notification
-        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+      - name: Fetch Chrome Web Store credentials from Vault
+        id: vault
+        if: steps.decide.outputs.summary == 'true' && fromJSON(needs.resolve-version.outputs.selected || '{}').cws
+        continue-on-error: true
+        uses: hashicorp/vault-action@v4
+        with:
+          url: ${{ vars.VAULT_URL }}
+          method: jwt
+          path: jwt
+          role: chrome-webstore-deployer
+          secrets: |
+            secret/data/ci-secrets/chrome-webstore-deployer client-id | CHROME_CLIENT_ID ;
+            secret/data/ci-secrets/chrome-webstore-deployer client-secret | CHROME_CLIENT_SECRET ;
+            secret/data/ci-secrets/chrome-webstore-deployer refresh-token | CHROME_REFRESH_TOKEN ;
+            secret/data/ci-secrets/chrome-webstore-deployer publisher-id | CHROME_PUBLISHER_ID ;
+
+      - name: Fetch CWS status
+        id: cws-status
+        if: steps.decide.outputs.summary == 'true' && fromJSON(needs.resolve-version.outputs.selected || '{}').cws
+        continue-on-error: true
+        env:
+          CHROME_CLIENT_ID: ${{ steps.vault.outputs.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ steps.vault.outputs.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ steps.vault.outputs.CHROME_REFRESH_TOKEN }}
+          CHROME_PUBLISHER_ID: ${{ steps.vault.outputs.CHROME_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ needs.resolve-version.outputs.channel == 'beta' && (vars.CHROME_WEBSTORE_MV3_BETA_ITEM_ID || 'apjcbfpjihpedihablmalmbbhjpklbdf') || (vars.CHROME_WEBSTORE_MV3_ITEM_ID || 'bgnkhhnnamicmpeenaelnjfhikgbkllg') }}
+        run: |
+          set -euo pipefail
+          status_file="output/cws-summary/artifacts/cws-status.txt"
+          cws_status="unavailable"
+          if ! DOCKER_BUILDKIT=1 docker build --progress plain \
+            --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --build-arg CWS_ITEM_ID="${CWS_ITEM_ID}" \
+            --secret id=CHROME_CLIENT_ID,env=CHROME_CLIENT_ID \
+            --secret id=CHROME_PUBLISHER_ID,env=CHROME_PUBLISHER_ID \
+            --secret id=CHROME_CLIENT_SECRET,env=CHROME_CLIENT_SECRET \
+            --secret id=CHROME_REFRESH_TOKEN,env=CHROME_REFRESH_TOKEN \
+            --target cws-summary-output \
+            --output type=local,dest=output/cws-summary .; then
+            echo "::warning::Chrome Web Store status unavailable for the release summary"
+          elif [ ! -s "${status_file}" ]; then
+            echo "::warning::Chrome Web Store status unavailable for the release summary"
+          else
+            read_status="$(tr -d '\r\n' < "${status_file}")"
+            if [ -n "${read_status}" ] && [ "${read_status}" != "unavailable" ]; then
+              cws_status="${read_status}"
+            else
+              echo "::warning::Chrome Web Store status unavailable for the release summary"
+            fi
+          fi
+          echo "cws-status=${cws_status}" >> "$GITHUB_OUTPUT"
+
+      - name: Send alert
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/alert@master
         with:
           channel: '#adguard-extension-vcs'
-          message: ':cross-mark: *browser-extension* release failed at resolve-version (result: ${{ needs.resolve-version.result }}) — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>'
-          color: danger
+          status: ${{ steps.decide.outputs.summary == 'true' && 'summary' || 'failed' }}
+          workflow: ${{ github.workflow }}
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          pr: ${{ github.event.pull_request.number }}
+          mention_github: ${{ github.event_name == 'pull_request' && (github.event.pull_request.merged_by.login || github.actor) || github.triggering_actor }}
+          treat_cancelled: alert
+          message: |
+            Release: ${{ needs.resolve-version.outputs.tag }} (${{ needs.resolve-version.outputs.channel }})
+            Static: deployed to static.adtidy.org
+            GitHub Releases: <${{ needs.gh-release.outputs.release-url }}|private> | <${{ needs.create-release.outputs.release-url }}|public draft>
+            ${{ (!fromJSON(needs.resolve-version.outputs.selected || '{}').cws && !fromJSON(needs.resolve-version.outputs.selected || '{}').amo && !fromJSON(needs.resolve-version.outputs.selected || '{}').edge) && 'stores: none selected' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && 'cws-mv3-beta: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && 'cws-mv3-release: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && format('cws-mv3-beta: {0}', needs.publish-cws-mv3-beta.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'release' && format('cws-mv3-release: {0}', needs.publish-cws-mv3-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && 'CWS beta waits for a manual publish' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && fromJSON(needs.resolve-version.outputs.pending || '{}').cws && needs.resolve-version.outputs.channel == 'release' && needs.resolve-version.outputs.cws-rollout-percentage != '' && format('CWS release waits for a manual publish at {0}%', needs.resolve-version.outputs.cws-rollout-percentage) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'beta' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && !fromJSON(needs.resolve-version.outputs.pending || '{}').cws && 'cws-mv3-beta: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').cws && !fromJSON(needs.resolve-version.outputs.pending || '{}').cws && 'cws-mv3-release: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').cws && format('CWS: {0}', steps.cws-status.outputs.cws-status || 'unavailable') || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && 'amo-beta: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && 'amo-release: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && fromJSON(needs.resolve-version.outputs.pending || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && format('amo-beta: {0}', needs.publish-amo-beta.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && fromJSON(needs.resolve-version.outputs.pending || '{}').amo && needs.resolve-version.outputs.channel == 'release' && format('amo-release: {0}', needs.publish-amo-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'beta' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && !fromJSON(needs.resolve-version.outputs.pending || '{}').amo && 'amo-beta: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').amo && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').amo && !fromJSON(needs.resolve-version.outputs.pending || '{}').amo && 'amo-release: in progress' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && needs.resolve-version.outputs.channel == 'release' && fromJSON(needs.resolve-version.outputs.submitted || '{}').edge && 'edge: already completed' || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && fromJSON(needs.resolve-version.outputs.pending || '{}').edge && needs.resolve-version.outputs.channel == 'release' && format('edge: {0}', needs.publish-edge-release.result) || '' }}
+            ${{ fromJSON(needs.resolve-version.outputs.selected || '{}').edge && needs.resolve-version.outputs.channel == 'release' && !fromJSON(needs.resolve-version.outputs.submitted || '{}').edge && !fromJSON(needs.resolve-version.outputs.pending || '{}').edge && 'edge: in progress' || '' }}

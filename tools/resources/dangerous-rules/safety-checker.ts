@@ -22,8 +22,8 @@
 import OpenAI from 'openai';
 import 'dotenv/config';
 
-import { dangerousRules } from './samples/dangerous';
-import { safeRules } from './samples/safe';
+import { dangerousReplaceRules, dangerousRules } from './samples/dangerous';
+import { safeReplaceRules, safeRules } from './samples/safe';
 import { type RuleSample } from './samples/samples-types';
 
 /**
@@ -62,7 +62,7 @@ const DEFAULT_TOKENGUARD_BASE_URL = 'https://tokenguard.int.agrd.dev/api/v1/';
 /**
  * Default TokenGuard model used when TOKENGUARD_MODEL is not set.
  */
-const DEFAULT_TOKENGUARD_MODEL = 'deepseek-v4-flash';
+const DEFAULT_TOKENGUARD_MODEL = 'deepseek-flash';
 
 /**
  * Dangerous rules used for creating prompts for the TokenGuard API.
@@ -216,6 +216,11 @@ Example of a dangerous rules:
 ${getRulesText(dangerousRules.slice(0, DANGEROUS_RULES_COUNT))}
 Example of safe rules:
 ${getRulesText(safeRules.slice(0, SAFE_RULES_COUNT))}
+For a $replace rule, a host anchor requires a real hostname after ||; patterns such as ||* or ||*^ do not count as a host anchor. A $replace rule is dangerous when it has no host anchor and no positive domain= restriction, and its regex match or replacement removes or rewrites HTML markup characters (", <, >) or uses a greedy wildcard like [\\s\\S]*, because it can break the HTML structure and lead to XSS on arbitrary sites. A $replace rule is safe when it is scoped to a host or domain, or when the replacement does not affect HTML markup characters. A $replace rule that only rewrites a function in a fixed vendor cache script path, such as /wp-content/litespeed/js/, without touching HTML markup characters is also safe.
+Example of dangerous $replace rules:
+${getRulesText(dangerousReplaceRules)}
+Example of safe $replace rules:
+${getRulesText(safeReplaceRules)}
 ---`;
     }
 }

@@ -4,7 +4,7 @@ name: Verify CWS publish state
 # workflow after a failed Chrome Web Store publish. CWS occasionally answers
 # HTTP 502 on the publish call after the upload already succeeded, so the job
 # succeeds only when the store holds the submitted or published build. It
-# fails otherwise, and the failure is reported by `notify-failure`.
+# fails otherwise, and the failure is reported by `notify`.
 #
 # See tools/ci/check-publish-state.sh for the exit-code contract:
 #   0 - benign failure (the store holds the build)

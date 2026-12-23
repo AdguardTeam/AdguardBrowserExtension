@@ -1,9 +1,9 @@
-! Checksum: jSZXS6+19nLIrGC8i5Bwuw
-! Diff-Path: ../patches/13_optimized/13_optimized-s-1796375581-3600.patch
+! Checksum: TCqsodlLFlF7V8ueQOXbrw
+! Diff-Path: ../patches/13_optimized/13_optimized-s-1797912706-3600.patch
 ! Title: AdGuard Turkish filter (Optimized)
 ! Description: Filter list that specifically removes ads on websites in Turkish language.
-! Version: 2.0.70.47
-! TimeUpdated: 2026-12-04T09:10:06+00:00
+! Version: 2.0.70.88
+! TimeUpdated: 2026-12-22T04:09:33+00:00
 ! Expires: 10 days (update frequency)
 ||stads.cfd^
 ||nawobsophta.cyou^
@@ -225,6 +225,8 @@
 ||ttauri.livescience.com^
 ankarakampkafasi.com,zamaninvarken.com,kriptoradar.com,bakimlikadin.net,korsanedebiyat.com,genelpara.com,azbuz.org,mustafabukulmez.com#%#//scriptlet("prevent-setTimeout", "0===o.offsetLeft&&0===o.offsetTop")
 teknop.net,ozgunbilgi.com#%#//scriptlet("set-constant", "adblock.check", "noopFunc")
+buders.com#%#//scriptlet('prevent-setTimeout', 'reklam-testi')
+||mackolik.com/js/adb.js
 golgebahcesi.com##body > div.fixed.inset-0.backdrop-blur-sm
 golgebahcesi.com#@#.ad-unit:not(.textads)
 golgebahcesi.com#@#.sponsored-ad
@@ -526,7 +528,6 @@ r10.net#%#//scriptlet('abort-on-property-write', 'rInt')
 ##div[data-free-banner]
 ###preRollBd
 ###footerFixedDivWrapper
-###mPlayerFd
 ##.hrklm_oblong
 ##body > div[style^="bottom:0;height:50px;left:0;position:fixed;right:0;"][style$="width:100%;z-index:999999"]
 ###footer_fad
@@ -774,7 +775,6 @@ mixizle.com,hdmixfilim.com#%#//scriptlet("abort-on-property-write", "yeniSekmeAd
 diziyou.co#%#//scriptlet("abort-on-property-read", "initDizi")
 nowtv.com.tr#%#//scriptlet("prevent-setInterval", ".addClass('getir')")
 atv.com.tr#%#//scriptlet("set-constant", "HBiddings.vastUrl", "")
-kisalt.digital#%#!function(){if(-1<window.location.href.indexOf("/?u=aHR0c")){var a=location.href.split("/?u=");if(a[1])try{window.location=atob(a[1])}catch(b){}}}();
 dizipal12.site,dizipal13.site,dizipal14.site,dizipal15.site,dizipal16.site,dizipal17.site,dizipal19.site,dizipal21.site,dizipal22.site,dizipal23.site,dizipal24.site,dizipal25.site,dizipal26.site,dizipal27.site,dizipal28.site#%#//scriptlet('set-constant', 'wpsaData', 'undefined')
 izleorg3.org#%#//scriptlet("prevent-window-open")
 ensonhaber.com#%#//scriptlet('prevent-setInterval', 'flipHover')
@@ -1068,6 +1068,14 @@ $xmlhttprequest,third-party,denyallow=mega.co.nz|mega.nz|libs.baidu.com|ilfcdn.l
 /service/advertchannels?$domain=kocaelifikir.com|anayurtgazetesi.com|medyaankara.com|ozgunkocaeli.com.tr|urfanatik.com|dirilispostasi.com|turkuazgazetesi.net|yenialanya.com|bugunkocaeli.com.tr|cagdaskocaeli.com.tr|mansetaydin.com|enkocaeli.com|kocaelikoz.com|kocaelibarisgazetesi.com|seskocaeli.com|sigortahaber.com
 /service/advertchannels?$xmlhttprequest,redirect=nooptext,domain=mardinhaber.com.tr|gidahatti.com|bolugundem.com
 dirilispostasi.com,turkuazgazetesi.net,yenialanya.com,bugunkocaeli.com.tr,cagdaskocaeli.com.tr,mansetaydin.com,seskocaeli.com,kocaelibarisgazetesi.com,kocaelikoz.com,enkocaeli.com##.block-pano > div.us
+memurlar.net##.slot[data-bik-reklam]
+ilan.gov.tr##.banner-top
+ilan.gov.tr##.banner-middle
+turkanime.live##.pageskin-overlay
+turkanime.live##.pageskin-solid
+||turkanime.live/uploads/upload_$image
+parolla.app##aside[data-ad-rail]
+merlininkazani.com##aside[data-placement-code]
 r10.net##main > div[class] > div.rPanel:has(> div.head > button > i.fa-close)
 r10.net##div[data-cname^="topbar"]
 ||fullhdfilmizle.fit/wp-content/themes/filmplus/ads-data.php
@@ -5529,7 +5537,6 @@ isguc.org##td[Width="200"] a[target="_blank"] img[Width="200"][alt]
 ||amazonaws.com/cdn.fvbmedia.com/new_banners/
 ||amerikaliturk.com/media/banners/
 ||belge.com.tr/*uploads/*/banner-
-||biletbayisi.com/ucak-bileti
 ||bizimizmir.net/images_reklam/
 ||boluolay.com/banner.php
 ||boluolay.com/images/banner
@@ -5637,6 +5644,8 @@ oyunu.com.tr#$##bir.oynama { display: none !important; }
 oyunu.com.tr#$##iki.oynama { display: block !important; }
 lovefilmizle.net,elzemfilm.org,dizicaps.*,erotikfilmtube.com,sexfilmleriizle.com#$#.play-that-video { display: none !important; }
 lovefilmizle.net,elzemfilm.org,dizicaps.*,erotikfilmtube.com,sexfilmleriizle.com#$#body div#player { display: block !important; }
+macvartv.live/yayinbasliyor.png
+macvartv.live/banner
 [$domain=/\d+macvartv\.live/]##.footer-links
 [$domain=/betmarinotv\d+\.site$/]##.footer-links
 ||macizle*.com/uploads/1792408626_30490276835e43b5d732.png
@@ -5673,6 +5682,9 @@ lovefilmizle.net,elzemfilm.org,dizicaps.*,erotikfilmtube.com,sexfilmleriizle.com
 [$domain=/hadibettv\d+\.com$/]##.header-top > div.header-text
 ||pornocudayi*.com/klip/klip-*.mp4
 [$domain=/pornocudayi\d+\.com$/]##a[href][aria-label^="Bu alana reklam"]
+||video.bsky.app/watch/*/video.m3u8$domain=streamcorecdn.com
+[$domain=/dizipalorjinal\d+\.com$/]##a[rel~="sponsored"]
+[$domain=/dizipalorjinal\d+\.com$/]#$#body { background-image: none !important; }
 [$domain=/dizipalorjinal\d+\.com$/]##body > a[class^="pageskin-"]
 [$domain=/dizipalorjinal\d+\.com$/]#$#.has-pageskin { background-image: none !important; }
 [$domain=/dizipalorjinal\d+\.com$/]##[aria-label="Reklam"]
@@ -5734,16 +5746,21 @@ videoplays.cfd#%#//scriptlet('abort-on-stack-trace', 'document.createElement', '
 [$domain=/pelitcanlitv\d*\.com$/]###promoPopup
 [$domain=/pelitcanlitv\d*\.com$/]##.bg-link
 [$domain=/pelitcanlitv\d*\.com$/]##div[class^="ad-"]
-.gif|$domain=zevkdolu48.com
-zevkdolu48.com##.onwin-top-wrap
-zevkdolu48.com##a[href^="/tk/siteleriniz"]
-zevkdolu48.com##a[rel="nofollow noopener noreferrer sponsored"]
-zevkdolu48.com###tg-cta-container
-zevkdolu48.com##.banner-grid-wrap
-zevkdolu48.com###hcExit
-zevkdolu48.com##.pd-adbn
-zevkdolu48.com#$##offerBox { display: none !important; }
-zevkdolu48.com#$##mainVideo { display: block !important; }
+.gif|$domain=zevkdolu56.com
+[$domain=/zevkdolu\d+\.com$/]##.k-vit
+[$domain=/zevkdolu\d+\.com$/]##.k-skirt
+[$domain=/zevkdolu\d+\.com$/]##.slot
+[$domain=/zevkdolu\d+\.com$/]##nav.k-fx[aria-label="Sponsorlu Siteler"]
+[$domain=/zevkdolu\d+\.com$/]##nav.k-fx[aria-label="Deneme Bonusu Veren Siteler"]
+[$domain=/zevkdolu\d+\.com$/]##.onwin-top-wrap
+[$domain=/zevkdolu\d+\.com$/]##a[href^="/tk/siteleriniz"]
+[$domain=/zevkdolu\d+\.com$/]##a[rel="nofollow noopener noreferrer sponsored"]
+[$domain=/zevkdolu\d+\.com$/]###tg-cta-container
+[$domain=/zevkdolu\d+\.com$/]##.banner-grid-wrap
+[$domain=/zevkdolu\d+\.com$/]###hcExit
+[$domain=/zevkdolu\d+\.com$/]##.pd-adbn
+[$domain=/zevkdolu\d+\.com$/]#$##offerBox { display: none !important; }
+[$domain=/zevkdolu\d+\.com$/]#$##mainVideo { display: block !important; }
 [$domain=/lionlinehd\d+\.com$/]##header > ul
 [$domain=/lionlinehd\d+\.com$/]##.odds-container
 [$domain=/lionlinehd\d+\.com$/]##.header-top > div.header-text
@@ -5862,11 +5879,12 @@ x.palv2.cfd###adPlayerBanner
 [$domain=/taraftarium\d+\.xyz$/]#%#//scriptlet('trusted-replace-node-text', 'script', 'prerollEnabled', '/prerollEnabled:\s*true/', 'prerollEnabled:false')
 [$domain=/^turkzzersifsa\d+\.blog$/]#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', 'app_advert')
 [$domain=/^turkzzersifsa\d+\.blog$/]#%#//scriptlet('prevent-addEventListener', 'click', 'popUnder')
-[$domain=/^turkifsalife\d+\.(blog\|lat)$/]#%#//scriptlet('remove-node-text', 'script', 'reklamAcildi')
-[$domain=/^turkifsalife\d+\.(blog\|lat)$/]#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', 'app_advert')
-[$domain=/^turkifsalife\d+\.(blog\|lat)$/]#%#//scriptlet('prevent-addEventListener', 'click', 'popUnder')
-[$domain=/^turkifsalife\d+\.(blog\|lat)$/]###block-2
-[$domain=/^turkifsalife\d+\.(blog\|lat)$/]#%#//scriptlet('prevent-addEventListener', 'click', 'tik_sayac')
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]#%#//scriptlet('remove-node-text', 'script', 'reklamAcildi')
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]#%#//scriptlet('prevent-window-open')
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', 'app_advert')
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]#%#//scriptlet('prevent-addEventListener', 'click', 'popUnder')
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]###block-2
+[$domain=/^turkifsalife(nt)?\d+\.(blog\|lat\|site)$/]#%#//scriptlet('prevent-addEventListener', 'click', 'tik_sayac')
 [$domain=/^sotweturkifsa\d+\.blog$/]#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', 'app_advert')
 [$domain=/^sotweturkifsa\d+\.blog$/]#%#//scriptlet('prevent-addEventListener', 'click', 'popUnder')
 [$domain=/^sotweturkifsa\d+\.blog$/]##.entry-content > div:has(> a[href="https://t.me/turkifsalifevip"])
@@ -6141,11 +6159,11 @@ justintvizle736.top,justintvizle737.top,justintvizle738.top,justintvizle739.top,
 !+ NOT_VALIDATE
 ||placehold.co^$domain=/selcuksports\d+\.com/
 [$domain=/selcuksports\d+\.com/]##img[id^="top-ads-"]
-||video.bsky.app/watch/*/playlist.m3u8$domain=taraftarium24bjk34.com
-||blogger.googleusercontent.com/img/$domain=taraftarium24bjk34.com
-taraftarium24bjk34.com,taraftarium24tvizle.com#%#//scriptlet('trusted-replace-node-text', 'script', 'prerollEnabled', '/prerollEnabled\s*:\s*true/g', 'prerollEnabled: false')
-taraftarium24bjk34.com,taraftarium24tvizle.com###ad-pageskin
-taraftarium24bjk34.com,taraftarium24tvizle.com##.playerStrip
+||video.bsky.app/watch/*/playlist.m3u8$domain=taraftarium24bjk41.com
+||blogger.googleusercontent.com/img/$domain=taraftarium24bjk41.com
+taraftarium24bjk41.com,taraftarium24tvizle.com#%#//scriptlet('trusted-replace-node-text', 'script', 'prerollEnabled', '/prerollEnabled\s*:\s*true/g', 'prerollEnabled: false')
+taraftarium24bjk41.com,taraftarium24tvizle.com###ad-pageskin
+taraftarium24bjk41.com,taraftarium24tvizle.com##.playerStrip
 taraftarium24tvizle.com##.listAd
 24taraftarium12.xyz##.betcio-banner
 24taraftarium12.xyz##.modal-overlay
@@ -6207,7 +6225,7 @@ hdtaraftartv1000.blogspot.com#$##main-wrapper { margin: 0 auto 0 !important; }
 hdfilmizleamk.net,birasyadizi.com,seyredeger.com#%#//scriptlet('abort-on-property-write', 'onPopUnderLoaded')
 ||royaltv*.com/reklam*.gif
 [$domain=/royaltv\d+\.com/]##a[href^="https://t2ly.io/"]
-royaltv40.com##a[href^="https://t2ly.io/"]
+royaltv41.com##a[href^="https://t2ly.io/"]
 ||diziyou*.com/wp-content/*.gif
 [$domain=/diziyou\d+\.com/]#%#//scriptlet('set-constant', 'player.vroll', 'noopFunc')
 diziyou.one#%#//scriptlet('set-constant', 'player.vroll', 'noopFunc')

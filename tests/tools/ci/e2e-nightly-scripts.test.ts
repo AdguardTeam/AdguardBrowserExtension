@@ -44,7 +44,6 @@ const MASTER_SHA = '1111111111111111111111111111111111111111';
 const RELEASE_SHA = '2222222222222222222222222222222222222222';
 const FEATURE_SHA = '3333333333333333333333333333333333333333';
 const PARENT_SHA = '4444444444444444444444444444444444444444';
-const MERGED_SHA = '5555555555555555555555555555555555555555';
 
 const SUITE_PATH = 'tests/e2e-nightly';
 
@@ -57,11 +56,6 @@ const LAUNCH_URL = 'https://reports.example/launch/42';
 const STATUS_ERROR = 'GitHub API failed with status 502';
 
 type CommitState = 'success' | 'failure';
-
-type Commit = {
-    sha: string;
-    parents: string[];
-};
 
 type FakeRepository = {
     /**
@@ -78,11 +72,6 @@ type FakeRepository = {
      * States of the nightly status by commit.
      */
     statuses?: Record<string, CommitState>;
-
-    /**
-     * Pages of the history the API returns for any commit.
-     */
-    commitPages?: Commit[][];
 };
 
 /**
@@ -97,7 +86,6 @@ const createFakeApi = (repository: FakeRepository = {}) => ({
     hasPath: vi.fn(async (sha: string) => repository.suites?.includes(sha) ?? false),
     getStatusState: vi.fn<(sha: string, context: string) => Promise<CommitState | null>>(
         async (sha) => repository.statuses?.[sha] ?? null),
-    listCommits: vi.fn(async (sha: string, perPage: number, page: number) => repository.commitPages?.[page - 1] ?? []),
     setStatus: vi.fn<(sha: string) => Promise<void>>(async () => {}),
 });
 
@@ -140,8 +128,6 @@ const plan = async (env: Record<string, string>, repository: FakeRepository) => 
         branches: JSON.parse(outputs.get('branches')!) as Array<{
             name: string;
             sha: string;
-            previousState: CommitState | null;
-            isNightlyBranch: boolean;
         }>,
         fullRun: outputs.get('full-run'),
         hasWork: outputs.get('has-work'),
@@ -194,8 +180,6 @@ const targetResult = (target: string, overrides: Partial<TargetResult> = {}): Ta
 const plannedBranch = (overrides: Record<string, unknown> = {}) => ({
     name: MASTER,
     sha: MASTER_SHA,
-    previousState: null,
-    isNightlyBranch: true,
     ...overrides,
 });
 
@@ -203,45 +187,34 @@ const plannedBranch = (overrides: Record<string, unknown> = {}) => ({
  * Runs the report script.
  *
  * @param options Planned branches, files of the target jobs and what differs
- * from a full run on a repository without statuses.
+ * from a full run.
  * @param options.branches Planned branches.
  * @param options.results Result files.
  * @param options.launches Launch files.
  * @param options.env Inputs that differ from a full run.
- * @param options.repository Repository state.
- * @param options.getStatusState Replacement for reading a commit status.
  * @param options.setStatus Replacement for setting a commit status.
  *
- * @returns Outputs by name, the summary, the log, the API double, whether the
- * run failed and the error the script ended with, if any.
+ * @returns The summary, the log, the API double, whether the run failed and
+ * the error the script ended with, if any.
  */
 const report = async ({
     branches = [plannedBranch()],
     results,
     launches = [],
     env = {},
-    repository = {},
-    getStatusState,
     setStatus,
 }: {
     branches?: Array<ReturnType<typeof plannedBranch>>;
     results: TargetResult[];
     launches?: TargetLaunch[];
     env?: Record<string, string>;
-    repository?: FakeRepository;
-    getStatusState?: () => Promise<CommitState | null>;
     setStatus?: (sha: string) => Promise<void>;
 }) => {
-    const outputs = new Map<string, string>();
     const summary: string[] = [];
     const log: string[] = [];
-    const api = createFakeApi(repository);
+    const api = createFakeApi();
     let failed: boolean | null = null;
     let error: Error | null = null;
-
-    if (getStatusState) {
-        api.getStatusState.mockImplementation(getStatusState);
-    }
 
     if (setStatus) {
         api.setStatus.mockImplementation(setStatus);
@@ -260,7 +233,6 @@ const report = async ({
             },
             api,
             readFiles: (directory) => (directory === RESULTS_DIR ? results : launches),
-            writeOutput: (name, value) => outputs.set(name, value),
             writeSummary: (markdown) => summary.push(markdown),
             log: (line) => log.push(line),
         }));
@@ -270,9 +242,6 @@ const report = async ({
 
     return {
         log: log.join('\n'),
-        notify: outputs.get('notify'),
-        color: outputs.get('color'),
-        message: outputs.get('message'),
         summary: summary.join(''),
         api,
         failed,
@@ -318,59 +287,14 @@ describe('plan', () => {
         expect(result.log).not.toContain(`::warning::${MASTER}`);
     });
 
-    it('runs a red HEAD again with the failure as the previous state', async () => {
+    it('runs a red HEAD again', async () => {
         const result = await plan({}, {
             branches: { [MASTER]: MASTER_SHA },
             suites: [MASTER_SHA],
             statuses: { [MASTER_SHA]: 'failure' },
         });
 
-        expect(result.branches).toEqual([{
-            name: MASTER,
-            sha: MASTER_SHA,
-            previousState: 'failure',
-            isNightlyBranch: true,
-        }]);
-    });
-
-    it('takes the previous state along the first parent, not from the merged branch', async () => {
-        const result = await plan({}, {
-            branches: { [MASTER]: MASTER_SHA },
-            suites: [MASTER_SHA],
-            statuses: { [MERGED_SHA]: 'failure', [PARENT_SHA]: 'success' },
-            commitPages: [[
-                { sha: MASTER_SHA, parents: [PARENT_SHA, MERGED_SHA] },
-                { sha: MERGED_SHA, parents: [] },
-                { sha: PARENT_SHA, parents: [] },
-            ]],
-        });
-
-        expect(result.branches[0]?.previousState).toBe('success');
-    });
-
-    it('requests the next page of the history when the first one ends before the ancestors do', async () => {
-        const mergedCommits = Array.from({ length: 98 }, (_, index) => ({
-            sha: `merged-${index}`,
-            parents: [`merged-${index + 1}`],
-        }));
-        const result = await plan({}, {
-            branches: { [MASTER]: MASTER_SHA },
-            suites: [MASTER_SHA],
-            statuses: { 'verified-ancestor': 'failure' },
-            commitPages: [
-                [
-                    { sha: MASTER_SHA, parents: [PARENT_SHA, 'merged-0'] },
-                    ...mergedCommits,
-                    { sha: PARENT_SHA, parents: ['own-ancestor'] },
-                ],
-                [
-                    { sha: 'own-ancestor', parents: ['verified-ancestor'] },
-                ],
-            ],
-        });
-
-        expect(result.api.listCommits).toHaveBeenCalledTimes(2);
-        expect(result.branches[0]?.previousState).toBe('failure');
+        expect(result.branches).toEqual([{ name: MASTER, sha: MASTER_SHA }]);
     });
 
     it('runs one of two branches that point at the same commit', async () => {
@@ -412,33 +336,6 @@ describe('plan', () => {
         expect(result.error?.message).toBe(`${FEATURE}: no tests/e2e-nightly`);
     });
 
-    it('marks a branch of the list as a nightly branch', async () => {
-        const result = await plan({}, {
-            branches: { [RELEASE]: RELEASE_SHA },
-            suites: [RELEASE_SHA],
-        });
-
-        expect(result.branches[0]).toMatchObject({ name: RELEASE, isNightlyBranch: true });
-    });
-
-    it('marks a requested branch of the list as a nightly branch', async () => {
-        const result = await plan({ NIGHTLY_REF: MASTER }, {
-            branches: { [MASTER]: MASTER_SHA },
-            suites: [MASTER_SHA],
-        });
-
-        expect(result.branches[0]?.isNightlyBranch).toBe(true);
-    });
-
-    it('does not mark a requested branch outside the list as a nightly branch', async () => {
-        const result = await plan({ NIGHTLY_REF: FEATURE }, {
-            branches: { [FEATURE]: FEATURE_SHA },
-            suites: [FEATURE_SHA],
-        });
-
-        expect(result.branches[0]?.isNightlyBranch).toBe(false);
-    });
-
     it('gives one matrix row and a partial run for one target', async () => {
         const result = await plan({ NIGHTLY_TARGET: 'chrome-mv2' }, {
             branches: { [MASTER]: MASTER_SHA },
@@ -465,15 +362,14 @@ describe('plan', () => {
         expect(result.fullRun).toBe('false');
     });
 
-    it('reads no statuses and no history in a partial run', async () => {
+    it('reads no status in a partial run', async () => {
         const result = await plan({ NIGHTLY_FILTER: '12802' }, {
             branches: { [MASTER]: MASTER_SHA },
             suites: [MASTER_SHA],
         });
 
         expect(result.api.getStatusState).not.toHaveBeenCalled();
-        expect(result.api.listCommits).not.toHaveBeenCalled();
-        expect(result.branches[0]?.previousState).toBeNull();
+        expect(result.branches).toEqual([{ name: MASTER, sha: MASTER_SHA }]);
     });
 
     it('reports no work and an empty matrix when no branch runs', async () => {
@@ -498,7 +394,7 @@ describe('plan', () => {
 });
 
 describe('report', () => {
-    it('sets a green status and stays silent when all targets passed', async () => {
+    it('sets a green status when all targets passed', async () => {
         const result = await report({ results: ALL_PASSED });
 
         expect(result.api.setStatus).toHaveBeenCalledExactlyOnceWith(MASTER_SHA, {
@@ -507,11 +403,10 @@ describe('report', () => {
             description: 'All 3 targets passed',
             targetUrl: RUN_URL,
         });
-        expect(result.notify).toBe('false');
         expect(result.failed).toBe(false);
     });
 
-    it('sets a red status and notifies with the branch and the target when one target failed', async () => {
+    it('sets a red status and fails the run when one target failed', async () => {
         const result = await report({
             results: [
                 targetResult('chrome-mv3'),
@@ -526,68 +421,18 @@ describe('report', () => {
             description: 'Failed: chrome-mv2',
             targetUrl: RUN_URL,
         });
-        expect(result.notify).toBe('true');
-        expect(result.color).toBe('danger');
-        expect(result.message).toBe(
-            `:cross-mark: *browser-extension* nightly E2E failed on \`${MASTER}\` (1111111): chrome-mv2 — <${RUN_URL}|run>`,
-        );
         expect(result.failed).toBe(true);
     });
 
-    it('does not read the commit status for a red branch', async () => {
-        const result = await report({ results: [] });
-
-        expect(result.api.getStatusState).not.toHaveBeenCalled();
-        expect(result.notify).toBe('true');
-    });
-
-    it('notifies about the recovery when a green run follows a red one', async () => {
-        const result = await report({
-            branches: [plannedBranch({ previousState: 'failure' })],
-            results: ALL_PASSED,
-        });
-
-        expect(result.notify).toBe('true');
-        expect(result.color).toBe('good');
-        expect(result.message).toBe(
-            `:white_check_mark: *browser-extension* nightly E2E is green again on \`${MASTER}\` (1111111) — <${RUN_URL}|run>`,
-        );
-    });
-
-    it('notifies about the recovery when the commit itself was red before this attempt', async () => {
-        const result = await report({
-            results: ALL_PASSED,
-            repository: { statuses: { [MASTER_SHA]: 'failure' } },
-        });
-
-        expect(result.notify).toBe('true');
-        expect(result.message).toContain(`green again on \`${MASTER}\``);
-    });
-
-    it('falls back to the planned previous state when the commit status cannot be read', async () => {
-        const result = await report({
-            branches: [plannedBranch({ previousState: 'failure' })],
-            results: ALL_PASSED,
-            getStatusState: async () => {
-                throw new Error(STATUS_ERROR);
-            },
-        });
-
-        expect(result.error).toBeNull();
-        expect(result.message).toContain(`green again on \`${MASTER}\``);
-        expect(result.log).toContain(`::warning::${MASTER}: the current commit status was not read: ${STATUS_ERROR}`);
-        expect(result.api.setStatus).toHaveBeenCalledTimes(1);
-    });
-
-    it('sets no status and stays silent in a partial run', async () => {
+    it('sets no status in a partial run', async () => {
         const result = await report({
             results: [targetResult('chrome-mv2', { exitCode: 1 })],
             env: { FULL_RUN: 'false', NIGHTLY_TARGET: 'chrome-mv2' },
         });
 
         expect(result.api.setStatus).not.toHaveBeenCalled();
-        expect(result.notify).toBe('false');
         expect(result.failed).toBe(true);
+        expect(result.summary).toContain('Partial run: the commit status is left as it is.');
     });
 
     it('expects only the selected target in a partial run', async () => {
@@ -600,9 +445,9 @@ describe('report', () => {
         expect(result.summary).not.toContain('chrome-mv3');
     });
 
-    it('sets the status and stays silent for a branch outside the list', async () => {
+    it('sets the status for a branch outside the nightly list', async () => {
         const result = await report({
-            branches: [plannedBranch({ name: FEATURE, sha: FEATURE_SHA, isNightlyBranch: false })],
+            branches: [plannedBranch({ name: FEATURE, sha: FEATURE_SHA })],
             results: [
                 targetResult('chrome-mv3', { branch: FEATURE, sha: FEATURE_SHA, exitCode: 1 }),
                 targetResult('chrome-mv2', { branch: FEATURE, sha: FEATURE_SHA }),
@@ -614,7 +459,6 @@ describe('report', () => {
             FEATURE_SHA,
             expect.objectContaining({ state: 'failure' }),
         );
-        expect(result.notify).toBe('false');
     });
 
     it('counts a target without a result file as having no result', async () => {
@@ -667,7 +511,7 @@ describe('report', () => {
         expect(result.summary).toContain(`| \`${MASTER}\` | \`1111111\` | chrome-mv3 | ❌ timeout | — |`);
     });
 
-    it('links the TestOPS launch in the message and in the summary', async () => {
+    it('links the TestOPS launch in the summary', async () => {
         const result = await report({
             results: [
                 targetResult('chrome-mv3'),
@@ -682,7 +526,6 @@ describe('report', () => {
             }],
         });
 
-        expect(result.message).toContain(`<${RUN_URL}|run>, <${LAUNCH_URL}|TestOPS chrome-mv2>`);
         expect(result.summary).toContain(`| chrome-mv2 | ❌ tests failed | [launch](${LAUNCH_URL}) |`);
     });
 
@@ -716,45 +559,10 @@ describe('report', () => {
         expect(result.api.setStatus).toHaveBeenCalledWith(RELEASE_SHA, expect.objectContaining({ state: 'success' }));
     });
 
-    it('writes the notification before it sets the statuses', async () => {
-        const result = await report({
-            results: [],
-            setStatus: async () => {
-                throw new Error(STATUS_ERROR);
-            },
-        });
-
-        expect(result.error?.message).toContain('Commit status not set');
-        expect(result.notify).toBe('true');
-    });
-
     it('repeats the summary in the log', async () => {
         const result = await report({ results: ALL_PASSED });
 
         expect(result.log).toContain(result.summary.trim());
-    });
-
-    it('writes one message line for every branch', async () => {
-        const result = await report({
-            branches: [
-                plannedBranch(),
-                plannedBranch({ name: RELEASE, sha: RELEASE_SHA, previousState: 'failure' }),
-            ],
-            results: [
-                targetResult('chrome-mv3', { exitCode: 1 }),
-                targetResult('chrome-mv2'),
-                targetResult('firefox-mv2'),
-                ...TARGETS.map((target) => targetResult(target, { branch: RELEASE, sha: RELEASE_SHA })),
-            ],
-        });
-
-        const lines = result.message!.split('\n');
-
-        expect(lines).toHaveLength(2);
-        expect(lines[0]).toContain(`failed on \`${MASTER}\``);
-        expect(lines[1]).toContain(`green again on \`${RELEASE}\``);
-        expect(result.color).toBe('danger');
-        expect(result.api.setStatus).toHaveBeenCalledTimes(2);
     });
 });
 
@@ -810,15 +618,15 @@ describe('script entry point', () => {
 
 describe('formatOutput', () => {
     it('writes a one-line value as a pair', () => {
-        expect(formatOutput('notify', 'true')).toBe('notify=true\n');
+        expect(formatOutput('full-run', 'true')).toBe('full-run=true\n');
     });
 
     it('writes a multi-line value between delimiter lines', () => {
-        const lines = formatOutput('message', 'first\nsecond').split('\n');
+        const lines = formatOutput('branches', 'first\nsecond').split('\n');
         const delimiter = lines[3];
 
         expect(delimiter).toMatch(/^ghadelimiter_[0-9a-f-]+$/);
-        expect(lines).toEqual([`message<<${delimiter}`, 'first', 'second', delimiter, '']);
+        expect(lines).toEqual([`branches<<${delimiter}`, 'first', 'second', delimiter, '']);
     });
 });
 
@@ -902,26 +710,6 @@ describe('github-api', () => {
         const { api } = createApi(200, [{ context: 'e2e-nightly', state: 'error' }]);
 
         await expect(api.getStatusState(MASTER_SHA, 'e2e-nightly')).resolves.toBe('failure');
-    });
-
-    it('returns commits with the SHAs of their parents', async () => {
-        const { api } = createApi(200, [
-            { sha: MASTER_SHA, parents: [{ sha: PARENT_SHA }, { sha: MERGED_SHA }] },
-        ]);
-
-        await expect(api.listCommits(MASTER_SHA, 100, 1)).resolves.toEqual([
-            { sha: MASTER_SHA, parents: [PARENT_SHA, MERGED_SHA] },
-        ]);
-    });
-
-    it('requests the given page of the history', async () => {
-        const { api, fetchImpl } = createApi(200, []);
-
-        await api.listCommits(MASTER_SHA, 100, 2);
-
-        expect(fetchImpl.mock.calls[0]?.[0]).toBe(
-            `${API_URL}/repos/${REPOSITORY}/commits?sha=${MASTER_SHA}&per_page=100&page=2`,
-        );
     });
 
     it('posts a commit status', async () => {

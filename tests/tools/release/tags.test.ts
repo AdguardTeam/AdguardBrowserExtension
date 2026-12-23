@@ -28,7 +28,11 @@ import {
     vi,
 } from 'vitest';
 
-import { listTags, parseTagList } from '../../../tools/release/tags';
+import {
+    listTags,
+    parseTagList,
+    remoteTagExists,
+} from '../../../tools/release/tags';
 
 vi.mock('node:child_process', async (importOriginal) => {
     const actual = await importOriginal() as Record<string, unknown>;
@@ -95,6 +99,48 @@ describe('listTags', () => {
         } as ReturnType<typeof spawnSync>);
 
         expect(() => listTags('/repo'))
+            .toThrow(/Cannot list tags on origin: fatal: unable to access origin/);
+    });
+});
+
+describe('remoteTagExists', () => {
+    beforeEach(() => {
+        vi.mocked(spawnSync).mockReset();
+    });
+
+    test('reads the origin tags in the repository root and finds the tag', () => {
+        vi.mocked(spawnSync).mockReturnValue({
+            status: 0,
+            stdout: 'abc123\trefs/tags/v5.5.3.5\ndef456\trefs/tags/v5.5.3.4\n',
+            stderr: '',
+        } as ReturnType<typeof spawnSync>);
+
+        expect(remoteTagExists('/repo', 'v5.5.3.4')).toBe(true);
+        expect(spawnSync).toHaveBeenCalledWith(
+            'git',
+            ['ls-remote', '--tags', '--refs', 'origin'],
+            { cwd: '/repo', encoding: 'utf8' },
+        );
+    });
+
+    test('returns false when the tag is absent from origin', () => {
+        vi.mocked(spawnSync).mockReturnValue({
+            status: 0,
+            stdout: 'abc123\trefs/tags/v5.5.3.5\n',
+            stderr: '',
+        } as ReturnType<typeof spawnSync>);
+
+        expect(remoteTagExists('/repo', 'v5.5.3.6')).toBe(false);
+    });
+
+    test('throws when the origin tag list cannot be read', () => {
+        vi.mocked(spawnSync).mockReturnValue({
+            status: 128,
+            stdout: '',
+            stderr: 'fatal: unable to access origin',
+        } as ReturnType<typeof spawnSync>);
+
+        expect(() => remoteTagExists('/repo', 'v5.5.3.5'))
             .toThrow(/Cannot list tags on origin: fatal: unable to access origin/);
     });
 });

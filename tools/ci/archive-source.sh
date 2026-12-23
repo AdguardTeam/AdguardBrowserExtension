@@ -73,8 +73,7 @@ the extension build from source.
 ### Prerequisites
 
 The only prerequisite is [Docker](https://docs.docker.com/get-docker/).
-The Docker image provides Node.js v22; the commands below install pnpm v10.34.10
-in the container before building.
+All build tools (Node.js v22, pnpm v12.26.0) are pre-installed in the Docker image.
 
 ### Building the release version
 
@@ -85,7 +84,7 @@ docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
     adguard/extension-builder:22.23--0.4.1--1 \
-    bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm release firefox-amo"
+    bash -c "pnpm install && pnpm release firefox-amo"
 ```
 
 The build output will be in the `./build/release/firefox-amo` directory.
@@ -102,7 +101,7 @@ docker run --rm \
   -v "$(pwd)":/workspace \
   -w /workspace \
   adguard/extension-builder:22.23--0.4.1--1 \
-  bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm beta firefox-amo"
+  bash -c "pnpm install && pnpm beta firefox-amo"
 ```
 
 The build output will be in the `./build/beta/firefox-amo` directory.
@@ -115,7 +114,7 @@ docker run --rm \
   -v "$(pwd)":/workspace \
   -w /workspace \
   adguard/extension-builder:22.23--0.4.1--1 \
-  bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm beta firefox-standalone"
+  bash -c "pnpm install && pnpm beta firefox-standalone"
 ```
 
 The build output will be in the `./build/beta/firefox-standalone` directory.
@@ -137,8 +136,7 @@ cat > "$APPROVAL_NOTES_FILE" << 'APPROVAL_EOF'
 Build reproduction instructions for Firefox Add-ons Review Team.
 
 Prerequisites: Docker (https://docs.docker.com/get-docker/)
-The Docker image provides Node.js v22; the commands below install pnpm v10.34.10
-in the container before building.
+All build tools (Node.js v22, pnpm v12.26.0) are pre-installed in the Docker image.
 
 To build the RELEASE version:
 
@@ -147,7 +145,7 @@ docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
     adguard/extension-builder:22.23--0.4.1--1 \
-    bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm release firefox-amo"
+    bash -c "pnpm install && pnpm release firefox-amo"
 ```
 
 Output: ./build/release/firefox-amo directory.
@@ -160,7 +158,7 @@ docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
     adguard/extension-builder:22.23--0.4.1--1 \
-    bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm beta firefox-amo"
+    bash -c "pnpm install && pnpm beta firefox-amo"
 ```
 
 Output: ./build/beta/firefox-amo directory.
@@ -173,7 +171,7 @@ docker run --rm \
     -v "$(pwd)":/workspace \
     -w /workspace \
     adguard/extension-builder:22.23--0.4.1--1 \
-    bash -c "npm install -g pnpm@10.34.10 && pnpm install && pnpm beta firefox-standalone"
+    bash -c "pnpm install && pnpm beta firefox-standalone"
 ```
 
 Output: ./build/beta/firefox-standalone directory.

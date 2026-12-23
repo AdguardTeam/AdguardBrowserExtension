@@ -29,15 +29,19 @@ import {
 } from 'vitest';
 
 import {
-    updateDnrRulesets,
-    base64Sha512,
-    normalizeUrlDependency,
+    isNewerStableVersion,
+    isPinExemptFromUpdate,
     resolveLatestStableVersion,
     resolveStableDistTagVersion,
     resolveTargetLine,
     resolveTargetVersion,
-    rewriteDnrRulesetsTarballUrls,
     wouldDowngrade,
+} from '../../../tools/resources/dnr-rulesets-version';
+import {
+    updateDnrRulesets,
+    base64Sha512,
+    normalizeUrlDependency,
+    rewriteDnrRulesetsTarballUrls,
 } from '../../../tools/resources/update-dnr-rulesets';
 
 vi.mock('node:fs', async (importOriginal) => {
@@ -215,6 +219,37 @@ describe('wouldDowngrade', () => {
     });
 });
 
+describe('isNewerStableVersion', () => {
+    it('detects a candidate newer than the current version', () => {
+        expect(isNewerStableVersion('6.0.20261008010951', '~6.0.20261007011026', '6.0')).toBe(true);
+        expect(isNewerStableVersion('6.0.20261008010951', '6.0.20261007011026', '6.0')).toBe(true);
+    });
+
+    it('rejects equal or older candidates', () => {
+        expect(isNewerStableVersion('6.0.20261007011026', '6.0.20261007011026', '6.0')).toBe(false);
+        expect(isNewerStableVersion('6.0.20261007011026', '6.0.20261008010951', '6.0')).toBe(false);
+    });
+
+    it('returns false when either version carries no timestamp component', () => {
+        expect(isNewerStableVersion('6.0.20261008010951', '~6.0', '6.0')).toBe(false);
+        expect(isNewerStableVersion('6.0.20261008010951', '7.0.20261007011026', '6.0')).toBe(false);
+    });
+});
+
+describe('isPinExemptFromUpdate', () => {
+    it('exempts prerelease pins on every registry', () => {
+        expect(isPinExemptFromUpdate('6.0.0-beta.0', NPM_REGISTRY)).toBe(true);
+        expect(isPinExemptFromUpdate('6.0.0-beta.0', AK_REGISTRY)).toBe(true);
+    });
+
+    it('exempts an exact pin on the public npm registry only', () => {
+        expect(isPinExemptFromUpdate('6.0.20261007011026', NPM_REGISTRY)).toBe(true);
+        expect(isPinExemptFromUpdate('6.0.20261007011026', AK_REGISTRY)).toBe(false);
+        expect(isPinExemptFromUpdate('~6.0.20261007011026', NPM_REGISTRY)).toBe(false);
+        expect(isPinExemptFromUpdate('^6.0.20261007011026', AK_REGISTRY)).toBe(false);
+    });
+});
+
 describe('normalizeUrlDependency', () => {
     it('converts the tarball URL dependency back to the pinned-version form', () => {
         const packageJson = `{
@@ -313,6 +348,7 @@ describe('updateDnrRulesets', () => {
 
     it('keeps an exact pin untouched on the public npm registry', async () => {
         vi.stubEnv('DNR_RULESETS_REGISTRY', '');
+        vi.stubEnv('ARTIFACT_KEEPER_URL', '');
         const read = vi.mocked(fs.readFileSync).mockReturnValueOnce(JSON.stringify({
             devDependencies: { '@adguard/dnr-rulesets': '6.0.0' },
         }));
@@ -329,6 +365,7 @@ describe('updateDnrRulesets', () => {
 
     it('installs the derived line for a range pin on the public npm registry', async () => {
         vi.stubEnv('DNR_RULESETS_REGISTRY', '');
+        vi.stubEnv('ARTIFACT_KEEPER_URL', '');
         const read = vi.mocked(fs.readFileSync).mockReturnValueOnce(JSON.stringify({
             devDependencies: { '@adguard/dnr-rulesets': `~${VERSION}` },
         }));
@@ -364,6 +401,7 @@ describe('updateDnrRulesets', () => {
 
     it('keeps a range pin when the line is not on the public npm registry', async () => {
         vi.stubEnv('DNR_RULESETS_REGISTRY', '');
+        vi.stubEnv('ARTIFACT_KEEPER_URL', '');
         const read = vi.mocked(fs.readFileSync).mockReturnValueOnce(JSON.stringify({
             devDependencies: { '@adguard/dnr-rulesets': `~${VERSION}` },
         }));
@@ -385,6 +423,7 @@ describe('updateDnrRulesets', () => {
 
     it('keeps a range pin when the public registry metadata cannot be read', async () => {
         vi.stubEnv('DNR_RULESETS_REGISTRY', '');
+        vi.stubEnv('ARTIFACT_KEEPER_URL', '');
         const read = vi.mocked(fs.readFileSync).mockReturnValueOnce(JSON.stringify({
             devDependencies: { '@adguard/dnr-rulesets': `~${VERSION}` },
         }));
@@ -405,6 +444,7 @@ describe('updateDnrRulesets', () => {
 
     it('keeps a range pin when the public registry only has an older version', async () => {
         vi.stubEnv('DNR_RULESETS_REGISTRY', '');
+        vi.stubEnv('ARTIFACT_KEEPER_URL', '');
         const read = vi.mocked(fs.readFileSync).mockReturnValueOnce(JSON.stringify({
             devDependencies: { '@adguard/dnr-rulesets': '~6.0.20261008010951' },
         }));

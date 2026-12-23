@@ -467,7 +467,10 @@ const getJobIf = (workflow: string, jobId: string): string | undefined => {
 const CHANNEL_CONDITION_RE = /^needs\.resolve-version\.outputs\.channel == '(beta|release)'$/;
 
 /**
- * Release channels a static deploy job can run on.
+ * Release channels a job can run on.
+ *
+ * A store publish job adds a pending store clause to the channel condition;
+ * the leading channel check still selects the channel.
  *
  * @param workflow Workflow YAML source.
  * @param jobId Job id to look up.
@@ -476,7 +479,15 @@ const CHANNEL_CONDITION_RE = /^needs\.resolve-version\.outputs\.channel == '(bet
  */
 const getJobChannels = (workflow: string, jobId: string): string[] => {
     const condition = getJobIf(workflow, jobId);
-    const channel = condition === undefined ? undefined : CHANNEL_CONDITION_RE.exec(condition)?.[1];
+    if (condition === undefined) {
+        return ['beta', 'release'];
+    }
+
+    const storeGate = new RegExp(
+        '^needs\\.resolve-version\\.outputs\\.channel == \'(beta|release)\''
+        + ' && fromJSON\\(needs\\.resolve-version\\.outputs\\.pending\\)\\.(?:cws|amo|edge)$',
+    ).exec(condition);
+    const channel = CHANNEL_CONDITION_RE.exec(condition)?.[1] ?? storeGate?.[1];
 
     return channel === undefined ? ['beta', 'release'] : [channel];
 };
@@ -649,16 +660,6 @@ describe('Chrome Web Store deploy guards', () => {
         expect(() => getWithInput(workflow, 'publish-cws-mv3-beta', 'rollout-percentage')).toThrow();
     });
 
-    it('notify-success reports the resolved rollout', () => {
-        const workflow = getWorkflow('publish-release.yml');
-        const message = getJobBlock(workflow, 'notify-success').find((line) => line.includes('message:'));
-
-        expect(message).toBeDefined();
-        expect(message).toContain('CWS beta waits for a manual publish');
-        expect(message).toContain('CWS release waits for a manual publish at {0}%');
-        expect(message).toMatch(/outputs\.cws-rollout-percentage/);
-    });
-
     it('publish-release.yml tags after the main build and before deploy jobs', () => {
         const workflow = getWorkflow('publish-release.yml');
 
@@ -682,31 +683,6 @@ describe('Chrome Web Store deploy guards', () => {
         ];
         for (const jobId of deployJobIds) {
             expect(parseJobNeeds(workflow, jobId), `${jobId} needs tag`).toContain('tag');
-        }
-    });
-
-    it('publish-release.yml notify jobs depend on every other job', () => {
-        const workflow = getWorkflow('publish-release.yml');
-        const otherJobIds = parseJobIds(workflow)
-            .filter((jobId) => !jobId.startsWith('notify-'))
-            .sort();
-
-        for (const notifyJobId of ['notify-success', 'notify-failure']) {
-            expect(parseJobNeeds(workflow, notifyJobId).sort(), `${notifyJobId} needs`).toEqual(otherJobIds);
-        }
-    });
-
-    it('publish-release.yml failure message reports every needed job', () => {
-        const workflow = getWorkflow('publish-release.yml');
-        const failureMessage = getJobBlock(workflow, 'notify-failure')
-            .find((line) => line.trimStart().startsWith('message:'));
-
-        expect(failureMessage).toBeDefined();
-
-        // `resolve-version` is reported through its tag and must succeed before
-        // the failure notification can run, so any reference to it counts.
-        for (const jobId of parseJobNeeds(workflow, 'notify-failure')) {
-            expect(failureMessage).toContain(`needs.${jobId}.`);
         }
     });
 });

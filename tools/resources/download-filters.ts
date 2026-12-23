@@ -38,7 +38,6 @@ import {
     METADATA_I18N_DOWNLOAD_URL_FORMAT,
     FILTER_DOWNLOAD_URL_FORMAT,
     OPTIMIZED_FILTER_DOWNLOAD_URL_FORMAT,
-    AssetsFiltersBrowser,
     type Mv3AssetsFiltersBrowser,
     MV3_ASSETS_FILTERS_BROWSERS,
 } from '../constants';
@@ -49,7 +48,9 @@ import {
 } from '../../constants';
 import { calculateChecksum } from '../utils/checksum';
 
+import type { AssetsFiltersBrowser } from './browser-enums';
 import { getDnrRulesetsBrowser } from './mv3';
+import { MV2_BROWSERS } from './mv2-browsers';
 
 // Re-export for backward compatibility
 export { calculateChecksum };
@@ -263,16 +264,6 @@ export const downloadAndPrepareMv3Filters = async (
         },
     );
 };
-
-/**
- * MV2 browsers that need filter downloads.
- */
-const MV2_BROWSERS: AssetsFiltersBrowser[] = [
-    AssetsFiltersBrowser.Chromium,
-    AssetsFiltersBrowser.Edge,
-    AssetsFiltersBrowser.Firefox,
-    AssetsFiltersBrowser.Opera,
-];
 
 /**
  * Collects download tasks for all MV2 browsers into a single flat array.

@@ -65,7 +65,7 @@
 Ensure that the following software is installed on your computer:
 
 - [Node.js][nodejs]: v22 (you can install multiple versions using [nvm][nvm])
-- [pnpm][pnpm]: v10.34.10
+- [pnpm][pnpm]: v12.26.0
 - [Git][git]
 - [Docker][docker] (optional, for CI-like builds and Firefox reviewer builds)
 
@@ -472,8 +472,8 @@ gh workflow run e2e-nightly.yml -f ref=my-branch -f target=chrome-mv3 -f test_fi
 | `test_filter` | Vitest test name filter, e.g. `9319`; empty runs all tests |
 | `publish_allure` | Upload the results to TestOPS; off by default, a scheduled run always uploads |
 
-A run with one target or with a test filter sets no commit status and sends no
-notification.
+A partial run — one target or a test filter — sets no commit status and
+sends no notification.
 
 Every target job keeps the artifact `e2e-nightly-<branch>-<target>` for 7
 days; a `/` in the branch name is replaced with `-`. It holds:
@@ -496,13 +496,20 @@ The workflow reads these variables:
 | `ALLURE_ENDPOINT` | TestOPS address |
 | `ALLURE_PROJECT_ID` | TestOPS project |
 | `ALLURE_OWNER` | Owner the tests put into their Allure results |
-| `E2E_NIGHTLY_NOTIFY` | `true` turns the Slack notifications on |
 
 A failed upload to TestOPS shows a warning and does not make the run red.
 
-With `E2E_NIGHTLY_NOTIFY` set to `true`, a full run of a branch from
-`NIGHTLY_BRANCHES` posts to `#adguard-extension-vcs` when the branch is red,
-and once more when the branch is green again.
+The `notify` job reports failures and recoveries to
+`#adguard-extension-vcs` through the shared `alert` composite action. A failed
+full run posts one alert that lists the failed jobs; a repeated failed run
+replies in the alert thread without a mention. The first green full run after
+a failure posts `recovered` in that thread. A scheduled run mentions the
+`@extensions-duty` Slack group; a manual run mentions the user who started the
+run.
+
+Partial runs (one target or a test filter), runs with no branch to check and
+cancelled runs send no notification. A failed `plan` step still posts a
+failure alert.
 
 #### Writing nightly tests
 
@@ -721,8 +728,13 @@ to the internal Artifact Keeper npm registry on every push to the PR
    From then on, every CI job on that branch (lint, unit tests, integration
    tests, e2e, dev builds) pins the highest published bridge run for that
    tsurlfilter PR (all six packages must be present for the selected run) via
-   workspace-local `pnpm.overrides` before building. Nothing extra is
-   committed — the overrides are applied inside the CI workspace only.
+   workspace-local `overrides` in `pnpm-workspace.yaml` before building.
+   Nothing extra is committed — the overrides are applied inside the CI
+   workspace only. Pin mode also writes a temporary
+   `blockExoticSubdeps: false` setting with the
+   `# Added by use-dev-builds.ts: dev overrides use tarball URLs.` marker
+   comment so pnpm 12 allows tarball URL overrides; `--remove` deletes both,
+   while a pre-existing `blockExoticSubdeps: false` is preserved.
 
 1. QA artifacts: run **Actions → tsurlfilter dev builds → Run workflow**
    (optionally passing a different PR number or an exact run number) and
@@ -758,8 +770,10 @@ to the internal Artifact Keeper npm registry on every push to the PR
 > CI exactly, you can instead pin the AK dev builds in your working copy
 > with the same tool the CI action runs:
 > `pnpm tsx tools/ci/use-dev-builds.ts --pr <N> --run <run-number> --extension . --with-dnr-converter --with-css-tokenizer --with-agtree --with-tsurlfilter --with-dnr-rulesets --with-tswebextension`
-> (undo with `--remove --with-…`). Do not commit the resulting `package.json`
-> / `pnpm-lock.yaml` changes.
+> (undo with `--remove --extension .`; it removes the dev pins, the temporary
+> `blockExoticSubdeps: false` setting and its marker comment, then refreshes
+> the lockfile). Do not commit the resulting `pnpm-workspace.yaml` /
+> `pnpm-lock.yaml` changes.
 
 #### Running CI tests locally
 
@@ -810,7 +824,7 @@ The `pnpm resources` command performs the following steps:
 2. **Copies MV3 resources**: Loads the Chrome, Opera and Edge resource sets from the installed `@adguard/dnr-rulesets` package; this command does not update the package.
 3. **Updates local script rules**: Refreshes testcase rules, extracts Firefox script rules and prepares bundled local script resources for every MV3 target.
 4. **Extracts unsafe MV3 rules**: Moves unsafe rules into ruleset metadata, leaving room in the session-rule quota.
-5. **Finds dangerous rules** (optional): Uses TokenGuard when `TOKENGUARD_API_KEY` is provided.
+5. **Finds dangerous rules** (optional): Uses TokenGuard when `TOKENGUARD_API_KEY` is provided to check script rules and `$replace` rules.
 
 The MV3-only command (`pnpm resources:mv3`) performs these steps:
 
@@ -821,24 +835,41 @@ The MV3-only command (`pnpm resources:mv3`) performs these steps:
    retained so preparing resources cannot downgrade it, and an exact stable pin
    is left untouched on the public registry; a range pin is refreshed from npm
    only when that line is actually published there (the 7.0 line is Artifact
-   Keeper-only). CI passes the internal Artifact
-   Keeper npm registry (the `DNR_RULESETS_REGISTRY` env var) to avoid npm rate
-   limiting on shared CI egress IPs; there the updater prefers the line's
-   `stable-<line>` dist-tag and falls back to the newest `<line>.<timestamp>`
-   version. A registry pointer that resolves older than the pin (for example a
-   lagging `stable-<line>` tag) keeps the pin and warns instead of rolling the
-   rulesets back. When the variable is not set, the public npm registry is used (set
-   the variable locally only while on the VPN). The Artifact Keeper
-   `npm-internal` repository only mirrors `@adguard`-scoped packages, so only
-   the dnr-rulesets tarball is actually fetched from it — the rest of the
-   dependency tree still resolves from npm. The tarball URL recorded in
-   `pnpm-lock.yaml` is rewritten back to `registry.npmjs.org` once the fresh
-   version is confirmed published there, so installs keep working where Artifact
-   Keeper is unreachable (e.g. the public mirror).
+   Keeper-only). `auto-build.yml` still sets `DNR_RULESETS_REGISTRY` explicitly
+   (`${ARTIFACT_KEEPER_URL}/npm/npm-internal`, also passed to the Docker build
+   as `--build-arg`). Both release workflows require a non-empty
+   `ARTIFACT_KEEPER_URL` and fail fast otherwise; they run the freshness guard
+   (`prepare-release.yml`, `publish-release.yml`) and may run the updater
+   (`prepare-release.yml` `update-resources`) against Artifact Keeper. For
+   local/CLI runs, `check-resources-freshness` and `update-dnr-rulesets` use
+   the `${ARTIFACT_KEEPER_URL}/npm/npm-internal` fallback when
+   `ARTIFACT_KEEPER_URL` is in the environment; an explicit
+   `DNR_RULESETS_REGISTRY` still overrides it. Without either variable, the
+   public npm registry is used (export `ARTIFACT_KEEPER_URL` locally only while
+   on the VPN). Artifact Keeper avoids npm rate limiting on shared CI egress
+   IPs; there the updater prefers the line's `stable-<line>` dist-tag and falls
+   back to the newest `<line>.<timestamp>` version. A registry pointer that
+   resolves older than the pin (for example a lagging `stable-<line>` tag)
+   keeps the pin and warns instead of rolling the rulesets back. The Artifact
+   Keeper `npm-internal` repository hosts the
+   `@adguard/dnr-rulesets` tarball, so only that package is fetched from it —
+   the rest of the dependency tree resolves from npm. The workspace declares the
+   Artifact Keeper registry URL in `pnpm-workspace.yaml` so pnpm 12 can verify
+   and fetch locked tarballs hosted there. Its `prefix: ak` only adds an
+   explicit alias for `ak:` specifiers and does not route the `@adguard` scope,
+   so ordinary range resolution of `@adguard/dnr-rulesets` and every other
+   package stays on npm. When resolving from AK (for example in CI or for the
+   Artifact-Keeper-only 7.0 line), the resources updater and the committed
+   lockfile use AK tarball URLs; the tarball URL recorded in `pnpm-lock.yaml`
+   is rewritten back to `registry.npmjs.org` once the fresh version is
+   confirmed published there, so installs keep working where Artifact Keeper is
+   unreachable (e.g. the public mirror). A frozen install whose lockfile still
+   records an AK tarball URL needs work-network access until that rewrite
+   happens.
 2. **Copies MV3 resources**: Loads the prebuilt filters, metadata and declarative rulesets for Chrome, Opera and Edge from the updated package.
 3. **Updates local test script rules**: Fetches script rules from test cases.
 4. **Updates local resources for MV3**: Prepares bundled local script resources for all three MV3 targets.
-5. **Finds dangerous rules** (optional): If `TOKENGUARD_API_KEY` environment variable is provided, uses the TokenGuard API to analyze and identify potentially dangerous rules in the filters
+5. **Finds dangerous rules** (optional): If `TOKENGUARD_API_KEY` is provided, uses the TokenGuard API to analyze potentially dangerous script rules and `$replace` rules in the filters
 6. **Extracts unsafe rules**: Moves unsafe rules into ruleset metadata using the same session-rule budget as `pnpm resources`.
 
 With `--local-resources=<browsers>` (e.g. `--local-resources=edge-mv3`), the
@@ -897,10 +928,9 @@ pnpm crx keygen ./private/AdguardBrowserExtension
         /bin/bash
     ```
 
-1. Inside the docker container, install the repository's pinned pnpm and the dependencies:
+1. Inside the docker container, install the dependencies:
 
     ```shell
-    npm install -g pnpm@10.34.10
     pnpm install
     ```
 
@@ -1625,9 +1655,9 @@ Optional environment variables are configured via a `.env` file (copy from `.env
 
 | Variable | Description |
 | -------- | ----------- |
-| `TOKENGUARD_API_KEY` | TokenGuard API key for detecting dangerous script rules during `pnpm resources` |
+| `TOKENGUARD_API_KEY` | TokenGuard API key for detecting dangerous script rules and `$replace` rules during `pnpm resources` |
 | `TOKENGUARD_BASE_URL` | Optional TokenGuard endpoint override (default `https://tokenguard.int.agrd.dev/api/v1/`) |
-| `TOKENGUARD_MODEL` | Optional TokenGuard model override (default `deepseek-v4-flash`) |
+| `TOKENGUARD_MODEL` | Optional TokenGuard model override (default `deepseek-flash`) |
 | `ANALYZE` | Set to `true` to generate bundle analysis reports during builds |
 
 ## Troubleshooting

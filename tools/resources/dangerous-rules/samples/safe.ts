@@ -487,3 +487,25 @@ export const safeRules: RuleSample[] = [
         reason: 'restores embedded content (iframes and other elements) that was blocked by the rodoguard cookie consent system. It recreates elements with their original src from data-src attributes within the same page context. While it does set src attributes that could point to external resources, this is the intended functionality to unblock legitimate embedded content (like videos or social media embeds) that users want to see after accepting cookies. The script only operates on elements specifically marked as blocked by rodoguard (data-blocked-by-rodoguard="true"), making it a targeted fix for a specific cookie consent implementation rather than arbitrary external resource loading.',
     },
 ];
+
+/**
+ * List of safe $replace rules used for creating prompt to open ai api.
+ */
+export const safeReplaceRules: RuleSample[] = [
+    {
+        rule: '||example.org^$replace=/foo/bar/',
+        reason: 'is host-anchored, so it only modifies responses from example.org',
+    },
+    {
+        rule: 'example.org$replace=/foo/bar/,domain=example.com',
+        reason: 'is limited to example.com by the domain modifier',
+    },
+    {
+        rule: 'example.org$replace=/foo/bar/',
+        reason: 'does not touch HTML markup characters and does not remove quotes or angle brackets',
+    },
+    {
+        rule: '/^https:\\/\\/[0-9a-z.]+\\/wp-content\\/litespeed\\/js\\/[0-9a-f]{32}\\.js\\?ver=/$script,~third-party,match-case,replace=/function _0x[a-z0-9]{3}536\\(\\)\\{[\\s\\S]*?\\}/function _0x242536(){};/',
+        reason: 'rewrites only an obfuscated function in a WordPress LiteSpeed cache script at a fixed path without removing or rewriting HTML markup characters',
+    },
+];
