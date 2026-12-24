@@ -37,6 +37,10 @@ import { mockLocalStorage } from '../../../helpers';
 import { FiltersStoragesAdapter } from '../../../../Extension/src/background/storages/filters-adapter';
 import { logger } from '../../../../Extension/src/common/logger';
 import {
+    FILTER_CONTENT_STORAGE_KEY,
+    FILTER_STORAGE_KEY_COMBINER,
+} from '../../../../Extension/src/background/storages/constants';
+import {
     FiltersStorage as BrowserExtensionFiltersStorage,
     RawFiltersStorage,
     hybridStorage,
@@ -74,6 +78,26 @@ describe.skipIf(__IS_MV3__)('FiltersStoragesAdapter (MV2)', () => {
 
         expect(filterFromStorage?.getContent()).toEqual(filter.getContent());
         expect(filterFromStorage?.getConversionData()).toEqual(filter.getConversionData());
+    });
+
+    it.each([
+        { title: 'null', value: null },
+        { title: 'a non-string value', value: { not: 'a string' } },
+    ])('treats stored content that is $title as missing', async ({ value }) => {
+        const loggerErrorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+
+        await FiltersStoragesAdapter.set(1, filter);
+
+        // Simulates a value that the browser failed to read back correctly.
+        const contentKey = `${FILTER_CONTENT_STORAGE_KEY}${FILTER_STORAGE_KEY_COMBINER}1`;
+        await hybridStorage.set(contentKey, value);
+
+        await expect(FiltersStoragesAdapter.getFilterContent(1)).resolves.toBeUndefined();
+        // Must not return a filter list built from unusable content.
+        await expect(FiltersStoragesAdapter.get(1)).resolves.toBeUndefined();
+        expect(loggerErrorSpy).toHaveBeenCalled();
+
+        loggerErrorSpy.mockRestore();
     });
 
     it('has', async () => {

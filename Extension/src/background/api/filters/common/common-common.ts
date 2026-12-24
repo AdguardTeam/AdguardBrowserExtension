@@ -125,14 +125,6 @@ export class CommonFilterApiCommon {
             rawFilter: oldRawFilter,
         });
 
-        const currentFilterState = filterStateStorage.get(filterUpdateOptions.filterId);
-        filterStateStorage.set(filterUpdateOptions.filterId, {
-            installed: true,
-            loaded: true,
-            enabled: !!currentFilterState?.enabled,
-            disabledAsUnused: !!currentFilterState?.disabledAsUnused,
-        });
-
         const parsedMetadata = FilterParser.parseFilterDataFromHeader(filter);
         let filterMetadata = CommonFilterApiCommon.getFilterMetadata(filterUpdateOptions.filterId);
         if (!(parsedMetadata && filterMetadata)) {
@@ -157,6 +149,26 @@ export class CommonFilterApiCommon {
         if (deprecated) {
             throw new Error(`Filter with id ${filterId} is deprecated and shall not be used`);
         }
+
+        // Note: we should join array of rules here, because they contain
+        // preprocessed directives, e.g. including another filter via `!#include`
+        // directive.
+        // The adapter is responsible for skipping static filters in MV3, so
+        // callers do not need to branch on the filter type.
+        await FiltersStoragesAdapter.set(filterUpdateOptions.filterId, filter.join(NEWLINE_CHAR_UNIX));
+        await FiltersStoragesAdapter.setRaw(filterUpdateOptions.filterId, rawFilter);
+
+        // The content is written before the metadata on purpose: if writing
+        // the content fails or the browser dies in the middle of it, the filter
+        // must not be left marked as loaded and up to date with no content
+        // behind it. In that case it stays as it was, and will be loaded again.
+        const currentFilterState = filterStateStorage.get(filterUpdateOptions.filterId);
+        filterStateStorage.set(filterUpdateOptions.filterId, {
+            installed: true,
+            loaded: true,
+            enabled: !!currentFilterState?.enabled,
+            disabledAsUnused: !!currentFilterState?.disabledAsUnused,
+        });
 
         const filterVersion = filterVersionStorage.get(filterUpdateOptions.filterId);
 
@@ -185,14 +197,6 @@ export class CommonFilterApiCommon {
             // and we should set shouldWaitFullUpdate flag to true for the filter so it will be checked later
             shouldWaitFullUpdate: isPatchUpdateFailed,
         });
-
-        // Note: we should join array of rules here, because they contain
-        // preprocessed directives, e.g. including another filter via `!#include`
-        // directive.
-        // The adapter is responsible for skipping static filters in MV3, so
-        // callers do not need to branch on the filter type.
-        await FiltersStoragesAdapter.set(filterUpdateOptions.filterId, filter.join(NEWLINE_CHAR_UNIX));
-        await FiltersStoragesAdapter.setRaw(filterUpdateOptions.filterId, rawFilter);
 
         return filterMetadata;
     }

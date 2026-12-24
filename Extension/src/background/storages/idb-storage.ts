@@ -104,26 +104,46 @@ export class IDBStorage<Data = unknown> implements ExtendedStorageInterface<stri
             return this.db;
         }
 
-        if (this.dbGetterPromise) {
-            return this.dbGetterPromise;
+        const dbGetterPromise = this.dbGetterPromise ?? this.openDatabase();
+        this.dbGetterPromise = dbGetterPromise;
+
+        try {
+            return await dbGetterPromise;
+        } finally {
+            // Do not keep a settled promise, otherwise a single failed attempt
+            // to open the database would make every later call fail as well.
+            if (this.dbGetterPromise === dbGetterPromise) {
+                this.dbGetterPromise = null;
+            }
         }
+    }
 
-        this.dbGetterPromise = (async (): Promise<IDBPDatabase> => {
-            this.db = await openDB(this.name, this.version, {
-                upgrade: (db) => {
-                    // Make sure the store exists
-                    if (!db.objectStoreNames.contains(this.store)) {
-                        db.createObjectStore(this.store);
-                    }
-                },
-            });
+    /**
+     * Opens the database and remembers the connection.
+     *
+     * @returns The opened database instance.
+     */
+    private async openDatabase(): Promise<IDBPDatabase> {
+        const db = await openDB(this.name, this.version, {
+            upgrade: (upgradeDb) => {
+                // Make sure the store exists
+                if (!upgradeDb.objectStoreNames.contains(this.store)) {
+                    upgradeDb.createObjectStore(this.store);
+                }
+            },
+            // Called when the browser closes the connection abnormally, e.g.
+            // when the backing store hits an I/O error. Forget the connection
+            // so that the next operation opens a new one instead of failing
+            // on the closed handle.
+            terminated: () => {
+                logger.warn('[ext.IDBStorage.openDatabase]: connection was terminated by the browser, it will be reopened on the next operation');
+                this.db = null;
+            },
+        });
 
-            this.dbGetterPromise = null;
+        this.db = db;
 
-            return this.db;
-        })();
-
-        return this.dbGetterPromise;
+        return db;
     }
 
     /**

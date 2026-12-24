@@ -37,6 +37,8 @@ describe('IDBStorage', () => {
     });
 
     afterEach(async () => {
+        // Restore the spies first, so that clearing goes through the real database.
+        vi.restoreAllMocks();
         await storage.clear();
         vi.clearAllMocks();
     });
@@ -103,6 +105,49 @@ describe('IDBStorage', () => {
         await storage.clear();
         const entries = await storage.entries();
         expect(entries).toEqual({});
+    });
+
+    test('opens the database again after a failed attempt', async () => {
+        const freshStorage = new IDBStorage();
+
+        vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => {
+            throw new Error('open failed');
+        });
+
+        // The failure must not be cached, otherwise every later call fails too.
+        await expect(freshStorage.get('key1')).rejects.toThrow('open failed');
+
+        await freshStorage.set('key1', 'value1');
+        await expect(freshStorage.get('key1')).resolves.toBe('value1');
+    });
+
+    test('opens the database again after the browser terminated the connection', async () => {
+        const freshStorage = new IDBStorage();
+
+        // The browser notifies about an abnormal close with the `close` event,
+        // so collect the listeners registered for it.
+        const closeListeners: Array<() => void> = [];
+        const originalAddEventListener = IDBDatabase.prototype.addEventListener;
+        vi.spyOn(IDBDatabase.prototype, 'addEventListener').mockImplementation(function (
+            this: IDBDatabase,
+            ...args: Parameters<typeof originalAddEventListener>
+        ) {
+            if (args[0] === 'close') {
+                closeListeners.push(args[1] as () => void);
+            }
+
+            return originalAddEventListener.apply(this, args);
+        });
+        const openSpy = vi.spyOn(indexedDB, 'open');
+
+        await freshStorage.set('key1', 'value1');
+        expect(openSpy).toHaveBeenCalledTimes(1);
+        expect(closeListeners).toHaveLength(1);
+
+        closeListeners[0]?.();
+
+        await expect(freshStorage.get('key1')).resolves.toBe('value1');
+        expect(openSpy).toHaveBeenCalledTimes(2);
     });
 
     // TODO: Add tests to check error handling in setMultiple and removeMultiple
