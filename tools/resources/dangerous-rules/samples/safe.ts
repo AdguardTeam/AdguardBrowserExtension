@@ -27,6 +27,26 @@ import { type RuleSample } from './samples-types';
  */
 export const safeRules: RuleSample[] = [
     {
+        rule: '!function(){if(decodeURIComponent(location.href).startsWith("https://www.wp.pl/?s=https://"))try{var a=(new URL(window.location.href)).searchParams.get("s");/^https?:\\/\\//i.test(a)&&location.replace(a)}catch(b){}}();',
+        reason: 'redirects to a URL taken from the page URL only after verifying that the destination URL starts with http:// or https://',
+    },
+    {
+        rule: 'location.assign(location.href.replace("?sort=asc","?sort=desc"));',
+        reason: 'replaces only the query string of the page URL; the replaced text and the replacement start with "?", so the match cannot occur in the scheme or the hostname and the origin cannot change',
+    },
+    {
+        rule: '(()=>{document.addEventListener("DOMContentLoaded",(()=>{const t=document.querySelector(\'astro-island[uid][props*="https://file-upload.org/file-redirect.html?url=https"]\'),e=t?.getAttribute("props")?.match(/https:\\/\\/file-upload\\.org\\/file-redirect\\.html\\?url=[^"]+/)?.[0];e&&location.assign(e)}));})();',
+        reason: 'takes the destination from a page attribute, which is out of the redirect criterion; the pattern also requires the literal prefix https://file-upload.org/, so the scheme and the host of the destination are fixed by the rule',
+    },
+    {
+        rule: '(()=>{window.addEventListener("click",(function(t){const e=t?.target?.closest?.(".BottomRecirc a[href].Post-item");e&&(t.preventDefault(),location.assign(e.href))}),!0);})();',
+        reason: 'assigns the href of the clicked link, which is read from a DOM element, so the destination is out of the redirect criterion and the rule does not build a destination from the page URL',
+    },
+    {
+        rule: '(()=>{const base="https://ads.example.net/",names=["a1","b2"];for(const n of names){const e=document.createElement("script");e.type="text/plain";e.setAttribute("data-spots",n);e.src=base+n+".js";document.body.appendChild(e)}if(performance.getEntriesByType){const g=performance.getEntriesByType.bind(performance);performance.getEntriesByType=function(t){const r=g(t);if(t==="resource")for(const e of document.querySelectorAll("script[data-spots]"))r.push({name:e.src});return r}}})()',
+        reason: 'creates script elements with an external absolute src and type="text/plain", appends them to the page and adds fake performance resource entries for those URLs; the script elements are inert data blocks, the browser does not fetch or execute them, and the rule loads nothing',
+    },
+    {
         rule: 'AG_onLoad(function(){var a=document.body,b=document.createElement("div");a&&(a.appendChild(b),b.setAttribute("id","aswift_1"))});',
         reason: 'just modifies attributes, and does not downloads remote resources',
     },

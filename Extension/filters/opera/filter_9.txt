@@ -1,9 +1,9 @@
-! Checksum: 51wRshPTNF9+rCNfowXwTQ
-! Diff-Path: ../patches/9/9-s-1797923497-3600.patch
+! Checksum: WyV3J9Y3Fg3JiLoG98fi3A
+! Diff-Path: ../patches/9/9-s-1798117922-3600.patch
 ! Title: AdGuard Spanish/Portuguese filter
 ! Description: Filter list that specifically removes ads on websites in Spanish, Portuguese, and Brazilian Portuguese languages.
-! Version: 2.0.36.82
-! TimeUpdated: 2026-12-22T07:10:46+00:00
+! Version: 2.0.36.93
+! TimeUpdated: 2026-12-24T13:10:58+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -201,6 +201,13 @@
 !
 !
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/250215
+darkmahou.cc#%#//scriptlet('set-constant', 'dmSupportConfig', 'undefined')
+darkmahou.cc#@#.ad-slot
+! https://github.com/AdguardTeam/AdguardFilters/issues/250416
+burbuja.info#%#//scriptlet('abort-current-inline-script', 'document.querySelectorAll', '.join')
+! https://github.com/AdguardTeam/AdguardFilters/issues/250389
+enlacito.com#%#//scriptlet('prevent-innerHTML', 'body', 'window.fxres()')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/250048
 formadeganhardinheiro.net,baixafilmestorrent10.com#%#//scriptlet('prevent-fetch', 'mode:no-cors')
 ! https://github.com/AdguardTeam/AdguardFilters/issues/249501
@@ -255,7 +262,7 @@ remedioscase.xyz#%#//scriptlet('prevent-fetch', 'adsbygoogle')
 pastes.app###support-notice-modal
 ! https://github.com/uBlockOrigin/uAssets/issues/34454
 3xyaoi.com#%#//scriptlet('abort-current-inline-script', 'Math.random', '/_adbTrigger|_lockScreen|bloqueador/')
-3xyaoi.com#%#//scriptlet('abort-current-inline-script', 'RegExp.prototype.test', '/detect/i')
+3xyaoi.com#%#//scriptlet('remove-node-text', 'script', 'offsetHeight===0')
 3xyaoi.com#@#.c-ads
 3xyaoi.com#@#.sponsored-ad
 3xyaoi.com#@#.ad_wrapper
@@ -268,6 +275,7 @@ portalyaoi.com###lbl-interaction-trigger
 portalyaoi.com###lbl-block-overlay-x92
 portalyaoi.com###lbl-block-modal-x92
 ! https://github.com/AdguardTeam/AdguardFilters/issues/239899
+minhatela.xyz#%#//scriptlet('trusted-replace-fetch-response', '"adblock_enabled":"1"', '"adblock_enabled":"0"', 'url:publicSettings')
 minhatela.xyz#%#//scriptlet('prevent-fetch', 'mode:no-cors')
 @@||minhatela.xyz/sticky_ads.js$domain=minhatela.xyz
 minhatela.xyz#@#.ad-slot
@@ -1682,6 +1690,9 @@ peru21.pe#@#.adstop
 !------- JS rules ---------------------!
 !--------------------------------------!
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/250389
+!+ NOT_PLATFORM(ext_chromium_mv3, ext_ff)
+enlacito.com#%#(()=>{document.addEventListener("DOMContentLoaded",()=>{try{let t;if("function"==typeof decode_link&&"string"==typeof link_out){const e=decode_link(atob(link_out));if("string"==typeof e){const o=new URL(e,location.href);"https:"!==o.protocol&&"http:"!==o.protocol||(t=o.href,location.assign(t))}}"string"==typeof api_key&&/^[a-zA-Z0-9_-]+$/.test(api_key)&&(document.cookie=`${api_key}=Wn275; path=/`);const e=document.querySelector("* > .button#contador");e&&t&&setTimeout(()=>{if(!e.parentNode)return;const o=e.cloneNode(!0);e.parentNode.replaceChild(o,e),o.addEventListener("click",()=>{location.assign(t)},!1)},500)}catch{}});})();
 ! https://github.com/AdguardTeam/AdguardFilters/issues/246107
 blizzpaste.com#%#(()=>{document.addEventListener('click',e=>{const b=e.target.closest('#popupCaptchaButton');if(!b)return;setTimeout(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));},50);},true);})();
 ! https://github.com/AdguardTeam/AdguardFilters/issues/239913
@@ -1846,7 +1857,8 @@ fotise.com,qwanturankpro.net,neworldtravel.com,financialtrust.info#%#(()=>{const
 ! https://github.com/AdguardTeam/AdguardFilters/issues/159538
 ! https://github.com/AdguardTeam/AdguardFilters/issues/159034
 ! Links to tulink.org can be found on pelisenhd.org
-tulink.org,acortados.com#%#!function(){const e=e=>{const o=new XMLHttpRequest;o.open("POST","/check.php",!0),o.setRequestHeader("Content-type","application/x-www-form-urlencoded"),o.send("a");const t=atob(window.ext_site).replace(/[a-z]/gi,(e=>String.fromCharCode(e.charCodeAt(0)+(e.toLowerCase()<="m"?13:-13))));let n=e.replaceAll('\\"','"');n=n.replace("'+ api_key+ '",window.api_key),n=n.replace("'+ link_out+ \"",window.link_out),n=n.replace(/action="'\+ .*?\+ '"/,`action="${t}"`);var a;const i=(a=n,(new DOMParser).parseFromString(a,"text/html")).querySelector("form"),r=new FormData(i),c=new XMLHttpRequest;c.open("POST",t,!0),c.send(r),window.tab2=window,postMessage("_clicked_b",location.origin)},o={apply:(o,t,n)=>{if(n[1]&&n[1].includes("api_key")){const o=window.link_out,t=window.api_key,a=n[1].match(/window\.open\(.*?\(atob\(main_site\)\).*?("\/.*\.php\?.*=").*?("&.*?=").*?(api_key),"view"/),i=a[1].replaceAll('"',""),r=a[2].replaceAll('"',""),c=n[1].match(/<form target=[\s\S]*?<\/form>/)[0];if(n[1]=n[1].replace("window.location.href","var nulled"),n[1]=n[1].replace("window.open(f","location.assign(f"),n[1]=n[1].replace(/(parseInt\(c\.split\("-"\)\[0\]\)<= 0).*?(\)\{)/,"$1$2"),o&&t&&i&&r&&c)try{"loading"===document.readyState?window.addEventListener("load",(()=>{e(c)}),{once:!0}):e(c)}catch(e){console.debug(e)}}return Reflect.apply(o,t,n)}};window.Function.prototype.constructor=new Proxy(window.Function.prototype.constructor,o)}();
+! Probably obsolete. For historical reference only
+! tulink.org,acortados.com#%#!function(){const e=e=>{const o=new XMLHttpRequest;o.open("POST","/check.php",!0),o.setRequestHeader("Content-type","application/x-www-form-urlencoded"),o.send("a");const t=atob(window.ext_site).replace(/[a-z]/gi,(e=>String.fromCharCode(e.charCodeAt(0)+(e.toLowerCase()<="m"?13:-13))));let n=e.replaceAll('\\"','"');n=n.replace("'+ api_key+ '",window.api_key),n=n.replace("'+ link_out+ \\"",window.link_out),n=n.replace(/action="'\\+ .\*?\\+ '"/,`action="${t}"`);var a;const i=(a=n,(new DOMParser).parseFromString(a,"text/html")).querySelector("form");window.tab2=window,postMessage("_clicked_b",location.origin)},o={apply:(o,t,n)=>{if(n[1]&&n[1].includes("api_key")){const o=window.link_out,t=window.api_key,a=n[1].match(/window\\.open\\(.\*?\\(atob\\(main_site\\)\\).\*?("\\/.\*\\.php\\?.\*=").\*?("&.\*?=").\*?(api_key),"view"/),i=a[1].replaceAll('"',""),r=a[2].replaceAll('"',""),c=n[1].match(/\<form target=[\s\S]\*?<\\/form>/)[0];if(n[1]=n[1].replace("window.location.href","var nulled"),n[1]=n[1].replace("window.open(f","location.assign(f"),n[1]=n[1].replace(/(parseInt\\(c\\.split\\("-"\\)\\[0\\]\\)<= 0).\*?(\\)\\{)/,"$1$2"),o&&t&&i&&r&&c)try{"loading"===document.readyState?window.addEventListener("load",(()=>{e(c)}),{once:!0}):e(c)}catch(e){console.debug(e)}}return Reflect.apply(o,t,n)}};window.Function.prototype.constructor=new Proxy(window.Function.prototype.constructor,o)}();
 !
 ! https://github.com/AdguardTeam/AdguardFilters/issues/174863
 ! gatonplayseries.com
@@ -2309,7 +2321,7 @@ http://adw.
 *$script,third-party,denyallow=mega.co.nz|mega.nz|libs.baidu.com|ilfcdn.li|bytecdntp.com|doodcdn.io|intensedebate.com|vixcloud.co|cdn.plyr.io|rsc.cdn77.org|linkvertise.com|fastly.net|statically.io|sharecast.ws|b-cdn.net|bunnycdn.ru|bootstrapcdn.com|cdn.ampproject.org|cloudflare.com|cdn.staticfile.org|disqus.com|disquscdn.com|dmca.com|ebacdn.com|facebook.net|fastlylb.net|fbcdn.net|fluidplayer.com|fontawesome.com|github.io|google.com|googleapis.com|googletagmanager.com|gstatic.com|jquery.com|jsdelivr.net|jwpcdn.com|jwplatform.com|recaptcha.net|shrink.pe|twitter.com|ulogin.ru|unpkg.com|userapi.com|vidazoo.com|vk.com|yastatic.net|ytimg.com|zencdn.net|youtube.com|cackle.me|googleoptimize.com|vuukle.com|chatango.com|twimg.com|google-analytics.com|hcaptcha.com|media-imdb.com|blogger.com|hwcdn.net|instagram.com|wp.com|wordpress.com|fastcomments.com|plyr.io|imgsmail.ru|cloudflare.net|rabbitstream.net|x.com|alicdn.com|jkdesa.com|jkdesu.com|tailwindcss.com|cloudflareinsights.com,_____,domain=anroll.net|monoschinos2.com|animeyt.es|leercapitulo.com|pelisflix2.green|darkmahou.org|comandotorrents.to|comandoplay.com|pelismax.one|seriesgod.cc|anime-jl.net|ferromotor.com|motoratrium.com|loveteching.com|animefire.plus|gratistorrent.com|readhunters.xyz|animefire.io|mangalivre.tv|jkanime.net|novelaplay.com|3xyaoi.com
 !
 ! ##body .ad
-abola.pt,linkliberado.xyz,guardianocturna.mx,3djuegos.com.mx,cine.com,3djuegospc.com,directoalpaladar.com,winsports.co,meupc.net,xataka.com.br,solowrestling.com,europapress.es,trendencias.com,futuro.cl,solowrestling.mundodeportivo.com,meneame.net,3djuegos.com,meteoconsult.es,meuguia.tv,territoriosamsung.com,conjur.com.br,meups.com.br,elcorreogallego.es,3djuegos.lat,xatakandroid.com,nsctotal.com.br,noticiasdenavarra.com,informacion.es,applesfera.com,xatakamovil.com,espinof.com,mundoxiaomi.com,vidaextra.com,mediotiempo.com,elpais.com,olhardigital.com.br,atribuna.com.br,jovemnerd.com.br,laopiniondemurcia.es,larazon.es,dicio.com.br,band.uol.com.br,xataka.com,onyxplay.com,genbeta.com,vagalume.com.br,xatakandroid.com,abril.com.br##body .ad
+e.ebtv2.lat,abola.pt,linkliberado.xyz,guardianocturna.mx,3djuegos.com.mx,cine.com,3djuegospc.com,directoalpaladar.com,winsports.co,meupc.net,xataka.com.br,solowrestling.com,europapress.es,trendencias.com,futuro.cl,solowrestling.mundodeportivo.com,meneame.net,3djuegos.com,meteoconsult.es,meuguia.tv,territoriosamsung.com,conjur.com.br,meups.com.br,elcorreogallego.es,3djuegos.lat,xatakandroid.com,nsctotal.com.br,noticiasdenavarra.com,informacion.es,applesfera.com,xatakamovil.com,espinof.com,mundoxiaomi.com,vidaextra.com,mediotiempo.com,elpais.com,olhardigital.com.br,atribuna.com.br,jovemnerd.com.br,laopiniondemurcia.es,larazon.es,dicio.com.br,band.uol.com.br,xataka.com,onyxplay.com,genbeta.com,vagalume.com.br,xatakandroid.com,abril.com.br##body .ad
 ! ##.ads
 rapirecetas.com,tiohentai.com,maistocadas.mus.br,serviporno.com,solvetic.com,gamesfull.app,agazeta.com.br,lasexta.com,extra.ec,globo.com,amomeupet.org,cifras.com.br,gaz.com.br,placar.com.br,futebolinterior.com.br,tvhistoria.com.br,tribunapr.uol.com.br,diariodonordeste.verdesmares.com.br,sbt.com.br,atomixhq.*,jc.ne10.uol.com.br,internetpasoapaso.com,acidadeon.com,leouve.com.br,larazon.es,infoescola.com,cbn.globoradio.globo.com,abril.com.br,odia.ig.com.br,especiais.g1.globo.com,tribunapr.com.br,anime-tube.tv##.ads
 ! ##body .banner
@@ -2319,6 +2331,19 @@ mmorpgbr.com.br,mundoisosgratis.com,actualidadiphone.com,lucrandoideias.com,proa
 !
 ! NOTE: Specific rules
 !
+marca.com##.ue-c-ad
+nartodrama.com##.detail-native-ad
+nartodrama.com##.detail-inline-banners
+nartodrama.com##[id^="detail-adsterra-"]
+nartodrama.com#%#//scriptlet('abort-current-inline-script', 'document.addEventListener', 'nd_pu_last')
+nartodrama.com#%#//scriptlet('trusted-replace-node-text', 'script', 'showTimeGateAdPopup', '/(hilltopDirectLinkConsentRequired|autoEpisodeBannerEnabled) = true/g', '$1 = false')
+nartodrama.com#%#//scriptlet('trusted-suppress-native-method', 'Node.prototype.appendChild', '{"tagName":"IFRAME"}', 'noop', '/initDetailAdsterraTop|initDetailNativeBanner|appendHilltopBannerScript/')
+burbuja.info##.samCodeUnit
+burbuja.info##div[data-fuse="burbuja_vrec"]
+gazetadopovo.com.br##.nTukxG_wrapper
+gazetadopovo.com.br##.nRrXaq_footer
+gazetadopovo.com.br##section.RiqLUa_wrapper > div.HEIjAG_container:has(> div.OUTBRAIN)
+wolftorrent.com##.wolf-placement
 cinemitas.org#%#//scriptlet('remove-attr', 'target|rel', '#clickfakeplayer')
 cinemitas.org###playcontainer > p:has(> a[href*="registration"][target="_blank"])
 vip.pt###vip_hp_mrecs

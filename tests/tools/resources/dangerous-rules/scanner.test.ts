@@ -94,6 +94,67 @@ describe('scanner', () => {
             const line = 'element.setAttribute("#@%# filter rule", "value")';
             expect(isMatchingCriteria(line)).toBe(true);
         });
+
+        test('should match a line with location.assign and inclusion pattern', () => {
+            const line = 'example.org#%#window.setTimeout(function(){location.assign(a)}, 0)';
+            expect(isMatchingCriteria(line)).toBe(true);
+        });
+
+        test('should match a line with location.replace and inclusion pattern', () => {
+            const line = 'example.org#%#!function(){location.replace(a)}();';
+            expect(isMatchingCriteria(line)).toBe(true);
+        });
+
+        test('should not match a line with location.assign without inclusion pattern', () => {
+            const line = 'example.org$script=location.assign(a)';
+            expect(isMatchingCriteria(line)).toBe(false);
+        });
+    });
+
+    describe('script redirect rules', () => {
+        test.each([
+            {
+                name: 'wp.pl',
+                rule: 'wp.pl#%#!function(){if(decodeURIComponent(location.href)'
+                    + '.startsWith("https://www.wp.pl/?s=https://"))try{var a=(new URL(window.location.href))'
+                    + '.searchParams.get("s");location.replace(a)}catch(b){}}();',
+            },
+            {
+                name: 'ouo.io',
+                rule: 'ouo.io#%#(()=>{if(location.href.includes("?s=http")){const a=location.href'
+                    + '.split("?s=").slice(1);try{location.assign(decodeURIComponent(a))}catch(a){}}})();',
+            },
+            {
+                name: 'vojkuhdtv.com',
+                rule: 'vojkuhdtv.com#%#(()=>{if(!location.href.includes("/player.php?url="))return;'
+                    + 'const a=new URLSearchParams(location.search).get("url");a&&location.assign(a)})();',
+            },
+            {
+                name: 'hh3dhay.com',
+                rule: 'hh3dhay.com#%#(()=>{if(location.href.includes("/embed/?link=")){'
+                    + 'const i=new URL(location.href).searchParams.get("link");if(i)try{location.assign(i)}'
+                    + 'catch(i){}}})();',
+            },
+        ])('should flag the AG-64120 script redirect rule ($name)', async ({ rule }) => {
+            const results = await scanRule(rule);
+
+            expect(results).toHaveLength(1);
+            expect(results[0]).toMatchObject({
+                text: rule,
+            });
+            expect(results[0]?.priority).toBeUndefined();
+        });
+
+        test('should pass a protocol-checking redirect rule to TokenGuard', async () => {
+            const rule = 'wp.pl#%#!function(){if(decodeURIComponent(location.href)'
+                + '.startsWith("https://www.wp.pl/?s=https://"))try{var a=(new URL(window.location.href))'
+                + '.searchParams.get("s");if(/^https?:\\/\\//i.test(a))location.replace(a)}catch(b){}}();';
+
+            const results = await scanRule(rule);
+
+            expect(results).toHaveLength(1);
+            expect(results[0]?.text).toBe(rule);
+        });
     });
 
     describe('$replace rules', () => {

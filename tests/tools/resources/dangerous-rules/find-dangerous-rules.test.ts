@@ -41,7 +41,7 @@ vi.mock('openai', () => ({
     },
 }));
 
-describe('findDangerousRules – $replace rules via TokenGuard', () => {
+describe('findDangerousRules – rules checked via TokenGuard', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.stubEnv('TOKENGUARD_BASE_URL', '');
@@ -77,6 +77,91 @@ describe('findDangerousRules – $replace rules via TokenGuard', () => {
         expect(request.messages[0]?.content).toContain('real hostname');
         expect(request.messages[0]?.content).toContain('||*');
         expect(request.messages[1]?.content).toContain(rule);
+    });
+
+    test('sends a script redirect candidate to TokenGuard and accepts a safe verdict', async () => {
+        const rule = 'example.org#%#!function(){var a=new URL(document.location.href)'
+            + '.searchParams.get("url");/^https?:\\/\\//i.test(a)&&location.replace(a)}();';
+        vi.spyOn(scannerModule, 'scanner').mockResolvedValue([{
+            file: 'filters/test.txt',
+            text: rule,
+        }]);
+
+        await expect(findDangerousRules('fake-api-key')).resolves.toBeUndefined();
+
+        expect(createCompletionMock).toHaveBeenCalledTimes(1);
+        const request = createCompletionMock.mock.calls[0]?.[0] as {
+            messages: Array<{ content: string }>;
+        };
+        expect(request.messages[0]?.content).toContain(
+            'For a destination value taken from a query parameter or hash, only http:// and https:// are allowed, '
+            + 'and javascript:, data:, and vbscript: must be rejected.',
+        );
+        expect(request.messages[1]?.content).toContain(rule.split('#%#')[1]);
+    });
+
+    test('skips #@%# exception script rule and logs a warning', async () => {
+        const rule = 'example.org#@%#'
+            + 'location.assign(location.href.replace("watch.php","video.php"));';
+        vi.spyOn(scannerModule, 'scanner').mockResolvedValue([{
+            file: 'filters/test.txt',
+            text: rule,
+        }]);
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+        await expect(findDangerousRules('fake-api-key')).resolves.toBeUndefined();
+
+        expect(createCompletionMock).not.toHaveBeenCalled();
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Skipping exception script rule'));
+        warnSpy.mockRestore();
+        logSpy.mockRestore();
+    });
+
+    test('skips script rule with an empty script body and logs a warning', async () => {
+        const rule = 'example.org#%#';
+        vi.spyOn(scannerModule, 'scanner').mockResolvedValue([{
+            file: 'filters/test.txt',
+            text: rule,
+        }]);
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+        await expect(findDangerousRules('fake-api-key')).resolves.toBeUndefined();
+
+        expect(createCompletionMock).not.toHaveBeenCalled();
+        expect(warnSpy).toHaveBeenCalledWith(
+            expect.stringContaining('Skipping script rule with an empty script body'),
+        );
+        warnSpy.mockRestore();
+        logSpy.mockRestore();
+    });
+
+    test('throws on script rule without #%# or #@%# separator', async () => {
+        const rule = 'example.org';
+        vi.spyOn(scannerModule, 'scanner').mockResolvedValue([{
+            file: 'filters/test.txt',
+            text: rule,
+        }]);
+
+        await expect(findDangerousRules('fake-api-key')).rejects.toThrow(
+            'without #%# or #@%# separator',
+        );
+        expect(createCompletionMock).not.toHaveBeenCalled();
+    });
+
+    test('throws when TokenGuard marks a script redirect candidate as dangerous', async () => {
+        const rule = 'example.org#%#!function(){var a=new URL(document.location.href)'
+            + '.searchParams.get("url");location.replace(a)}();';
+        createCompletionMock.mockResolvedValue({
+            choices: [{ message: { content: 'Type: dangerous\nReason: mock dangerous' } }],
+        });
+        vi.spyOn(scannerModule, 'scanner').mockResolvedValue([{
+            file: 'filters/test.txt',
+            text: rule,
+        }]);
+
+        await expect(findDangerousRules('fake-api-key')).rejects.toThrow('Found dangerous rules');
     });
 
     test('throws when TokenGuard marks a $replace candidate as dangerous', async () => {

@@ -1,9 +1,9 @@
-! Checksum: ll7rHi50Evcgr/tPRaX2OA
-! Diff-Path: ../patches/8/8-s-1797279130-3600.patch
+! Checksum: h4pCitZszMBWQ8ScAVIjAA
+! Diff-Path: ../patches/8/8-s-1797955906-3600.patch
 ! Title: AdGuard Dutch filter
 ! Description: EasyList Dutch + AdGuard Dutch filter. Filter list that specifically removes ads on websites in Dutch language.
-! Version: 2.0.9.54
-! TimeUpdated: 2026-12-14T20:11:36+00:00
+! Version: 2.0.9.55
+! TimeUpdated: 2026-12-22T16:11:11+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -1782,6 +1782,7 @@ omroepwest.nl#$#.adcontainer-Rectangle { position: absolute!important; left: -40
 ! Good: example.org###rek; ||example.com/ads/
 ! Bad: example.org#@##banner_ad (for instance, should be in allowlist.txt or in antiadblock.txt)
 !
+bol.com#?#div.contents > section.sm\:my-6:has(> div > div.flex > button.border-none > div.flex > span:contains(Advertentie))
 ||storage.pubble.cloud/assets/static/js/pubble/pubble.serve.min.js$domain=hagelandactueel.be
 hagelandactueel.be##.component__pubble-banner
 wielerflits.be,wielerflits.nl##div[class^="r89-"]

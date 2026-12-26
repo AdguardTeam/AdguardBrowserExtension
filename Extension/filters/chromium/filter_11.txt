@@ -1,9 +1,9 @@
-! Checksum: S411nqaxcc4W/23BxUoBww
-! Diff-Path: ../patches/11/11-s-1797872927-3600.patch
+! Checksum: CaTaL8ufXeSjJ1nUpIxgpw
+! Diff-Path: ../patches/11/11-s-1798038684-3600.patch
 ! Title: AdGuard Mobile Ads filter
 ! Description: Filter for all known mobile ad networks. Useful for mobile devices.
-! Version: 2.0.74.27
-! TimeUpdated: 2026-12-21T17:07:09+00:00
+! Version: 2.0.74.35
+! TimeUpdated: 2026-12-23T15:08:46+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -165,6 +165,7 @@
 !
 !NOTE: Regular rules
 !
+||ads-sams.roocdn.com^
 ||ontontors.com^
 ||pavirobe.run^
 ||nvskydaro.run^
@@ -1914,6 +1915,7 @@ deviantart.com#$#div[class*="dp-ad-"] { height: 0!important; width: 0!important;
 ! Yandex ads in mobile apps
 !
 !
+! https://github.com/AdguardTeam/AdguardFilters/issues/250175
 ! https://github.com/AdguardTeam/AdguardFilters/issues/239946
 ! https://github.com/AdguardTeam/AdguardFilters/issues/228886
 ! https://github.com/AdguardTeam/AdguardFilters/issues/228276
@@ -2489,6 +2491,8 @@ sp.manga.nicovideo.jp##div[style^="--ads-width:"]
 !
 ! SECTION: Regular rules
 !
+krem.com##.old-universal-ad
+famitsu.com##div[class$="_movieBanner"]
 ||wikiwiki.jp/to/w/common/assets/dist/ad-insertion-
 kenbiya.com##.bnr_sp
 greatandhra.com##.mob-slot
@@ -2669,7 +2673,6 @@ ekitan.com##.ek-forward-display-c_bottom_2
 ekitan.com##.ek-forward-display-c_bottom_2 + div.padding10:has(> div.cirqua-slot)
 gayporntube.com##.btn-bar
 gayporntube.com##.after_header
-goldennews.blog.jp##.smp-normal-wrapper
 search.yahoo.co.jp##div[class^="TimelineYda_TimelineYda_"]
 magmix.jp##.content-box:has(> div[id^="div-gpt-ad-"])
 nogizaka46link.blog.jp###lite_link:has(> ul > li > a[href^="https://manga-map.com/amazon-"])
@@ -2829,6 +2832,7 @@ zoomit.ir##.w-full[class*="hidden"][class*="empty"]
 zoomit.ir##div[class^="AdvertisingStickyMobile"]
 dic.pixiv.net##div[class="h-\[100px\]"]
 dic.pixiv.net##div[class="h-\[50px\]"]
+dic.pixiv.net##div.h-\[50px\]:has(> div[style^="display: block;"] > iframe[data-uid])
 dic.pixiv.net##div.h-\[250px\]:has(> div[style^="display: block;"] > iframe[data-uid])
 pinterest.*###homefeed > div > div[data-test-id="max-width-container"] > div > div[role="list"] > div[role="listitem"]:has(> div[data-grid-item-idx] > div[data-pin-id] div[data-test-id="related-pins-name"])
 zoznam.sk##.adv
@@ -3558,7 +3562,6 @@ meiwasuisan.com##body > .toTheEdge:has(> div[id^="im-"]:only-child)
 meiwasuisan.com##body > .toTheEdge:has(> script[src^="//"]:only-child)
 thewikihow.com##.videoitem.text-center:has(> div[id^="yandex_rtb"])
 digital.asahi.com###main > div > div[class] > ul > li[class]:has(> div[id^="ad-yuryo-rellink"])
-blog.livedoor.jp##.article-body > div[style^="margin:10px 0 30px;padding:10px;background-color:#F7F9F9;"]
 tvfan.kyodo.co.jp##div[style^="height: 80px; position: fixed;"]
 m.tvspielfilm.de##.smartphone_banner_sticky
 pachinkovillage.com##.right-banner
@@ -3578,7 +3581,6 @@ lurenewsr.com##.sp_article_footeroverlay_wrapper
 buhitter.com##aside.row:has(> div[id^="div_fam8_async"])
 j-cast.com###sp_j-cast_overlay_mov
 news4vip.livedoor.biz##img[src^="//ir-jp.amazon-adsystem.com/"]
-news4vip.livedoor.biz##span[style="display: block; margin: 12px auto;"]
 fitnesslove.net#$#body { margin-top: 0 !important; }
 fitnesslove.net#$#body { overflow: auto !important; }
 fitnesslove.net#$#.iminterstitial { display: none !important; }

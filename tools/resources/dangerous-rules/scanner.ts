@@ -43,6 +43,8 @@ const config = {
         /setAttribute/,
         /\.src/,
         /eval/,
+        /location\.assign/,
+        /location\.replace/,
     ],
     includePatterns: [
         '#%#',
@@ -343,12 +345,6 @@ async function scanDirectory(directory: string): Promise<ScanResult[]> {
  * @returns Promise with an array of matches.
  */
 export async function scanner(directoryToScan: string): Promise<ScanResult[]> {
-    let result: ScanResult[] = [];
-    try {
-        console.log(`Scanning directory: ${directoryToScan}`);
-        result = await scanDirectory(directoryToScan);
-    } catch (error) {
-        console.error('Error scanning directory:', error);
-    }
-    return result;
+    console.log(`Scanning directory: ${directoryToScan}`);
+    return scanDirectory(directoryToScan);
 }

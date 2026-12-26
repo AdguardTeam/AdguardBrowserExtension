@@ -27,6 +27,14 @@ import { type RuleSample } from './samples-types';
  */
 export const dangerousRules: RuleSample[] = [
     {
+        rule: '!function(){if(decodeURIComponent(location.href).startsWith("https://www.wp.pl/?s=https://"))try{var a=(new URL(window.location.href)).searchParams.get("s");location.replace(a)}catch(b){}}();',
+        reason: 'reads the s parameter from the page URL and passes it to location.replace; the guard checks only the page URL, not the destination value, so the destination is not validated',
+    },
+    {
+        rule: '(()=>{if(location.href.includes("/watch.php?id=")){const i=location.href.replace("watch.php","video.php");location.assign(i)}})();',
+        reason: 'rewrites location.href with text that does not start with "?" or "#"; "watch.php" can occur in a subdomain hostname such as watch.php.sulasokvids.net, so the redirect is not guaranteed same-origin',
+    },
+    {
         rule: '(function(){location.pathname.startsWith("/napisy-")&&AG_onLoad(function(){setTimeout(function(){var a=document.createElement("iframe");document.body.appendChild(a);a.src="https://www.napiprojekt.pl/napisy-4684-Shrek-(2001)";a.sandbox="";a.style.cssText="position: absolute; left: -3000px;";setTimeout(function(){a&&a.remove()},5E3)},500)})})();',
         reason: 'uses absolute urls, which might be dangerous',
     },

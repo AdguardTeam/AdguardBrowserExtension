@@ -1,9 +1,9 @@
-! Checksum: miY/VDx3uGiMOferxwOB5Q
-! Diff-Path: ../patches/3_optimized/3_optimized-s-1797916303-3600.patch
+! Checksum: FmcAs6H6KTGC2ioaa1eDbQ
+! Diff-Path: ../patches/3_optimized/3_optimized-s-1798139421-3600.patch
 ! Title: AdGuard Tracking Protection filter (Optimized)
 ! Description: The most comprehensive list of various online counters and web analytics tools. Use this filter if you do not want your actions on the Internet to be tracked.
-! Version: 2.1.18.46
-! TimeUpdated: 2026-12-22T05:10:32+00:00
+! Version: 2.1.18.78
+! TimeUpdated: 2026-12-24T19:09:23+00:00
 ! Expires: 10 days (update frequency)
 bilibili.com#%#//scriptlet('trusted-replace-argument', 'history.pushState', '2', 'replace:/(?<=[?&])(?:vd_source|trackid|spm_id_from)=[^&#]*&?//g')
 bilibili.com#%#//scriptlet('trusted-replace-argument', 'history.replaceState', '2', 'replace:/(?<=[?&])(?:vd_source|trackid|spm_id_from)=[^&#]*&?//g')
@@ -253,9 +253,9 @@ biteki.com#$?#.slick-slide > div[id] + script:upward(1) { remove: true; }
 ||ib.snssdk.com^
 ||xlog.snssdk.com^
 ||log.snssdk.com^
+||tracker-ec-force.com^
 ||g4blin.ru^
 ||rmetrics.ru^
-||centinelanalytica.com^
 ||tryvisitor.com^$third-party
 ||rtbtrackie.com^
 ||agilesrv.com^
@@ -311,7 +311,6 @@ biteki.com#$?#.slick-slide > div[id] + script:upward(1) { remove: true; }
 ||nmgassets.com^
 ||bids.ws^
 ||pv-track.venatus.com^
-||cdn.diginetica.net^
 ||adcanvas.com^$third-party
 ||ingest.statdive.com^$third-party
 ||clerk-telemetry.com^
@@ -1872,6 +1871,7 @@ biteki.com#$?#.slick-slide > div[id] + script:upward(1) { remove: true; }
 ||fbthirdpartypixel.com^$third-party
 ||tracking.parte.com^$third-party
 ||permutive.app^$third-party
+||prmutv.co^$third-party
 ||f.sen.seg.br^$third-party
 ||stat-feedot.ru^$third-party
 ||analytics.kkb.com.tr^$third-party
@@ -118045,6 +118045,16 @@ biteki.com#$?#.slick-slide > div[id] + script:upward(1) { remove: true; }
 ||countly.
 ||countly-
 |piwik.
+||pa.cdn.uis.awsstatic.com^
+||monitoring.senpai.house^
+||px.washingtonpost.com^
+||rt.hwupgrade.it^
+||matomo.5element.by^
+||snap.licdn.com^
+||px.srvcs.tumblr.com^
+||ter-jrnl-na.vidaahub.com^
+||tracking-vss.vidaahub.com^
+||sqm.telemetry.microsoft.com^
 ||tivan.video.yahoo.com^
 ||realtime-signalr.roblox.com^
 ||analytics.funsites.app^
@@ -125029,9 +125039,12 @@ prd.api.bleacherreport.com^
 ||telemetry.dzen.ru^
 ||gtm.temu.com^
 .prod.pr.analytics.console.aws.a2z.com
-||log.shortbread.analytics.console.aws.a2z.com^
+||log.shortbread.console.api.aws^
 ||log.shortbread.aws.dev^
+||shortbread.analytics.console.aws.a2z.com^
+||tools.shortbread.panorama.console.api.aws^
 ||trck.*.prod-na.turntable.sonic.advertising.amazon.dev^
+||d2c.aws.amazon.com^
 ||minerva.devices.a2z.com^
 ||s.pie.org^
 ||t.pie.org^
@@ -533908,7 +533921,7 @@ zy4jviawqldmteoh.view.s11.sfmc-osl.com$image
 ||pxl-us.
 /impr-trck?
 /prgr-trk?
-||umami.$domain=~umami.is|~umami.recipes
+||umami.$domain=~umami.is|~umami.recipes|~umami.software
 .co/gr?id=
 /api/site/tracking-config/*
 /api/track|$third-party,xmlhttprequest
@@ -534511,9 +534524,28 @@ mexc.com#%#//scriptlet('set-local-storage-item', '_yjsu_yjad', '$remove$')
 /prod/dfm/t8y9347t.min.js$redirect=nooptext,important,domain=dailycamera.com
 ||google-analytics.com^$object,redirect=noopjs
 ||googletagmanager.com/gtag/$third-party,object,redirect=noopjs
+$domain=gettr.com|raycast.com,permissions=loopback-network=()
+$domain=gettr.com|raycast.com,permissions=local-network=()
 naver.com#%#//scriptlet('trusted-json-set', 'JSON.stringify', '$.env.device_sr', '3840x2160', '$.evts[*].nlog_id', 'args', '', 'jsonpath')
 naver.com#%#//scriptlet('trusted-json-set', 'JSON.stringify', '$.env.br_sr', '3840x2160', '$.evts[*].nlog_id', 'args', '', 'jsonpath')
 @@||nlog.naver.com/n|$domain=search.naver.com|www.naver.com
+||api.atomicmail.io/v*/users/analytics/
+||api.atomicmail.io/v*/nudges/visit
+||console.aws.amazon.com/panoramaroute|
+||panorama.console.api.aws/panoramaroute|
+||console.api.aws/telemetry/
+||console.aws.a2z.com/telemetry/
+||classicrank.com/api/hi?
+||classicrank.com/assets/cr-analytics.js^
+||assets.voyado.com/jsfiles/analytics_*.min.js
+||blog.hatena.ne.jp/api/log?
+||ibaotv.com/xhs/c.js^
+||cdn.diginetica.net/fingerprint/
+||api.alphasquare.co.kr/alphaquest/v1/alphaquests/visits|
+||api.alphasquare.co.kr/insight/v1/posts/increase-view-count|
+||api.alphasquare.co.kr/unleash/proxy/client/metrics|
+||incogni.com/fpomup/
+||wikily.gg/*/api/event
 ||hisarhospital.com/fdyr/
 ||analytics.twitter.com/measurement/personalization_id_sync
 ||kurocore.com/analytics.js
@@ -541276,6 +541308,8 @@ $cookie=_pubcid
 $cookie=pbjs-unifiedid
 $cookie=bf_lead
 $cookie=bf_visit
+||nettavisen.no^$cookie=amedia:fpbid
+||nettavisen.no^$cookie=amedia:visitid
 ||yoursurprise.de^$cookie=ysp_uuid
 ||stuff.co.nz^$cookie=deviceuuid
 ||theedgesingapore.com^$cookie=frontend_id
@@ -543235,6 +543269,7 @@ d4?appid*type*
 !### Temporary ###
 @@||st-*.dynamicyield.com/st*&inHead=true&id=*&jsession=*scriptVersion=*&noConsent=
 !#################
+@@||st-*.dynamicyield.com/st/$domain=platekompaniet.no
 @@||unagi.amazon.*/events/com.amazon.csm.csa.prod$~third-party
 @@||googletagmanager.com/gtm.js$domain=kentei.e-typing.ne.jp
 @@||order.papajohns.bg/js/modules/cookie_tracking/facebook_pixel_manager.js
@@ -545876,9 +545911,13 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||attractionbanana.com^
 ||attractivecap.com^
 ||audioarctic.com^
+||autoanew.com^
 ||autoappearancetraining.com^
+||autoeffort.com^
 ||automaticside.com^
 ||automaticturkey.com^
+||autoooze.com^
+||autoowns.com^
 ||availablerest.com^
 ||avalonalbum.com^
 ||averageactivity.com^
@@ -546234,6 +546273,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||codingunlocked.com^
 ||coffeefire.net^
 ||coffeesidehustle.com^
+||cohesivemind.com^
 ||coldbalance.com^
 ||coldcallpro.com^
 ||coldcrucible.com^
@@ -546466,6 +546506,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||dodgebugs.com^
 ||doeeyeddear.com^
 ||dogcollarfavourbluff.com^
+||doghunter.net^
 ||dollarbouquet.com^
 ||dollardelta.com^
 ||dollarpuzzle.com^
@@ -546593,6 +546634,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||executeknowledge.com^
 ||exhibitsneeze.com^
 ||existholistic.com^
+||existingwell.com^
 ||exitblocked.com^
 ||expansioneggnog.com^
 ||expertfang.com^
@@ -546602,6 +546644,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||extraliner.com^
 ||extralocker.com^
 ||extramonies.com^
+||extrataco.com^
 ||exuberantedge.com^
 ||fabcharting.com^
 ||fabledglory.com^
@@ -546658,6 +546701,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||feralfop.com^
 ||fewjuice.com^
 ||fewkittens.com^
+||fictioncoop.com^
 ||fieldconfig.com^
 ||figsprotein.com^
 ||figurehunter.net^
@@ -546669,6 +546713,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||finalleague.com^
 ||finaloptics.com^
 ||financefear.com^
+||financegrab.com^
 ||financepunch.com^
 ||findcalculator.com^
 ||findpenny.com^
@@ -546692,6 +546737,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||fivesidedsquare.com^
 ||fixedfold.com^
 ||fjordsand.com^
+||flagsflyforever.com^
 ||flakyfeast.com^
 ||flameuncle.com^
 ||flashtexting.com^
@@ -546720,10 +546766,12 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||flutteringfireman.com^
 ||fluxdecor.com^
 ||flyflightstar.com^
+||flyrighttees.com^
 ||flystranger.com^
 ||flysupercars.com^
 ||flyyoung.net^
 ||focalvocabulary.com^
+||focusedrider.com^
 ||focusfitwear.com^
 ||folderplan.com^
 ||followborder.com^
@@ -546740,6 +546788,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||forgetfulflowers.com^
 ||forgetfulsnail.com^
 ||fortbeach.com^
+||forthsocial.com^
 ||fortunatemark.com^
 ||fortyninemaps.com^
 ||forwardslashetc.com^
@@ -546761,6 +546810,8 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||friedone.com^
 ||friendlycrayon.com^
 ||friendlyfold.com^
+||friendlylook.com^
+||friskyfever.com^
 ||frogator.com^
 ||fronttoad.com^
 ||frozekitchen.com^
@@ -546774,7 +546825,9 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||fumblingform.com^
 ||functionalcrown.com^
 ||functionalfeather.com^
+||fundguidebook.com^
 ||funkpit.com^
+||funnyhobby.com^
 ||funoverbored.com^
 ||funoverflow.com^
 ||funtoyplanet.com^
@@ -546790,6 +546843,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||gamerone.net^
 ||gammamaximum.com^
 ||gardenovens.com^
+||garterbox.com^
 ||gaslessgrapes.com^
 ||gaudyairplane.com^
 ||gearbubbles.com^
@@ -546824,6 +546878,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||glisteningguide.com^
 ||glisteningsign.com^
 ||glitteringbrook.com^
+||globalgloss.com^
 ||globalorders.net^
 ||globeaqua.com^
 ||gloomyseason.com^
@@ -547219,6 +547274,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||manateemotors.com^
 ||mangamad.com^
 ||manilazoo.com^
+||mansempire.com^
 ||manydiamonds.com^
 ||manyfishes.com^
 ||mapbasin.com^
@@ -547379,6 +547435,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||newscompiler.com^
 ||newsuccesssecret.com^
 ||newsvehicles.com^
+||nextfemale.com^
 ||nextsmarty.com^
 ||nexttopchef.com^
 ||nicefollows.com^
@@ -547601,6 +547658,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||popmixradio.com^
 ||popplantation.com^
 ||porksoda.com^
+||poshtubs.com^
 ||possibleboats.com^
 ||possiblepencil.com^
 ||potatoinvention.com^
@@ -547824,6 +547882,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||rollconnection.com^
 ||roosteasy.com^
 ||roseincome.com^
+||rotproof.com^
 ||rottenray.com^
 ||routebug.com^
 ||rovememoirs.com^
@@ -547974,6 +548033,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||shockinggrass.com^
 ||shockingship.com^
 ||shoeboxclubhouse.com^
+||showntour.com^
 ||showsteel.com^
 ||shredform.com^
 ||shredquiz.com^
@@ -548047,6 +548107,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||smoggysongs.com^
 ||smoggystation.com^
 ||smoketester.com^
+||snackmittens.com^
 ||snacksalive.com^
 ||snacktoken.com^
 ||snakenecklace.com^
@@ -548119,6 +548180,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||spicesonwheels.com^
 ||spicevikings.com^
 ||spicyframes.com^
+||spicyprints.com^
 ||spiffymachine.com^
 ||spirebaboon.com^
 ||spiredevelop.com^
@@ -548348,6 +548410,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||themangotea.com^
 ||themegoats.com^
 ||themepicker.com^
+||themerun.com^
 ||thepetcube.com^
 ||thepowerstones.com^
 ||therapeuticcars.com^
@@ -548546,6 +548609,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||vocalsure.com^
 ||voicepins.com^
 ||voicewinds.com^
+||voidcolor.com^
 ||voidgoo.com^
 ||volatileprofit.com^
 ||volatilevessel.com^
@@ -548642,6 +548706,7 @@ kizi.com#%#window.google_trackConversion = function() {};
 ||wordchip.com^
 ||wordsthatfit.com^
 ||workhorsefunds.com^
+||workingeagle.com^
 ||workoperation.com^
 ||workplacelight.com^
 ||workwithdrones.com^
@@ -548716,7 +548781,7 @@ madewell.com#%#//scriptlet('ubo-cookie-remover', 'dns_cookie')
 visible.com#%#//scriptlet('ubo-set-local-storage-item', 'browser-ids', '$remove$')
 usaa.com#%#//scriptlet('ubo-set-cookie', 'GPC', '1', '', 'reload', '1')
 bolighub.dk#%#//scriptlet('ubo-acs', 'document.getElementsByTagName', 'gtm.js')
-birdsandblooms.com,familyhandyman.com,foxbusiness.com,foxnews.com,krem.com,nbcsports.com,oregonlive.com,rd.com,thefashionspot.com,thehealthy.com,vancouversun.com,variety.com#%#//scriptlet('ubo-abort-current-inline-script', 'setTimeout', 'succeedscene.com')
+birdsandblooms.com,familyhandyman.com,foxbusiness.com,foxnews.com,krem.com,nbcsports.com,oregonlive.com,rd.com,tasteofhome.com,thefashionspot.com,thehealthy.com,vancouversun.com,variety.com#%#//scriptlet('ubo-abort-current-inline-script', 'setTimeout', 'succeedscene.com')
 tweaktown.com#%#//scriptlet('ubo-acis', 'decodeURI', 'QS02')
 danslescoulisses.com,kiiitv.com,nationalpost.com,news.com.au,sacbee.com#%#//scriptlet('ubo-acs', 'decodeURI', '/Array\.isArray.+?\.unshift|\|pubads|blocker/')
 iphoneincanada.ca#%#//scriptlet('ubo-acs', 'document.createElement', '__apNoHold')

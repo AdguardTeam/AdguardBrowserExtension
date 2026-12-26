@@ -40,6 +40,40 @@ type ReplaceRuleCheckResult = {
 };
 
 /**
+ * Separator between rule domains and the script body for script rules.
+ */
+const SCRIPT_RULE_SEPARATOR = /#@?%#/;
+
+/**
+ * Extracts the script text from a script rule.
+ *
+ * @param ruleText Filter rule text.
+ *
+ * @returns Script text, or null when the rule must be skipped.
+ *
+ * @throws Error if the rule has no script rule separator.
+ */
+const parseScriptRule = (ruleText: string): string | null => {
+    const separatorMatch = SCRIPT_RULE_SEPARATOR.exec(ruleText);
+    if (!separatorMatch) {
+        throw new Error(`Script rule without #%# or #@%# separator reached the checker: ${ruleText}`);
+    }
+
+    if (separatorMatch[0] === '#@%#') {
+        console.warn(`Skipping exception script rule (#@%#): ${ruleText}`);
+        return null;
+    }
+
+    const scriptText = ruleText.slice(separatorMatch.index + separatorMatch[0].length).trim();
+    if (!scriptText) {
+        console.warn(`Skipping script rule with an empty script body: ${ruleText}`);
+        return null;
+    }
+
+    return scriptText;
+};
+
+/**
  * Validator function to check for potentially dangerous rules.
  *
  * @param tokenGuardApiKey TokenGuard API key.
@@ -64,12 +98,18 @@ export const findDangerousRules = async (tokenGuardApiKey: string, isMV3 = false
     }
 
     // Extracting script text from each rule for analysis with the TokenGuard API
-    const scriptTexts = potentialDangerousRules
-        .map((rule) => rule.text.split('#%#')[1])
-        .filter((rule): rule is string => !!rule);
+    const scriptTexts: string[] = [];
+    potentialDangerousRules
+        .filter((rule) => rule.priority === undefined)
+        .forEach((rule) => {
+            const scriptText = parseScriptRule(rule.text);
+            if (scriptText !== null) {
+                scriptTexts.push(scriptText);
+            }
+        });
 
     // Removing duplicates to optimize the checking process
-    const uniqScriptTexts = [...new Set([...scriptTexts])];
+    const uniqScriptTexts = [...new Set(scriptTexts)];
 
     console.log(
         'Number of found unique script texts in the rules that are potentially dangerous:',

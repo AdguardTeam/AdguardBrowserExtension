@@ -1,9 +1,9 @@
-! Checksum: 14uLzEK47PcVMnYQLjR6IA
-! Diff-Path: ../patches/1/1-s-1797923481-3600.patch
+! Checksum: uhjLDCFMEityw7EwGDAnpg
+! Diff-Path: ../patches/1/1-s-1798056640-3600.patch
 ! Title: AdGuard Russian filter
 ! Description: Filter that enables ad blocking on websites in Russian language.
-! Version: 2.1.10.38
-! TimeUpdated: 2026-12-22T07:09:38+00:00
+! Version: 2.1.10.41
+! TimeUpdated: 2026-12-23T20:09:18+00:00
 ! Expires: 10 days (update frequency)
 ! Homepage: https://github.com/AdguardTeam/AdGuardFilters
 ! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
@@ -6948,6 +6948,7 @@ sport-express.ru,gorod24.online,vedomosti.ru,kommersant.ru,rg.ru,glavbukh.ru,che
 !
 ! NOTE: Specific rules
 !
+||malsed.site/v*/get_adv?
 ||2sub.movie/wp-content/uploads/promo/
 2sub.movie#%#//scriptlet('trusted-set-local-storage-item', 'yo_player_ad_last_display_at', '9999999999999')
 2sub.movie#%#//scriptlet('set-constant', 'g_promoRolls', 'emptyObj')
@@ -7020,7 +7021,7 @@ yaplakal.com,yap.ru##.comment-divider ~ table:has(a[href$="/members/member1438.h
 newsru.co.il##div[class^="HP_"]
 newsru.co.il##div[id^="NHP_"]
 ||novayagazeta.eu/api/ads-script
-ceramet.net#%#//scriptlet('set-constant', 'adsConfig', 'undefined')
+malsed.site,ceramet.net#%#//scriptlet('set-constant', 'adsConfig', 'undefined')
 wifigid.ru##div[style="min-height: 250px;"]
 spartak.com##a[href*="winline.ru"]
 spartak.com##a[href="https://lukoil.ru/"]
@@ -17457,8 +17458,6 @@ passion.ru##.sideColumn[style*="width:300px"]
 ||static.fastpic.org/js/fppop.js
 ||fastpic.org/px/provider.js
 ||fastpic.org/view/$script
-fastpic.org#%#//scriptlet('trusted-suppress-native-method', 'EventTarget.prototype.dispatchEvent', '{"ctrlKey":true,"metaKey":true}', 'prevent')
-fastpic.org#%#//scriptlet('trusted-suppress-native-method', 'EventTarget.prototype.dispatchEvent', '{"cancelable":true,"button":0}', 'prevent')
 fastpic.org##nav > div:not(:has(*))
 fastpic.org##.overlay-banner-container
 fastpic.org#%#//scriptlet('prevent-window-open')
