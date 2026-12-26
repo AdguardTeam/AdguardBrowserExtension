@@ -22,6 +22,8 @@ import { isString } from 'lodash-es';
 
 import { type ConversionData, FilterList } from 'tswebextension';
 
+import { logger } from '../../common/logger';
+
 import {
     FILTER_CONTENT_STORAGE_KEY,
     FILTER_CONVERSION_DATA_STORAGE_KEY,
@@ -136,11 +138,25 @@ export class FiltersStorage {
      *
      * @param filterId Filter id.
      *
-     * @returns Filter content or `undefined` if the filter content does not exist.
+     * @returns Filter content or `undefined` if the filter content does not
+     * exist or cannot be used. The latter covers a stored `null` or any other
+     * non-string value, which the browser may return when it fails to read
+     * a stored value back, e.g. after an unclean shutdown.
      */
     public static async getFilterContent(filterId: number): Promise<string | undefined> {
         const storageKey = FiltersStorage.getKey(FiltersStorage.KEY_FILTER_CONTENT, filterId);
-        return hybridStorage.get(storageKey) as Promise<string | undefined>;
+        const content = await hybridStorage.get(storageKey);
+
+        if (content === undefined) {
+            return undefined;
+        }
+
+        if (!isString(content)) {
+            logger.error(`[ext.FiltersStorage.getFilterContent]: content of filter ${filterId} is not a string, got: ${content === null ? 'null' : typeof content}`);
+            return undefined;
+        }
+
+        return content;
     }
 
     /**
