@@ -14184,10 +14184,10 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "c3123d07eda7051ae1561c7613cf6cd8" due to: ' + e);
         }
     },
-    "(function(){var a=Node.prototype.appendChild;Node.prototype.appendChild=function(b){try{if(b&&b.nodeType===1&&b.getAttribute('aria-hidden')==='true'&&b.style&&b.style.position==='absolute'&&b.style.left==='-9999px')return b}catch(e){}return a.apply(this,arguments)};var c=Document.prototype.querySelectorAll;Document.prototype.querySelectorAll=function(d){try{if(typeof d==='string'&&d.indexOf('adsbygoogle')>-1&&d.indexOf('data-ad-status')>-1)return this.createDocumentFragment().querySelectorAll('*')}catch(e){}return c.apply(this,arguments)}})()": () => {
+    "(function(){var a=Node.prototype.appendChild;Node.prototype.appendChild=function(b){try{if(b&&b.nodeType===1&&b.getAttribute('aria-hidden')==='true'&&b.style&&b.style.position==='absolute'&&b.style.left==='-9999px')return b}catch(e){}return a.apply(this,arguments)};var c=Document.prototype.querySelectorAll;Document.prototype.querySelectorAll=function(d){try{if(typeof d==='string'&&d.indexOf('adsbygoogle')>-1&&d.indexOf('data-ad-status')>-1)return this.createDocumentFragment().querySelectorAll('*')}catch(e){}return c.apply(this,arguments)}})();": () => {
         try {
             const e = "done";
-            if (Window.prototype.toString["8f7fbb3103af1acfbefae10fe6e05406"] === e) return;
+            if (Window.prototype.toString["222cf02d12745f81094499e9b53d1795"] === e) return;
             !function() {
                 var e = Node.prototype.appendChild;
                 Node.prototype.appendChild = function(t) {
@@ -14204,14 +14204,14 @@ export const localScriptRules = {
                     return t.apply(this, arguments);
                 };
             }();
-            Object.defineProperty(Window.prototype.toString, "8f7fbb3103af1acfbefae10fe6e05406", {
+            Object.defineProperty(Window.prototype.toString, "222cf02d12745f81094499e9b53d1795", {
                 value: e,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
         } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "8f7fbb3103af1acfbefae10fe6e05406" due to: ' + e);
+            console.error('Error executing AG js rule with uniqueId "222cf02d12745f81094499e9b53d1795" due to: ' + e);
         }
     },
     '(()=>{let e=[];document.addEventListener("DOMContentLoaded",(()=>{const t=document.querySelector("body script").textContent.match(/"] = \'(.*?)\'/g);if(!t)return;t.forEach((t=>{const r=t.replace(/.*\'(.*?)\'/,"$1");e.push(r)}));const r=document.querySelector(\'.dl_button[href*="preview"]\').href.split("?")[1];e.includes(r)&&(e=e.filter((e=>e!==r)));document.querySelectorAll(".dl_button[href]").forEach((t=>{let r=t.cloneNode(!0);r.href=t.href.replace(/\\?.*/,`?${e[0]}`),t.after(r);let o=t.cloneNode(!0);o.href=t.href.replace(/\\?.*/,`?${e[1]}`),t.after(o)}))}))})();': () => {
