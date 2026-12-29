@@ -3673,10 +3673,10 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "36fd3167269f896e4009a009ae54edb3" due to: ' + e);
         }
     },
-    "(function(){if(window.top!==window)return;var K=false,L=null;function M(){if(K)return;if(!document.querySelector('.download-btn')&&!document.querySelector('.download-dialog'))return;K=true;if(L){L.disconnect();L=null}B()}function B(){var A=Element.prototype.getAttribute,Q=Element.prototype.querySelector,S=window.getComputedStyle,H=null;function J(){if(!H)H=document.createElement('iframe');return H}function I(e){return e&&e.tagName==='INS'&&e.classList&&e.classList.contains('adsbygoogle')&&(e.hasAttribute('data-ad-client')||e.hasAttribute('data-ad-slot'))}Element.prototype.getAttribute=function(n){var v=A.apply(this,arguments);if(I(this)){if(n==='data-ad-status')return 'filled';if(n==='data-adsbygoogle-status')return 'done'}else if(this.tagName==='INS'&&this.classList&&this.classList.contains('adsbygoogle')){if(n==='data-ad-status')return null;if(n==='data-adsbygoogle-status')return 'done'}if(this.tagName==='CENTER'&&typeof v==='string'&&v.indexOf('none')!==-1){return v.replace(/none/g,'block')}return v};Element.prototype.querySelector=function(s){if(s==='iframe'&&I(this)){return Q.apply(this,arguments)||J()}return Q.apply(this,arguments)};window.getComputedStyle=function(e,p){var s=S.apply(window,arguments);if(!e||e.nodeType!==1)return s;if(e.id!=='aswift_5_host'&&!(e.closest&&e.closest('#aswift_5_host')))return s;var r=e.closest?e.closest('#aswift_5_host'):null,k=r?parseInt(r.style.left,10):0,z=(0.5+Math.abs(k)%40/100).toFixed(2),b=1+Math.abs(k)%3;return new Proxy(s,{get:function(t,n){if(n==='clipPath')return 'circle(0px at 50% 50%)';if(n==='left')return e.style.left||t.left;if(n==='position')return 'static';if(n==='transform')return 'none';if(n==='display')return 'block';if(n==='zoom')return e.style.zoom||z;if(n==='filter')return e.style.filter||('blur('+b+'px)');var v=t[n];return typeof v==='function'?v.bind(t):v}})};function F(){if(document.getElementById('__ddgAd'))return;var i=document.createElement('ins');i.id='__ddgAd';i.className='adsbygoogle';i.setAttribute('data-ad-client','ca-pub-7963386435348203');i.setAttribute('data-ad-slot','0');i.setAttribute('data-adsbygoogle-status','done');i.setAttribute('data-ad-status','filled');i.style.cssText='display:none';(document.body||document.documentElement).appendChild(i)}if(document.body)F();else document.addEventListener('DOMContentLoaded',F)}document.addEventListener('DOMContentLoaded',M);M();if(!K&&window.MutationObserver){L=new MutationObserver(M);L.observe(document.documentElement||document,{childList:true,subtree:true})}})()": () => {
+    "(function(){if(window.top!==window)return;var K=false,L=null;function M(){if(K)return;if(!document.querySelector('.download-btn')&&!document.querySelector('.download-dialog')&&!document.querySelector('.btn-download'))return;K=true;if(L){L.disconnect();L=null}B()}function B(){var A=Element.prototype.getAttribute,Q=Element.prototype.querySelector,S=window.getComputedStyle,H=null;function J(){if(!H)H=document.createElement('iframe');return H}function G(e){return e&&e.tagName==='INS'&&e.classList&&e.classList.contains('adsbygoogle')&&!e.hasAttribute('data-ad-client')&&!e.hasAttribute('data-ad-slot')}function I(e){return e&&e.tagName==='INS'&&!G(e)}Element.prototype.getAttribute=function(n){var v=A.apply(this,arguments);if(I(this)){if(n==='data-ad-status')return 'filled';if(n==='data-adsbygoogle-status')return 'done'}else if(G(this)){if(n==='data-ad-status')return null;if(n==='data-adsbygoogle-status')return 'done'}if(this.tagName==='CENTER'&&typeof v==='string'&&v.indexOf('none')!==-1){return v.replace(/none/g,'block')}return v};Element.prototype.querySelector=function(s){if(s==='iframe'&&I(this)){return Q.apply(this,arguments)||J()}return Q.apply(this,arguments)};window.getComputedStyle=function(e,p){var s=S.apply(window,arguments);if(!e||e.nodeType!==1)return s;if(e.id!=='aswift_5_host'&&!(e.closest&&e.closest('#aswift_5_host')))return s;var r=e.closest?e.closest('#aswift_5_host'):null,k=r?parseInt(r.style.left,10):0,z=(0.5+Math.abs(k)%40/100).toFixed(2),b=1+Math.abs(k)%3;return new Proxy(s,{get:function(t,n){if(n==='clipPath')return 'circle(0px at 50% 50%)';if(n==='left')return e.style.left||t.left;if(n==='position')return 'static';if(n==='transform')return 'none';if(n==='display')return 'block';if(n==='zoom')return e.style.zoom||z;if(n==='filter')return e.style.filter||('blur('+b+'px)');var v=t[n];return typeof v==='function'?v.bind(t):v}})};function F(){if(document.getElementById('__ddgAd'))return;var i=document.createElement('ins');i.id='__ddgAd';i.className='adsbygoogle';i.setAttribute('data-ad-client','ca-pub-7963386435348203');i.setAttribute('data-ad-slot','0');i.setAttribute('data-adsbygoogle-status','done');i.setAttribute('data-ad-status','filled');i.style.cssText='display:none';(document.body||document.documentElement).appendChild(i)}var O=function(){var l=document.querySelectorAll('.download-page ins.adsbygoogle');for(var i=0;i<l.length;i++){l[i].setAttribute('data-adsbygoogle-status','done');l[i].setAttribute('data-ad-status','filled')}},R=false,W=false;if(window.MutationObserver){var T=window.MutationObserver,U=function(c){var m=new T(c),o=m.observe;m.observe=function(t,p){var r=o.call(m,t,p);if(t&&t.tagName==='CENTER'){if(!W){W=true;if(!R){R=true;setTimeout(function(){R=false;O()},0)}}}return r};return m};U.prototype=T.prototype;window.MutationObserver=U}O();if(document.body)F();else document.addEventListener('DOMContentLoaded',F)}document.addEventListener('DOMContentLoaded',M);M();if(!K&&window.MutationObserver){L=new MutationObserver(M);L.observe(document.documentElement||document,{childList:true,subtree:true})}})();": () => {
         try {
             const t = "done";
-            if (Window.prototype.toString.fde5aeef405986a8d342e467e489f22d === t) return;
+            if (Window.prototype.toString["6320f7883bf48a471f89d713a1e47e73"] === t) return;
             !function() {
                 if (window.top === window) {
                     var t = !1, e = null;
@@ -3688,7 +3688,7 @@ export const localScriptRules = {
                     });
                 }
                 function n() {
-                    if (!t && (document.querySelector(".download-btn") || document.querySelector(".download-dialog"))) {
+                    if (!t && (document.querySelector(".download-btn") || document.querySelector(".download-dialog") || document.querySelector(".btn-download"))) {
                         t = !0;
                         if (e) {
                             e.disconnect();
@@ -3696,32 +3696,35 @@ export const localScriptRules = {
                         }
                         !function() {
                             var t = Element.prototype.getAttribute, e = Element.prototype.querySelector, n = window.getComputedStyle, o = null;
-                            function a() {
+                            function r() {
                                 o || (o = document.createElement("iframe"));
                                 return o;
                             }
-                            function r(t) {
-                                return t && "INS" === t.tagName && t.classList && t.classList.contains("adsbygoogle") && (t.hasAttribute("data-ad-client") || t.hasAttribute("data-ad-slot"));
+                            function a(t) {
+                                return t && "INS" === t.tagName && t.classList && t.classList.contains("adsbygoogle") && !t.hasAttribute("data-ad-client") && !t.hasAttribute("data-ad-slot");
+                            }
+                            function i(t) {
+                                return t && "INS" === t.tagName && !a(t);
                             }
                             Element.prototype.getAttribute = function(e) {
                                 var n = t.apply(this, arguments);
-                                if (r(this)) {
+                                if (i(this)) {
                                     if ("data-ad-status" === e) return "filled";
                                     if ("data-adsbygoogle-status" === e) return "done";
-                                } else if ("INS" === this.tagName && this.classList && this.classList.contains("adsbygoogle")) {
+                                } else if (a(this)) {
                                     if ("data-ad-status" === e) return null;
                                     if ("data-adsbygoogle-status" === e) return "done";
                                 }
                                 return "CENTER" === this.tagName && "string" == typeof n && -1 !== n.indexOf("none") ? n.replace(/none/g, "block") : n;
                             };
                             Element.prototype.querySelector = function(t) {
-                                return "iframe" === t && r(this) ? e.apply(this, arguments) || a() : e.apply(this, arguments);
+                                return "iframe" === t && i(this) ? e.apply(this, arguments) || r() : e.apply(this, arguments);
                             };
                             window.getComputedStyle = function(t, e) {
                                 var o = n.apply(window, arguments);
                                 if (!t || 1 !== t.nodeType) return o;
                                 if (!("aswift_5_host" === t.id || t.closest && t.closest("#aswift_5_host"))) return o;
-                                var a = t.closest ? t.closest("#aswift_5_host") : null, r = a ? parseInt(a.style.left, 10) : 0, i = (.5 + Math.abs(r) % 40 / 100).toFixed(2), d = 1 + Math.abs(r) % 3;
+                                var r = t.closest ? t.closest("#aswift_5_host") : null, a = r ? parseInt(r.style.left, 10) : 0, i = (.5 + Math.abs(a) % 40 / 100).toFixed(2), d = 1 + Math.abs(a) % 3;
                                 return new Proxy(o, {
                                     get: function(e, n) {
                                         if ("clipPath" === n) return "circle(0px at 50% 50%)";
@@ -3736,7 +3739,7 @@ export const localScriptRules = {
                                     }
                                 });
                             };
-                            function i() {
+                            function d() {
                                 if (!document.getElementById("__ddgAd")) {
                                     var t = document.createElement("ins");
                                     t.id = "__ddgAd";
@@ -3749,19 +3752,48 @@ export const localScriptRules = {
                                     (document.body || document.documentElement).appendChild(t);
                                 }
                             }
-                            document.body ? i() : document.addEventListener("DOMContentLoaded", i);
+                            var u = function() {
+                                for (var t = document.querySelectorAll(".download-page ins.adsbygoogle"), e = 0; e < t.length; e++) {
+                                    t[e].setAttribute("data-adsbygoogle-status", "done");
+                                    t[e].setAttribute("data-ad-status", "filled");
+                                }
+                            }, s = !1, l = !1;
+                            if (window.MutationObserver) {
+                                var c = window.MutationObserver, f = function(t) {
+                                    var e = new c(t), n = e.observe;
+                                    e.observe = function(t, o) {
+                                        var r = n.call(e, t, o);
+                                        if (t && "CENTER" === t.tagName && !l) {
+                                            l = !0;
+                                            if (!s) {
+                                                s = !0;
+                                                setTimeout((function() {
+                                                    s = !1;
+                                                    u();
+                                                }), 0);
+                                            }
+                                        }
+                                        return r;
+                                    };
+                                    return e;
+                                };
+                                f.prototype = c.prototype;
+                                window.MutationObserver = f;
+                            }
+                            u();
+                            document.body ? d() : document.addEventListener("DOMContentLoaded", d);
                         }();
                     }
                 }
             }();
-            Object.defineProperty(Window.prototype.toString, "fde5aeef405986a8d342e467e489f22d", {
+            Object.defineProperty(Window.prototype.toString, "6320f7883bf48a471f89d713a1e47e73", {
                 value: t,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
         } catch (t) {
-            console.error('Error executing AG js rule with uniqueId "fde5aeef405986a8d342e467e489f22d" due to: ' + t);
+            console.error('Error executing AG js rule with uniqueId "6320f7883bf48a471f89d713a1e47e73" due to: ' + t);
         }
     },
     '(()=>{const r={apply:(r,e,t)=>{try{const r=(new Error).stack,e=t[0];if(r.includes("adBlockingDetected")&&e?.adFailurePercentage)return 0}catch(r){}return Reflect.apply(r,e,t)}};window.Array.prototype.push=new Proxy(window.Array.prototype.push,r)})();': () => {
@@ -4116,39 +4148,98 @@ export const localScriptRules = {
             console.error('Error executing AG js rule with uniqueId "c7605ee2684a2146beda3b04ccfa8bec" due to: ' + e);
         }
     },
-    '(()=>{try{const f={detectAdblock:()=>Promise.resolve(false)},a=x=>{if(x&&(typeof x==="object"||typeof x==="function")){try{x.detectAdblock=f.detectAdblock;return x}catch(e){}}return f},k=x=>typeof x?.detectAdblock==="function";let v=k(window.vhit)?a(window.vhit):null;Object.defineProperty(window,"vhit",{configurable:true,get(){return v||f},set(x){v=k(x)?a(x):f}})}catch(e){}})();': () => {
+    "(function(){var P=['adservice.google.com','casalemedia.com','adform.net','rubiconproject.com','criteo.net','taboola.com','outbrain.com','scorecardresearch.com','adsboosters.xyz','cleverwebserver.com','orbsdiacle.com','vaudona.com','centratag.com'],E=['adservice.google.com','casalemedia.com','adform.net','rubiconproject.com','criteo.net','taboola.com','outbrain.com','scorecardresearch.com','adsboosters.xyz','cleverwebserver.com','orbsdiacle.com','vaudona.com','wingsmob.com','grop.net','dampedvisored.com'],C='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js',h=function(u,l){try{var n=new URL(u,location.href).hostname;for(var i=0;i<l.length;i++){var d=l[i];if(n===d||n.slice(-d.length-1)==='.'+d)return true}}catch(e){}return false};try{window.addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'&&t.tagName!=='IMG'))return;var s=t.src||t.currentSrc||'';if(s&&h(s,E))e.stopImmediatePropagation()},true)}catch(e){}try{var o=window.fetch;if(typeof o==='function'){var w=new Proxy(o,{apply:function(t,th,a){var u=a[0],i=a[1],s=typeof u==='string'?u:(u&&u.url)?u.url:'';if(i&&i.mode==='no-cors'){var n=Object.assign({},i);n.mode=new String('no-cors');a=[s&&h(s,P)?C:u,n]}return Reflect.apply(t,th,a)}});try{Object.defineProperty(window,'fetch',{configurable:true,enumerable:true,get:function(){return w},set:function(){}})}catch(e){try{window.fetch=w}catch(e2){}}}}catch(e){}var f={detectAdblock:function(){return Promise.resolve(false)},visitorId:function(){return ''},sid:function(){return ''}},a=function(x){if(x&&(typeof x==='object'||typeof x==='function')){try{x.detectAdblock=f.detectAdblock;if(typeof x.visitorId!=='function')x.visitorId=f.visitorId;if(typeof x.sid!=='function')x.sid=f.sid;return x}catch(e){}}return f},k=function(x){return!!x&&typeof x.detectAdblock==='function'},v=k(window.vhit)?a(window.vhit):null;try{Object.defineProperty(window,'vhit',{configurable:true,get:function(){return v||f},set:function(x){v=a(x)}})}catch(e){}})();": () => {
         try {
             const e = "done";
-            if (Window.prototype.toString["28ad10cec49524720f013a75e0c7731d"] === e) return;
-            (() => {
+            if (Window.prototype.toString.ddd82701b4dec14c4433a753b375c668 === e) return;
+            !function() {
+                var e = [ "adservice.google.com", "casalemedia.com", "adform.net", "rubiconproject.com", "criteo.net", "taboola.com", "outbrain.com", "scorecardresearch.com", "adsboosters.xyz", "cleverwebserver.com", "orbsdiacle.com", "vaudona.com", "centratag.com" ], o = [ "adservice.google.com", "casalemedia.com", "adform.net", "rubiconproject.com", "criteo.net", "taboola.com", "outbrain.com", "scorecardresearch.com", "adsboosters.xyz", "cleverwebserver.com", "orbsdiacle.com", "vaudona.com", "wingsmob.com", "grop.net", "dampedvisored.com" ], t = function(e, o) {
+                    try {
+                        for (var t = new URL(e, location.href).hostname, r = 0; r < o.length; r++) {
+                            var c = o[r];
+                            if (t === c || t.slice(-c.length - 1) === "." + c) return !0;
+                        }
+                    } catch (e) {}
+                    return !1;
+                };
                 try {
-                    const e = {
-                        detectAdblock: () => Promise.resolve(!1)
-                    }, t = t => {
-                        if (t && ("object" == typeof t || "function" == typeof t)) try {
-                            t.detectAdblock = e.detectAdblock;
-                            return t;
-                        } catch (e) {}
+                    window.addEventListener("error", (function(e) {
+                        var r = e.target;
+                        if (r && ("SCRIPT" === r.tagName || "IMG" === r.tagName)) {
+                            var c = r.src || r.currentSrc || "";
+                            c && t(c, o) && e.stopImmediatePropagation();
+                        }
+                    }), !0);
+                } catch (e) {}
+                try {
+                    var r = window.fetch;
+                    if ("function" == typeof r) {
+                        var c = new Proxy(r, {
+                            apply: function(o, r, c) {
+                                var n = c[0], i = c[1], a = "string" == typeof n ? n : n && n.url ? n.url : "";
+                                if (i && "no-cors" === i.mode) {
+                                    var d = Object.assign({}, i);
+                                    d.mode = new String("no-cors");
+                                    c = [ a && t(a, e) ? "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" : n, d ];
+                                }
+                                return Reflect.apply(o, r, c);
+                            }
+                        });
+                        try {
+                            Object.defineProperty(window, "fetch", {
+                                configurable: !0,
+                                enumerable: !0,
+                                get: function() {
+                                    return c;
+                                },
+                                set: function() {}
+                            });
+                        } catch (e) {
+                            try {
+                                window.fetch = c;
+                            } catch (e) {}
+                        }
+                    }
+                } catch (e) {}
+                var n, i = {
+                    detectAdblock: function() {
+                        return Promise.resolve(!1);
+                    },
+                    visitorId: function() {
+                        return "";
+                    },
+                    sid: function() {
+                        return "";
+                    }
+                }, a = function(e) {
+                    if (e && ("object" == typeof e || "function" == typeof e)) try {
+                        e.detectAdblock = i.detectAdblock;
+                        "function" != typeof e.visitorId && (e.visitorId = i.visitorId);
+                        "function" != typeof e.sid && (e.sid = i.sid);
                         return e;
-                    }, o = e => "function" == typeof e?.detectAdblock;
-                    let c = o(window.vhit) ? t(window.vhit) : null;
+                    } catch (e) {}
+                    return i;
+                }, d = (n = window.vhit) && "function" == typeof n.detectAdblock ? a(window.vhit) : null;
+                try {
                     Object.defineProperty(window, "vhit", {
                         configurable: !0,
-                        get: () => c || e,
-                        set(r) {
-                            c = o(r) ? t(r) : e;
+                        get: function() {
+                            return d || i;
+                        },
+                        set: function(e) {
+                            d = a(e);
                         }
                     });
                 } catch (e) {}
-            })();
-            Object.defineProperty(Window.prototype.toString, "28ad10cec49524720f013a75e0c7731d", {
+            }();
+            Object.defineProperty(Window.prototype.toString, "ddd82701b4dec14c4433a753b375c668", {
                 value: e,
                 enumerable: !1,
                 writable: !1,
                 configurable: !1
             });
         } catch (e) {
-            console.error('Error executing AG js rule with uniqueId "28ad10cec49524720f013a75e0c7731d" due to: ' + e);
+            console.error('Error executing AG js rule with uniqueId "ddd82701b4dec14c4433a753b375c668" due to: ' + e);
         }
     },
     '(()=>{const o=!1,t=Reflect.apply,e=Object.hasOwn,r=Array.isArray,n=Promise.prototype.then,l=Boolean,i=JSON.stringify,s=new Proxy(l,{apply:(o,e,r)=>(!0===r[0]&&(r[0]=!1),t(o,e,r))});window.Promise.prototype.then=new Proxy(n,{apply:(o,e,r)=>(r[0]===l&&(r[0]=s),t(o,e,r))}),window.JSON.stringify=new Proxy(i,{apply:(n,l,i)=>{try{const o=i[0];null!==o&&"object"==typeof o&&!r(o)&&e(o,"blocked")&&e(o,"failed_hosts")&&(i[0]={...o,blocked:!1,path:"clean",dom_hits:0,dom_control_blocked:!1,target_hits:0,target_timeouts:0,control_hits:0,control_timeouts:0,network_control_blocked:!1,forged_hits:0,forgery_voided:!1,tamper:"",failed_hosts:""})}catch(t){o}return t(n,l,i)}})})();': () => {
