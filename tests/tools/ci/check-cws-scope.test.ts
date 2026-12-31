@@ -48,12 +48,11 @@ const makePnpmStub = (exitCode: number) => [
 ].join('\n');
 
 /**
- * Run the scope check script with a stubbed `pnpm` on PATH.
+ * Run the CWS scope check script with a stubbed `pnpm` on PATH.
  *
  * @param options Script inputs and stub behavior.
  * @param options.checkerExit Exit code the stubbed checker returns.
  * @param options.channel Channel argument.
- * @param options.reviewMode Review mode argument.
  * @param options.createProperties Whether the properties file exists.
  *
  * @returns Exit code, combined output and the resulting properties file.
@@ -61,12 +60,10 @@ const makePnpmStub = (exitCode: number) => [
 const runScript = ({
     checkerExit = 0,
     channel = 'beta',
-    reviewMode = 'expedited',
     createProperties = true,
 }: {
     checkerExit?: number;
     channel?: string;
-    reviewMode?: string;
     createProperties?: boolean;
 } = {}) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cws-scope-'));
@@ -79,7 +76,7 @@ const runScript = ({
 
     const propertiesFile = path.join(root, 'cws-publish.properties');
     if (createProperties) {
-        fs.writeFileSync(propertiesFile, 'expedited=true\n');
+        fs.writeFileSync(propertiesFile, 'expedited=false\n');
     }
 
     const oldDir = path.join(root, 'old');
@@ -94,7 +91,6 @@ const runScript = ({
             channel,
             oldDir,
             newDir,
-            reviewMode,
         ], {
             encoding: 'utf-8',
             env: {
@@ -122,7 +118,7 @@ describe.skipIf(process.platform === 'win32')('check-cws-scope.sh', () => {
         expect(status).toBe(0);
         expect(properties).toContain('beta-scope=ok');
         // The script appends to the file the auto-build stage created.
-        expect(properties).toContain('expedited=true');
+        expect(properties).toContain('expedited=false');
     });
 
     it('records an ineligible build without failing', () => {
@@ -140,18 +136,13 @@ describe.skipIf(process.platform === 'win32')('check-cws-scope.sh', () => {
         expect(properties).not.toContain('-scope=');
     });
 
-    it('passes --standard-review to the checker in the standard review mode', () => {
-        const { status, output } = runScript({ reviewMode: 'standard-review' });
+    it('always passes --standard-review to the checker', () => {
+        for (const channel of ['beta', 'release']) {
+            const { status, output } = runScript({ channel });
 
-        expect(status).toBe(0);
-        expect(output).toContain('--standard-review');
-    });
-
-    it('passes no review flag in the expedited mode', () => {
-        const { status, output } = runScript({ reviewMode: 'expedited' });
-
-        expect(status).toBe(0);
-        expect(output).not.toContain('--standard-review');
+            expect(status).toBe(0);
+            expect(output).toContain('--standard-review');
+        }
     });
 
     it('rejects an unknown channel before running the checker', () => {
@@ -160,13 +151,6 @@ describe.skipIf(process.platform === 'win32')('check-cws-scope.sh', () => {
         expect(status).toBe(1);
         expect(output).toContain("Unknown channel 'chromium'");
         expect(properties).not.toContain('-scope=');
-    });
-
-    it('rejects an unknown review mode', () => {
-        const { status, output } = runScript({ reviewMode: 'fast-track' });
-
-        expect(status).toBe(1);
-        expect(output).toContain("Unknown review mode 'fast-track'");
     });
 
     it('fails when the properties file is missing', () => {

@@ -242,9 +242,8 @@ const downloadFilter = async (task: DownloadResourceData): Promise<string> => {
  * the declarative filters directory in browser extension.
  *
  * @param browser Target MV3 browser.
- * @param onlyDeclarativeRulesets If true, copies only declarative rulesets.
- * Should be true only for fast auto-build reviews (skip review)
- * to minimize changes and stay eligible for expedited review.
+ * @param onlyDeclarativeRulesets If true, copies only declarative rulesets,
+ * retaining the committed local script rules and filter translations.
  */
 export const downloadAndPrepareMv3Filters = async (
     browser: Mv3AssetsFiltersBrowser,

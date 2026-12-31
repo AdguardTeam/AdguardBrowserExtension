@@ -40,11 +40,10 @@ import { updateTestcasesScriptRules } from './resources/update-local-test-script
  */
 const resourcesMv3 = async (localResourcesBrowsers: readonly Mv3AssetsFiltersBrowser[]) => {
     console.log('Downloading resources for MV3...');
-    // Skip translations and local resources only during fast auto-build with
-    // skip review flow to minimize changes and stay eligible for expedited
-    // review. Targets whose local resources are not refreshed keep their
-    // committed local script rules and filter translations, so only the
-    // declarative rulesets are copied for them.
+    // Skip translations and local resources only for targets outside the
+    // requested local resources scope. Targets whose local resources are not
+    // refreshed keep their committed local script rules and filter
+    // translations, so only the declarative rulesets are copied for them.
     await Promise.all(MV3_ASSETS_FILTERS_BROWSERS.map((browser) => {
         const onlyDeclarativeRulesets = !localResourcesBrowsers.includes(browser);
         return downloadAndPrepareMv3Filters(browser, onlyDeclarativeRulesets);
@@ -56,9 +55,9 @@ const resourcesMv3 = async (localResourcesBrowsers: readonly Mv3AssetsFiltersBro
     } else {
         console.log(`Updating local resources for MV3 (${localResourcesBrowsers.join(', ')})...`);
         // The testcases refresh (step 3) runs only on a full update: it depends
-        // on the testcases API, which a scoped expedited update must not. The
-        // MV3 local script rules embed the statically imported TESTCASES_RULES,
-        // so a scoped update still uses the committed list.
+        // on the testcases API, which a scoped update must not. The MV3 local
+        // script rules embed the statically imported TESTCASES_RULES, so a
+        // scoped update still uses the committed list.
         if (localResourcesBrowsers.length === MV3_ASSETS_FILTERS_BROWSERS.length) {
             await updateTestcasesScriptRules();
             console.log('Local script rules from testcases updated');

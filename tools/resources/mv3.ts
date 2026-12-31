@@ -53,8 +53,7 @@ export const getDnrRulesetsBrowser = (browser: Mv3AssetsFiltersBrowser): Browser
 
 /**
  * Value of {@link LOCAL_RESOURCES_OPTION} which skips the local resources
- * update entirely, e.g. during the expedited Chrome Web Store filter-update
- * flow.
+ * update entirely.
  */
 export const LOCAL_RESOURCES_NONE = 'none';
 
@@ -101,9 +100,9 @@ const isMv3AssetsFiltersBrowser = (value: string): value is Mv3AssetsFiltersBrow
  *
  * Without options, local resources are updated for every MV3 target. The
  * browser list keeps the declarative rulesets of all targets up to date while
- * refreshing the local script rules only for the listed targets — the
- * expedited auto-build uses it to keep the Chrome package eligible for skip
- * review while still refreshing the Edge local script rules.
+ * refreshing the local script rules and filter translations only for the
+ * listed targets; the other targets keep their committed local script rules
+ * and filter translations.
  *
  * @param argv Process arguments.
  *

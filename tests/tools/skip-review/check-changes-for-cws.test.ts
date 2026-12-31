@@ -239,12 +239,13 @@ const makeManifestWithUpdateUrl = (version: string, updateUrl?: string): string 
 };
 
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-// The Dockerfile invokes the tool without the `.ts` extension.
+// `tools/ci/auto-build.sh` calls `tools/ci/check-cws-scope.sh`, which invokes
+// this tool without the `.ts` extension.
 const CLI_SCRIPT = 'tools/skip-review/check-changes-for-cws';
 
 /**
- * Run the checker CLI exactly as the Dockerfile does: extensionless entry
- * point through tsx.
+ * Run the checker CLI exactly as `tools/ci/check-cws-scope.sh` does:
+ * extensionless entry point through tsx.
  *
  * @param args CLI arguments.
  *
@@ -500,8 +501,14 @@ describe('compareManifestsAndRules', () => {
             oldFiles,
             { ...newFiles, 'background.js': 'console.log(2);' },
             async ({ oldDir, newDir }) => {
-                await expect(compareManifestsAndRules(oldDir, newDir, CheckMode.StandardReview))
-                    .rejects.toThrow('❌ Files outside the allowed scope were changed!');
+                const error = await compareManifestsAndRules(oldDir, newDir, CheckMode.StandardReview)
+                    .catch((e: unknown) => e);
+
+                expect(error).toBeInstanceOf(CwsEligibilityError);
+                const message = (error as Error).message;
+                expect(message).toContain('❌ Files outside the allowed scope were changed!');
+                expect(message).not.toContain('unpublished full-resources auto-build');
+                expect(message).not.toContain(EXPEDITED_SCOPE_HINT_HEADING);
             },
         );
     });
@@ -587,7 +594,10 @@ describe('compareManifestsAndRules', () => {
         );
     });
 
-    it('explains the scope when the ruleset list changes', async () => {
+    it.each([
+        CheckMode.StandardReview,
+        CheckMode.Expedited,
+    ])('reports the ruleset declaration recovery hint in %s mode', async (mode) => {
         const newManifest = JSON.parse(makeManifest('5.5.2.2'));
         newManifest.declarative_net_request.rule_resources.push({
             id: 'ruleset_2',
@@ -599,8 +609,15 @@ describe('compareManifestsAndRules', () => {
             { 'manifest.json': makeManifest('5.5.2.1') },
             { 'manifest.json': JSON.stringify(newManifest, null, 4) },
             async ({ oldDir, newDir }) => {
-                await expect(compareManifestsAndRules(oldDir, newDir, CheckMode.StandardReview))
-                    .rejects.toThrow('outside the change scope of an auto-published build');
+                const error = await compareManifestsAndRules(oldDir, newDir, mode)
+                    .catch((e: unknown) => e);
+
+                expect(error).toBeInstanceOf(CwsEligibilityError);
+                const message = (error as Error).message;
+                expect(message).toContain('The ruleset declaration cannot change for this submission');
+                expect(message).toContain('In the manual hotfix flow, stop before deploy');
+                expect(message).toContain('For auto-build recovery, see DEPLOYMENT.md');
+                expect(message).toContain(RULESET_DECLARATION_HINT_HEADING);
             },
         );
     });
@@ -639,27 +656,6 @@ describe('CwsEligibilityError', () => {
             { ...baseNewFiles, 'filters/declarative/ruleset_1/ruleset_1.json': UNSAFE_RULES },
             async ({ oldDir, newDir }) => {
                 await expect(compareManifestsAndRules(oldDir, newDir, CheckMode.Expedited))
-                    .rejects.toBeInstanceOf(CwsEligibilityError);
-            },
-        );
-    });
-
-    it('is thrown when the ruleset declaration changes', async () => {
-        const newManifest = JSON.parse(makeManifest('5.5.2.2'));
-        newManifest.declarative_net_request.rule_resources.push({
-            id: 'ruleset_2',
-            enabled: true,
-            path: 'filters/declarative/ruleset_2/ruleset_2.json',
-        });
-
-        await withFixture(
-            baseOldFiles,
-            {
-                ...baseNewFiles,
-                'manifest.json': JSON.stringify(newManifest, null, 4),
-            },
-            async ({ oldDir, newDir }) => {
-                await expect(compareManifestsAndRules(oldDir, newDir, CheckMode.StandardReview))
                     .rejects.toBeInstanceOf(CwsEligibilityError);
             },
         );
@@ -730,7 +726,7 @@ describe.skipIf(process.platform === 'win32')('CLI entry point', () => {
         'filters/declarative/ruleset_1/ruleset_1.json': UNSAFE_RULES,
     };
 
-    it('runs when invoked extensionless and reports an ineligible build with exit code 2', async () => {
+    it('runs when invoked extensionless and reports the manual hotfix scope hint with exit code 2', async () => {
         await withFixture(
             {
                 'manifest.json': makeManifest('5.5.2.1'),
@@ -745,11 +741,24 @@ describe.skipIf(process.platform === 'win32')('CLI entry point', () => {
             async ({ oldDir, newDir }) => {
                 const { status, output } = runCli([oldDir, newDir]);
 
-                // Exit code 2 tells the Dockerfile to skip the CWS publish
-                // instead of failing the build, so the Edge publish still runs.
+                // Exit code 2 means the build is not eligible for skip review;
+                // exit code 1 is a real error.
                 expect(status).toBe(2);
                 expect(output).toContain('❌ Files outside the allowed scope were changed!');
-                expect(output).toContain('Auto-build failed on the expedited scope check');
+                expect(output).toContain('background.js');
+                expect(output).toContain(
+                    'Skip review does not allow the reported changes outside the declared rule resources',
+                );
+                expect(output).toContain(
+                    'If the diffs above show `filters/` changes left by an unpublished full-resources auto-build',
+                );
+                expect(output).toContain(
+                    'ship those changes with standard review or revert them before retrying skip review',
+                );
+                expect(output).toContain(
+                    'See DEPLOYMENT.md, "Manual hotfix failed on the expedited scope check '
+                    + 'after an unpublished full-resources build".',
+                );
             },
         );
     });
