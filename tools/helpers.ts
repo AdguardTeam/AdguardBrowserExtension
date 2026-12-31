@@ -238,7 +238,7 @@ export const updateManifest = (
     const result: WebExtensionManifest = {
         // Passing build number to the version in the manifest
         // to make each build unique and easily identifiable, since we often
-        // update builds for MV3 via skip review process.
+        // update MV3 builds via the standard-review auto-build.
         version: getFormattedVersion(packageJson.version),
         manifest_version: manifestVersion,
         name,

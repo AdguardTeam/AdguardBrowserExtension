@@ -156,7 +156,7 @@ Workflow files:
   `publish-release.yml` runs whose `Notify` job did not run successfully (for
   example a pending run replaced before it started); posts a Slack alert to
   `#adguard-extension-vcs`
-- `auto-build.yml` — twice-daily rulesets update + CWS/Edge auto-publish
+- `auto-build.yml` — twice-daily resources update + CWS/Edge auto-publish
 - `cleanup-merged-branch.yml` — deletes a merged PR head branch through
   `AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master`
   unless it matches the keep-list. The caller overrides the shared default
@@ -184,7 +184,7 @@ mid-release runtime failures, so configure them before the first run.
 | `VAULT_URL` | Vault OIDC in publish, auto-build, and prepare-release |
 | `ARTIFACT_KEEPER_URL` | internal Artifact Keeper npm registry for the dnr-rulesets update in auto-build (and prepare-release `update-resources`) and for the resources freshness guard in prepare-release and publish-release; required non-empty by both release workflows |
 | `TOKENGUARD_BASE_URL` | optional TokenGuard base URL for the dangerous-rules check in auto-build and prepare-release (default `https://tokenguard.int.agrd.dev/api/v1/`) |
-| `TOKENGUARD_MODEL` | optional TokenGuard model for the dangerous-rules check in auto-build and prepare-release (default `deepseek-v4-flash`) |
+| `TOKENGUARD_MODEL` | optional TokenGuard model for the dangerous-rules check in auto-build (default `deepseek-flash`) and prepare-release (default `deepseek-v4-flash`) |
 | `CHROME_WEBSTORE_MV3_ITEM_ID` | CWS MV3 publish (release) |
 | `CHROME_WEBSTORE_MV3_BETA_ITEM_ID` | CWS MV3 publish (beta) |
 | `EDGE_ADDONS_PRODUCT_ID` | Edge Add-ons publish |
@@ -641,17 +641,20 @@ variants are noted.
   exist with the exact names the workflow resolves, otherwise GitHub silently
   auto-creates the missing environment without approval gates.
 - **Auto-build workflow change must be back-ported to the stable branch.** The
-  scheduled run takes `auto-build.yml` from `master` but every job checks out
-  `stable/v5.6`, so the Docker stages and scripts the workflow uses
-  (`verify-cws`, `tools/ci/check-publish-state.sh`, `cws-publish.properties`)
-  must exist on `stable/v5.6` before or atomically with the workflow change.
-  Otherwise every run commits the version bump and then fails on the missing
-  properties file. The order is reversed for changes that alter the publish
-  gating: a Docker stage that stops failing the build (for example the CWS scope
-  check, which now only skips the CWS publish and records the outcome in
-  `cws-publish.properties`) must not reach `stable/v5.6` before the workflow
-  that reads that outcome, or the old workflow publishes the ineligible build to
-  CWS. Land such changes on `master` first and sync `stable/v5.6` afterwards.
+  scheduled workflow comes from `master` and checks out `stable/v5.6`, so the
+  Docker stages, helper scripts, and properties contract used by the changed
+  workflow (`verify-cws`, `tools/ci/check-publish-state.sh`,
+  `cws-publish.properties`) must exist on `stable/v5.6` before or together
+  with the workflow change. Otherwise the run can commit the version bump and
+  then fail on a missing properties file or a later verification helper.
+  Land the `Dockerfile` and the scripts it calls together: a mix of old and new
+  files can fail before that commit or check the build for the wrong review.
+  For changes that alter publish gating, the order is reversed: a Docker stage
+  that stops failing the build (for example the CWS scope check, which now only
+  skips the CWS publish and records the outcome in `cws-publish.properties`)
+  must not reach `stable/v5.6` before the workflow that reads that outcome, or
+  the old workflow publishes the ineligible build to CWS. Land such changes on
+  `master` first and sync `stable/v5.6` afterwards.
 - **Auto-build publish job failed, but the extension is in the store.** CWS
   occasionally answers HTTP 502 on the publish call after the upload already
   succeeded. The `verify-cws-*` job checks the store state right after such a
@@ -659,47 +662,47 @@ variants are noted.
   build, the failure was benign; `1` — the version is not in the store, the
   failure is real; `2` — the check itself failed (Vault/OIDC or CWS API error),
   so the store state is unknown and must be checked manually. There is no
-  automatic standard-review fallback for a failed expedited publish. After a
-  real failure, re-running the publish job may be rejected by CWS as a
-  duplicate-version upload; in that case publish manually from the CWS
-  dashboard.
-- **Auto-build skipped the CWS publish (scope check).** The built package
-  changed something the requested review may not ship: in the standard-review
-  mode any file outside `filters/` compared to the published extension, and in
-  the expedited mode anything outside the manifest `rule_resources` — for
-  example locale updates that arrived with a master merge, or `filters/` changes
-  committed by an unpublished full-resources run (see the next entry). The
-  auto-build skips the CWS publish jobs, so the store keeps serving the previous
-  build until a standard-review submission ships the changes. The Edge
-  submission is not affected and is still made. Investigate and remove the
-  out-of-scope change before the next auto-build. The generated
-  `filters/local_script_rules.js` is inlined into the MV3 `pages/background.js`,
-  so the check allows that bundle to change when the rules module changed as
-  well; every other out-of-scope file still skips the CWS publish.
+  automatic fallback or retry for a failed publish. After a real failure,
+  re-running the publish job may be rejected by CWS as a duplicate-version
+  upload; in that case publish manually from the CWS dashboard.
+- **Auto-build skipped the CWS publish (scope check).** Every auto-build runs
+  the full resources update and requests the standard review, and the scope
+  check runs in `standard-review` mode: the built package may only change files
+  under `filters/` compared to the published extension. Full updates can trigger
+  out-of-scope skips — for example locale updates that arrived with a master
+  merge. The auto-build skips the CWS publish jobs, so the store keeps serving
+  the previous build, while the Edge submission is not affected and is still
+  made. `report-cws-scope` fails the run. Investigate and remove the
+  out-of-scope change before the next auto-build. Standard review can be slow,
+  held, or rejected, and submission does not guarantee CWS approval or live
+  availability. The generated `filters/local_script_rules.js` is inlined into
+  the MV3 `pages/background.js`, so the check allows that bundle to change when
+  the rules module changed as well; every other out-of-scope file still skips
+  the CWS publish.
 - **Auto-build failed on the ruleset declaration check.** A ruleset was added
   to or removed from `declarative_net_request.rule_resources` in the built
   manifest. The manifest is outside the change scope an auto-published build
-  may touch (safe rules for skip review, files under `filters/` for the
-  standard review), so the build is never published to the Chrome Web Store
-  automatically: the auto-build skips the CWS publish jobs and still submits the
-  build to Edge, which reviews every submission. Ship the change through the
-  regular release process, or revert the ruleset update on `stable/v5.6` before
-  the next auto-build.
-- **Auto-build failed on the expedited scope check after an unpublished
-  full-resources build.** A full-resources build commits `filters/` changes that
-  only the standard review may ship, but when the CWS channel is unavailable the
-  publish job is skipped, so those changes sit on `stable/v5.6` without ever
-  reaching the store. Every later expedited build then fails the scope check
-  because the changes are not in `rule_resources` (the expedited error in
-  `tools/skip-review/check-changes-for-cws.ts` points here): the auto-build
-  skips the CWS publish jobs, while the Edge submission is still made. Wait for
-  the next full-resources run with an available channel: its standard-review
-  submission publishes the changes and later expedited checks pass again. To
-  unblock sooner, revert only the generated `filters/` changes of that run's
+  may touch (files under `filters/` for the standard review), so the build is
+  never published to the Chrome Web Store automatically: the auto-build skips
+  the CWS publish jobs and still submits the build to Edge, which reviews every
+  submission. Ship the change through the regular release process, or revert the
+  ruleset update on `stable/v5.6` before the next auto-build.
+- <a name="manual-hotfix-scope-recovery"></a> **Manual hotfix failed on the expedited scope check after an unpublished
+  full-resources build.** This entry applies only to the manual hotfix flow;
+  the auto-build always uses standard review. A full-resources auto-build
+  commits `filters/` changes that only standard review may ship. When the
+  auto-build does not publish such a build, those changes stay on
+  `stable/v5.6` without reaching the store. Until a later auto-build publishes
+  those changes, every manual hotfix expedited check fails on them because
+  they are not in `rule_resources` (the expedited error in
+  `tools/skip-review/check-changes-for-cws.ts` points here). Usually it is
+  enough to wait for that auto-build. Otherwise, recover with a
+  standard-review submission, or revert only the generated `filters/` changes
+  of that auto-build's
   `[skip ci] Rulesets update & increment patch version (autobuild-v…)` commit
-  on `stable/v5.6` — they are recreated by the next full-resources run — and
-  keep its `package.json` version bump: reverting it too would make the next run
-  rebuild a version that has already been submitted to Edge.
+  on `stable/v5.6` — they are recreated by the next full-resources run —
+  while keeping its `package.json` version bump: reverting it too would make
+  the next run rebuild a version that has already been submitted to Edge.
 - **Edge submission skipped (`InProgressSubmission`).** The product already has
   a submission in review and the Edge API refuses a publish while one is in
   flight; the upload only replaces the draft, it does not cancel the review.

@@ -65,11 +65,11 @@ export const LOCAL_SCRIPT_RULES_FILE = 'filters/local_script_rules.js';
 const SCOPE_ERROR_MESSAGE = '❌ Files outside the allowed scope were changed!';
 
 /**
- * Heading of the DEPLOYMENT.md entry explaining the recovery for the recurring
- * expedited failure. Pinned by a test, so a doc rename cannot leave the error
- * pointing at a missing section.
+ * Heading of the DEPLOYMENT.md entry explaining the recovery for the manual
+ * hotfix expedited failure. Pinned by a test, so a doc rename cannot leave the
+ * error pointing at a missing section.
  */
-export const EXPEDITED_SCOPE_HINT_HEADING = 'Auto-build failed on the expedited scope check after an '
+export const EXPEDITED_SCOPE_HINT_HEADING = 'Manual hotfix failed on the expedited scope check after an '
     + 'unpublished full-resources build';
 
 /**
@@ -79,14 +79,15 @@ export const EXPEDITED_SCOPE_HINT_HEADING = 'Auto-build failed on the expedited 
 export const RULESET_DECLARATION_HINT_HEADING = 'Auto-build failed on the ruleset declaration check';
 
 /**
- * Hint appended to the scope error in the expedited mode. A full-resources
- * build whose publish was skipped (the CWS channel was unavailable) leaves
- * changes committed to the stable branch that keep failing every expedited
- * check until the next standard-review submission lands.
+ * Hint appended to the scope error in the expedited mode used by the manual
+ * hotfix flow. It states the scope rule and gives conditional recovery guidance
+ * for changes left by an unpublished full-resources auto-build.
  */
-const EXPEDITED_SCOPE_ERROR_HINT = 'A full-resources build that could not be published is not in '
-    + 'the extension published to CWS: its committed changes keep failing expedited checks until the '
-    + `next standard-review submission lands. See DEPLOYMENT.md, "${EXPEDITED_SCOPE_HINT_HEADING}".`;
+const EXPEDITED_SCOPE_ERROR_HINT = 'Skip review does not allow the reported changes '
+    + 'outside the declared rule resources. '
+    + 'If the diffs above show `filters/` changes left by an unpublished full-resources auto-build, '
+    + 'ship those changes with standard review or revert them before retrying skip review. '
+    + `See DEPLOYMENT.md, "${EXPEDITED_SCOPE_HINT_HEADING}".`;
 
 /**
  * Modes of the extension change check, matching the Chrome Web Store review
@@ -110,10 +111,12 @@ export enum CheckMode {
 /**
  * Error thrown when the build is not eligible for the requested CWS review:
  * changes outside the review scope, unsafe rules in the expedited mode, or a
- * changed ruleset declaration. The build itself is valid — the auto-build only
- * skips the CWS publish jobs for it and keeps publishing the Edge submission,
- * which always goes through the standard Edge review. The CLI reports this
- * error with exit code 2 to tell it apart from a real build error (exit code 1).
+ * changed ruleset declaration. The build itself is valid — the auto-build
+ * records this outcome in `cws-publish.properties` for its conditional CWS
+ * publish jobs and keeps the Edge submission, which always uses standard
+ * review. In the manual hotfix flow, exit code 2 means stop before deploy. The
+ * CLI reports this error with exit code 2 to tell it apart from a real build
+ * error (exit code 1).
  */
 export class CwsEligibilityError extends Error {}
 
@@ -129,12 +132,11 @@ const DIFF_FILES_PREFIX = 'Files ';
 const DIFF_FILES_SUFFIX = ' differ';
 
 /**
- * Hint appended to the ruleset declaration error: the manifest is always
- * outside the scope an auto-published build may change, whatever the mode.
+ * Hint for the ruleset declaration error, used in both review modes.
  */
-const RULESET_DECLARATION_SCOPE_HINT = 'The manifest is outside the change scope of an auto-published build '
-    + '(safe rules for skip review, files under `filters/` for the standard review), so this build cannot be '
-    + `published automatically. See DEPLOYMENT.md, "${RULESET_DECLARATION_HINT_HEADING}".`;
+const RULESET_DECLARATION_SCOPE_HINT = 'The ruleset declaration cannot change for this submission. '
+    + 'In the manual hotfix flow, stop before deploy. For auto-build recovery, '
+    + `see DEPLOYMENT.md, "${RULESET_DECLARATION_HINT_HEADING}".`;
 
 /**
  * Read and parse JSON file.
@@ -784,8 +786,7 @@ export const compareManifestsAndRules = async (
 
         return ruleResources.some(({ path: rulesetPath }) => rulesetPath === relativeFilePath);
     };
-    // Explain the recurring expedited failure caused by an unpublished
-    // full-resources build instead of the bare scope error.
+    // Only the expedited mode has a recovery hint.
     const scopeErrorHint = mode === CheckMode.Expedited ? EXPEDITED_SCOPE_ERROR_HINT : undefined;
 
     await ensureOnlyAllowedChanges(oldDir, newDir, isAllowedChange, scopeErrorHint, changedFiles);
@@ -821,9 +822,11 @@ program
             const err = e as any;
             console.log(`Error: ${err && err.message ? err.message : err}`);
             // A build that is not eligible for the requested CWS review is not
-            // broken: the auto-build skips the CWS publish for it (see
-            // `tools/ci/check-cws-scope.sh`) and keeps the Edge submission.
-            // Every other error is a real failure.
+            // broken: the auto-build records that result in
+            // `cws-publish.properties` (see `tools/ci/check-cws-scope.sh`), so
+            // its conditional CWS publish jobs are skipped while the Edge
+            // submission continues. In the manual hotfix flow, exit code 2
+            // means stop before deploy. Every other error is a real failure.
             process.exit(e instanceof CwsEligibilityError ? 2 : 1);
         }
     });
@@ -841,10 +844,11 @@ const isMain = (): boolean => {
     }
 
     // tsx executes extensionless entry points without rewriting
-    // `process.argv[1]`, so the `.ts` extension may be missing here: the
-    // Dockerfile invokes the tool as
-    // `pnpm tsx tools/skip-review/check-changes-for-cws ...`. Resolve real
-    // paths so a symlinked checkout or entry point compares equal as well.
+    // `process.argv[1]`, so the `.ts` extension may be missing here:
+    // `tools/ci/check-cws-scope.sh` calls the tool as
+    // `pnpm tsx tools/skip-review/check-changes-for-cws ...` without the `.ts`
+    // extension. Resolve real paths so a symlinked checkout or entry point
+    // compares equal as well.
     const entryPath = path.resolve(entry);
     const modulePath = fs.realpathSync(fileURLToPath(import.meta.url));
     return [entryPath, `${entryPath}.ts`].some((candidate) => {

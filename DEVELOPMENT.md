@@ -878,17 +878,14 @@ resources update runs only for the listed targets: the other targets keep their
 committed local script rules and filter translations, so only the declarative
 rulesets are copied for them. A listed target gets a full local resources
 update, which also copies the filter translations (`filters_i18n.json`) and the
-local script rules (`local_script_rules.json`). The expedited auto-build uses it
-to keep the Chrome package eligible for skip review while still refreshing the
-Edge package, which is not subject to the Chrome Web Store restriction. The
-testcases refresh (step 3) runs only on a full update: it depends on the
-testcases API, which a scoped expedited update must not. The MV3 local script
-rules embed the statically imported `TESTCASES_RULES`, so a scoped update still
-uses the committed list.
+local script rules (`local_script_rules.json`). The testcases refresh (step 3)
+runs only on a full update: it depends on the testcases API, which a scoped
+update must not. The MV3 local script rules embed the statically imported
+`TESTCASES_RULES`, so a scoped update still uses the committed list.
 
 With `--local-resources=none`, MV3 preparation copies only declarative rulesets
 and skips translation, testcase and local script updates. This mode is intended
-for the expedited Chrome Web Store filter-update flow, not normal builds.
+for a declarative-rulesets-only update, not normal builds.
 
 See [dangerous rules documentation](tools/resources/dangerous-rules/README.md) for more details about the dangerous rules detection process.
 
@@ -1270,12 +1267,17 @@ This guide explains how to update MV3 rulesets and submit them for Chrome Web St
     pnpm tsx tools/skip-review/check-changes-for-cws.ts ./tmp/extension-beta-latest ./build/beta/chrome-mv3
     ```
 
-    The tool exits with `0` when the changes are acceptable for the requested
-    review, `2` when the build is not eligible for the CWS review (the
-    auto-build skips the CWS publish for it and still submits the build to
-    Edge), and `1` on a real error.
+    The tool exits with `0` when the changes are acceptable for skip review,
+    `2` when the build is not eligible for skip review, and `1` on a real
+    error. Continue to step 9 only after exit `0`. On exit `2`, stop the
+    skip-review flow and follow the diagnostic printed by the tool. For a
+    scope error, inspect the printed file diffs. If they show `filters/`
+    changes left by an unpublished full-resources auto-build, follow the
+    [manual hotfix recovery
+    instructions](DEPLOYMENT.md#manual-hotfix-scope-recovery). On exit `1`,
+    fix the reported error and rerun the check.
 
-9. **Deploy:**
+9. **Deploy after a successful check:**
 
     - Run `prepare-release.yml` / `publish-release.yml` (GitHub Actions)
     - Upload the extension to Chrome Web Store

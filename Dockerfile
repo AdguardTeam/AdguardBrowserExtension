@@ -815,8 +815,10 @@ COPY --from=cws-summary /out/ /
 
 # ============================================================================
 # Stage: auto-build
-# Updates filter rulesets, increments version, builds beta+release chrome-mv3
-# and release edge-mv3
+# Runs tools/ci/auto-build.sh: updates filter rulesets with the full MV3
+# resources update, increments version, builds beta+release chrome-mv3 and
+# release edge-mv3, and requests the standard CWS review with scope checks for
+# every available channel
 # Outputs: artifacts (zips + build.txt + cws-publish.properties) + modified
 # source files (rulesets, locales, local script rules and package.json) for git
 # commit
@@ -835,102 +837,24 @@ ARG RELEASE_CHANNEL_AVAILABLE
 ARG DNR_RULESETS_REGISTRY
 # TokenGuard endpoint and model for the dangerous-rules check
 # (tools/resources/dangerous-rules/safety-checker.ts). CI passes repository
-# variables with production defaults; the guards below fail the build fast
-# when they are missing instead of letting the check silently fall back to
-# the hardcoded defaults in the script.
+# variables with production defaults; the guards in tools/ci/auto-build.sh
+# fail the build fast when they are missing instead of letting the check
+# silently fall back to the hardcoded defaults in the script.
 ARG TOKENGUARD_BASE_URL
 ARG TOKENGUARD_MODEL
-# CWS item IDs for the skip-review change check. CI must pass the same
+# CWS item IDs for the CWS scope check. CI must pass the same
 # repository variables the publish jobs use: the downloader's fallback to the
 # hardcoded IDs is the residual hazard after a CWS listing migration, because
-# the check would then compare against the old listing.
+# the check would then compare against the old listing. The guards in
+# tools/ci/auto-build.sh fail the build fast when an available channel has no
+# ID.
 ARG CWS_BETA_ITEM_ID
 ARG CWS_RELEASE_ITEM_ID
 
 RUN --mount=type=cache,target=/pnpm-store,id=browser-extension-pnpm \
     --mount=type=secret,id=TOKENGUARD_API_KEY \
     echo "${TEST_RUN_ID}" > /tmp/.test-run-id && \
-    pnpm config set store-dir /pnpm-store && \
-    # Mark time before modifications to detect changed files later.
-    # We use a marker file instead of git diff to avoid copying the whole
-    # .git directory into the Docker image.
-    touch /tmp/.pre-update-marker && \
-    # Mondays and Thursdays do a full resources update and request the standard
-    # CWS review: the Monday and Thursday builds collect the fixes made since
-    # the previous full update, so the build may contain changes that are not
-    # eligible for skip review (mirrors the Bamboo job). All other days update
-    # only the declarative rulesets for the Chrome package and request
-    # expedited (skip) review. Edge has no skip-review mode, so its local
-    # script rules are refreshed on every run regardless of the review mode.
-    if [ "$(date -u +%u)" = "1" ] || [ "$(date -u +%u)" = "4" ]; then \
-        EXPEDITED=false; \
-    else \
-        EXPEDITED=true; \
-    fi && \
-    # Update rulesets.
-    TOKENGUARD_API_KEY="$(cat /run/secrets/TOKENGUARD_API_KEY)" && \
-    : "${TOKENGUARD_API_KEY:?TOKENGUARD_API_KEY secret not provided}" && \
-    : "${TOKENGUARD_BASE_URL:?TOKENGUARD_BASE_URL build arg not provided}" && \
-    : "${TOKENGUARD_MODEL:?TOKENGUARD_MODEL build arg not provided}" && \
-    if [ "${EXPEDITED}" = "true" ]; then \
-      TOKENGUARD_API_KEY="${TOKENGUARD_API_KEY}" pnpm resources:mv3 --local-resources=edge-mv3; \
-    else \
-      TOKENGUARD_API_KEY="${TOKENGUARD_API_KEY}" pnpm resources:mv3; \
-    fi && \
-    # Increment patch version.
-    pnpm increment && \
-    # Build both channels; Edge MV3 is submitted as the release build only.
-    pnpm beta chrome-mv3 --zip && \
-    pnpm release chrome-mv3 --zip && \
-    pnpm release edge-mv3 --zip && \
-    mkdir -p /out/artifacts && \
-    # Publish mode for the workflow jobs: expedited/skip review on other days,
-    # standard review on Mondays and Thursdays. The per-channel scope outcomes
-    # below are appended to the same file.
-    echo "expedited=${EXPEDITED}" > /out/artifacts/cws-publish.properties && \
-    # Compare the build with the extension currently published in CWS before
-    # publishing it: an expedited build must contain only safe rule resources,
-    # while a standard-review (full-resources) build may only change files
-    # under `filters/`, so the standard review never ships unexpected code
-    # changes. EXPEDITED=false (full-resources) maps to the standard review
-    # here; the expedited mode passes no flag.
-    #
-    # A build that is not eligible for the requested CWS review must not be
-    # submitted to CWS, but it is still a valid build: the Edge submission
-    # always goes through the standard Edge review, so a scope mismatch skips
-    # only the CWS publish jobs and never blocks the Edge publish. The helper
-    # records the outcome per channel in the properties file for the workflow
-    # publish jobs; every failure that is not "ineligible" aborts the build.
-    if [ "${EXPEDITED}" = "true" ]; then \
-      review_mode="expedited"; \
-    else \
-      review_mode="standard-review"; \
-    fi && \
-    if [ "${BETA_CHANNEL_AVAILABLE}" = "true" ]; then \
-      CWS_BETA_ITEM_ID="${CWS_BETA_ITEM_ID}" pnpm tsx tools/skip-review/download-latest-extension-mv3 beta && \
-      bash tools/ci/check-cws-scope.sh /out/artifacts/cws-publish.properties beta ./tmp/extension-beta-latest ./build/beta/chrome-mv3 "${review_mode}"; \
-    fi && \
-    if [ "${RELEASE_CHANNEL_AVAILABLE}" = "true" ]; then \
-      CWS_RELEASE_ITEM_ID="${CWS_RELEASE_ITEM_ID}" pnpm tsx tools/skip-review/download-latest-extension-mv3 release && \
-      bash tools/ci/check-cws-scope.sh /out/artifacts/cws-publish.properties release ./tmp/extension-release-latest ./build/release/chrome-mv3 "${review_mode}"; \
-    fi && \
-    cat /out/artifacts/cws-publish.properties && \
-    # Collect build artifacts.
-    mv build/beta/chrome-mv3.zip /out/artifacts/chrome-mv3-beta.zip && \
-    mv build/release/chrome-mv3.zip /out/artifacts/chrome-mv3-release.zip && \
-    mv build/release/edge-mv3.zip /out/artifacts/edge-mv3-release.zip && \
-    cp build/release/build.txt /out/artifacts/ && \
-    # Collect modified source files for git commit.
-    # Uses marker file to find files changed by pnpm resources:mv3 and pnpm increment.
-    # Build exclusion args from gitignore-excludes.txt (generated on host by generate-find-excludes.sh)
-    # to skip build artifacts, node_modules, etc.
-    mkdir -p /out/modified && \
-    . ./tools/ci/parse-gitignore.sh gitignore-excludes.txt && \
-    find . -newer /tmp/.pre-update-marker -type f "${GITIGNORE_EXCLUDE_ARGS[@]}" \
-      | sed 's|^\./||' | while IFS= read -r f; do \
-        mkdir -p "/out/modified/$(dirname "$f")"; \
-        cp "$f" "/out/modified/$f"; \
-      done
+    bash tools/ci/auto-build.sh
 
 FROM scratch AS auto-build-output
 COPY --from=auto-build /out/ /

@@ -5,13 +5,13 @@ name: Auto build
 # Edge MV3 release, auto-publishes Chrome to the Chrome Web Store when the
 # store reports the channel as available, and submits Edge MV3 to Edge Add-ons.
 # Replaces Bamboo plans auto-build + auto-publish.
-# Builds are published with skip review, except on Mondays and Thursdays,
-# when the full resources update goes through the standard review. A build
-# whose diff against the version currently in the store falls outside the
-# scope allowed for its review mode (safe rule resources for skip review, any
-# file under `filters/` for the standard review) is still committed and
-# published to Edge, but its CWS publish jobs are skipped and the run is
-# reported as failed by the `report-cws-scope` job.
+# Every run performs the full `pnpm resources:mv3` update and requests the
+# standard CWS review (`expedited=false`). The scope check runs in
+# `standard-review` mode for each available channel. A build whose diff against
+# the version currently in the store falls outside the scope allowed for the
+# standard review (any file under `filters/`) is still committed and published
+# to Edge, but its CWS publish jobs are skipped and the run is reported as
+# failed by the `report-cws-scope` job.
 #
 # Note: the schedule trigger runs the workflow file from the DEFAULT branch
 # (master); all jobs explicitly check out the stable branch.
@@ -221,13 +221,14 @@ jobs:
           fi
           echo "DNR_RULESETS_REGISTRY=${ARTIFACT_KEEPER_URL}/npm/npm-internal" >> "$GITHUB_ENV"
 
-      # The review mode (full resources update + standard review on Mondays and
-      # Thursdays, skip-review-eligible build otherwise) is computed inside the
-      # Dockerfile stage and comes back in the cws-publish.properties artifact.
+      # Every run performs the full resources update and requests the standard
+      # CWS review (`expedited=false`); the outcome comes back in the
+      # cws-publish.properties artifact. The scope checks run in
+      # `standard-review` mode.
       # TOKENGUARD_BASE_URL/TOKENGUARD_MODEL are passed explicitly (production
       # defaults below, overridable via repository variables) so the
       # dangerous-rules check never silently falls back to a hardcoded default;
-      # the Dockerfile fails fast if they are missing.
+      # tools/ci/auto-build.sh fails fast if they are missing.
       - name: Update filters, increment version and build via Docker
         env:
           TOKENGUARD_API_KEY: ${{ steps.vault-tokenguard.outputs.TOKENGUARD_API_KEY }}
@@ -308,11 +309,12 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       # The publish mode travels with the build artifacts from the auto-build
-      # stage (Mondays and Thursdays request the standard CWS review) so the
-      # build and the publish jobs cannot drift apart. The same file carries the
-      # per-channel outcome of the CWS scope check: a build that is not eligible
-      # for the requested review must not be submitted to CWS, but it is still
-      # published to Edge, which always goes through the standard Edge review.
+      # stage (every run requests the standard CWS review with expedited=false)
+      # so the build and the publish jobs cannot drift apart. The same file
+      # carries the per-channel outcome of the CWS scope check: a build that is
+      # not eligible for the standard review must not be submitted to CWS, but
+      # it is still published to Edge, which always goes through the standard
+      # Edge review.
       - name: Resolve publish mode
         id: publish-mode
         run: |
@@ -478,8 +480,8 @@ jobs:
   # on the publish call even though the upload already succeeded and the
   # extension is in the store. This job asks the store whether the built version
   # is there; it fails (and the failure is reported) when it is not. There is
-  # deliberately no automatic standard-review fallback: an unexpected expedited
-  # failure means the build may contain changes that must not be auto-published.
+  # deliberately no automatic fallback or retry: the verify job only checks the
+  # store state and reports the outcome.
   verify-cws-beta:
     name: Verify MV3 beta publish state
     needs: [check-cws, update-filters-and-build, publish-cws-beta]

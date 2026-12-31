@@ -144,68 +144,87 @@ The extension works out of the box with sensible defaults.
 
 ## <a name="auto-publish-builds"></a> Auto-publish builds
 
-Due to the transition from MV2 to MV3, we cannot update our filters remotely. To keep the filters as fresh as possible, we have configured automated tasks in our CI plans. These tasks will build a new version of the extension with only the updated `@adguard/dnr-rulesets` package, which contains new static rulesets.
+Due to the transition from MV2 to MV3, we cannot update our filters remotely.
+To keep the filters as fresh as possible, we have configured automated tasks in
+our CI plans. These tasks build a new version of the extension after a full
+resources update that refreshes the declarative rulesets from the
+`@adguard/dnr-rulesets` package and the local script rules.
 
 ### Auto-update cycle
 
 We have set up an automated update cycle that regularly syncs with fresh releases from the [`@adguard/dnr-rulesets`](https://www.npmjs.com/package/@adguard/dnr-rulesets) npm package. The update frequency is configured in our [CI build schedule](.github/workflows/auto-build.yml). This ensures our extension stays up-to-date with the latest filter rules.
 
-To deploy new releases as soon as possible, we have implemented all the steps outlined in Chrome's [Skip Review documentation](https://developer.chrome.com/docs/webstore/skip-review). This allows us to publish updates to the Chrome Web Store without waiting for the full review cycle.
+### Review mode
 
-### Review modes
-
-Auto-builds are published with one of two review modes:
-
-- **Other days** — the Chrome package gets only a declarative-rulesets update
-  (the declarative rulesets of every MV3 target are still refreshed), so it is
-  eligible for the expedited (skip review) publishing and is submitted with
-  `expedited=true` (the Edge package still refreshes its local script rules,
-  see [Edge submission](#edge-submission)). The store comparison still runs,
-  but it allows only the safe rule resources the expedited mode may change.
-- **Mondays and Thursdays** — these builds collect the filter fixes made since
-  the previous full update, so they perform a full resources update (including
-  local script rules) and are submitted for the standard review
-  (`expedited=false`). Before such a build is published, the auto-build
-  compares it with the extension currently in the Chrome Web Store and skips
-  the CWS publish if any file outside the built `filters/` directory changed.
-  This guarantees that a manually reviewed submission never ships unexpected
-  code changes. The check ignores the CWS `_metadata/` folder, the expected
-  `version` bump made by the build, and the `update_url` field CWS adds to the
-  published `manifest.json`.
+Auto-builds are published in a single mode: every run performs the full
+resources update (including local script rules), writes `expedited=false`, and
+requests the standard review for Chrome MV3 beta and release. Before such a
+build is published, the auto-build compares it with the extension currently in
+the Chrome Web Store. In the standard-review mode, any change inside `filters/`
+is allowed, including adding, removing, or changing rules in the existing
+rulesets; the skip-review safe-rules check does not apply. `pages/background.js`
+may change only together with `filters/local_script_rules.js`, because it
+embeds the generated rules module. Adding or removing ruleset declarations in
+`manifest.declarative_net_request.rule_resources` is not allowed, and any other
+out-of-scope change skips the CWS publish. This guarantees that a manually
+reviewed submission never ships unexpected code changes. The check ignores the
+CWS `_metadata/` folder, the expected `version` bump made by the build, and the
+`update_url` field CWS adds to the published `manifest.json`.
 
 When the comparison finds changes outside the allowed scope, the auto-build
 skips the CWS publish for the affected channel instead of failing the build.
-The build itself is valid, and the Edge submission is not bound by the Chrome
-Web Store skip-review restrictions, so it is still submitted to Edge (see
+The build itself is valid, and the Edge submission is independent of the CWS
+scope check, so the build is still submitted to Edge (see
 [Edge submission](#edge-submission)). The run is still reported as failed,
 because the Chrome Web Store keeps serving the previous build until a
 standard-review submission ships the changes; see the recovery notes in
 [DEPLOYMENT.md](./DEPLOYMENT.md).
 
-A failed expedited publish is never escalated to the standard review
-automatically: if the expedited submission fails, the build may contain changes
-that must not be published without the regular release process. Since the Chrome
+A failed publish is never escalated or retried automatically. Since the Chrome
 Web Store sometimes answers HTTP 502 on the publish call after the upload
-already succeeded, the auto-build verifies the store state after such a failure
-and tells the outcomes apart: the failure was benign when the store holds the
-build, real when it does not, and a check error when the store state cannot be
-determined (e.g. expired credentials or an API outage).
+already succeeded, the auto-build verifies the store state after such a
+failure and tells the outcomes apart: the failure was benign when the store
+holds the build, real when it does not, and a check error when the store state
+cannot be determined (e.g. expired credentials or an API outage).
 
-### Skip review restrictions
+### Manual hotfix flow
 
-However, there is an important restriction when using the "skip review" option: **we cannot update the extension with skip review if it contains changes to filtering script rules**. This is because all script rules are collected during build time into a file called `local_script_rules.js` (for safe use them with the scripting API).
+With the current auto-build always using standard review, the skip-review
+restriction applies only to the [manual hotfix flow](DEVELOPMENT.md#dev-hotfix-mv3):
+**we cannot update the extension with skip review if it contains changes to
+filtering script rules**. This is because all script rules are collected during
+build time into a file called `local_script_rules.js` (for safe use them with
+the scripting API).
 
-Therefore, any updates that include changes to script rules will require the full review cycle in the Chrome Web Store as usual.
+Therefore, updates in the manual hotfix flow that include changes to script
+rules require the full review cycle in the Chrome Web Store as usual.
 
 ### Build process
 
 These automated tasks will run all necessary checks: unit tests, translation checks, and linter. After that, they will update resources, including filters and local script rules, create a build, and run integration tests to ensure the update is safe.
 
-Finally, the new version of the extension will be published to the Chrome Web Store, and the Edge MV3 release build will be submitted to Edge Add-ons.
+Finally, the new Chrome MV3 beta and release builds are submitted to the
+Chrome Web Store for standard review after a successful scope check, and the
+Edge MV3 release build is submitted to Edge Add-ons.
 
 ### Edge submission
 
-Edge Add-ons reviews every submission and has no skip-review mode, so the auto-build submits the Edge MV3 release build on every run. Edge is not bound by the Chrome Web Store skip-review restriction either, so the auto-build refreshes the Edge local script rules (`local_script_rules.js`, see [Skip review restrictions](#skip-review-restrictions)) and the filter translations (`filters_i18n.json`) on every run, including the expedited days, and the Edge package always ships the JS rules matching the current declarative rulesets. The Edge submission is not gated by the CWS scope check either: a build that the Chrome Web Store cannot take without a full review is still submitted to Edge, which reviews every submission. The Edge API has no endpoint that reports the review state: an upload only replaces the draft, and a publish while a submission is in review is refused with `InProgressSubmission`. The auto-build passes `skip-if-in-progress: true`, so such a run reports the submission as skipped (`state=skipped`) instead of failing; every other failure still fails the job. The scheduled auto-build is the only job that submits to Edge: manual releases upload the package as a draft (`publish: false`), and the submission is made from Partner Center. Edge has a single store listing; there is no Edge beta channel.
+Edge Add-ons reviews every submission and has no skip-review mode, so the
+auto-build submits the Edge MV3 release build on every run. Every run refreshes
+the Edge local script rules (`local_script_rules.js`) and the filter
+translations (`filters_i18n.json`), so the Edge package always ships the JS
+rules matching the current declarative rulesets. The Edge submission is
+independent of the CWS scope check: a build whose CWS publish is skipped
+because of an out-of-scope change is still submitted to Edge, which reviews
+every submission. The Edge API has no endpoint that reports the review state:
+an upload only replaces the draft, and a publish while a submission is in
+review is refused with `InProgressSubmission`. The auto-build passes
+`skip-if-in-progress: true`, so such a run reports the submission as skipped
+(`state=skipped`) instead of failing; every other failure still fails the job.
+The scheduled auto-build is the only job that submits to Edge: manual releases
+upload the package as a draft (`publish: false`), and the submission is made
+from Partner Center. Edge has a single store listing; there is no Edge beta
+channel.
 
 ## <a name="versioning-schema"></a> Versioning Schema
 
@@ -241,8 +260,9 @@ Example: preparing `v5.6.0-beta.7` sets `package.json` to
 `5.6.0+7.build.20261020120000`, builds manifest `5.6.0.7`, and adds the
 `## [5.6.0.7-beta]` CHANGELOG heading.
 
-Filter-only auto-builds (`pnpm increment`) bump only the `build` counter: they
-create no tag and do not change `major.minor.patch`. Historical 4-component tags
+Auto-builds (`pnpm increment`) increment the `build` counter and update
+`dnrRulesetsVersion` to the installed rulesets patch. They create no tag and
+preserve `buildTag` and `major.minor.patch`. Historical 4-component tags
 are left as they are and are not migrated to the semver form.
 
 ## <a name="browser-compatibility"></a> Minimum supported browser versions
