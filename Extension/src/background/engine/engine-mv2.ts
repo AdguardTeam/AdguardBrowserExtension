@@ -51,6 +51,22 @@ import { type TsWebExtensionEngine } from './interface';
 export { type EngineMessage };
 
 /**
+ * Result of building the tswebextension configuration.
+ */
+type EngineConfiguration = {
+    /**
+     * Configuration for tswebextension.
+     */
+    configuration: ConfigurationMV2;
+
+    /**
+     * Ids of the enabled filters that were left out of the configuration,
+     * because their rules are missing or cannot be read.
+     */
+    unavailableFilterIds: number[];
+};
+
+/**
  * Engine is a wrapper around the tswebextension to provide a better public
  * interface with some internal business logic: updates rules counters,
  * checks for some specific browsers actions.
@@ -86,7 +102,7 @@ export class Engine implements TsWebExtensionEngine {
             this.api.setLocalScriptRules(localScriptRules);
         }
 
-        const configuration = await Engine.getConfiguration();
+        const { configuration, unavailableFilterIds } = await Engine.getConfiguration();
 
         logger.info('[ext.Engine.start]: Start tswebextension...');
         const { conversionErrors, canvasProtection } = await this.api.start(configuration);
@@ -98,6 +114,38 @@ export class Engine implements TsWebExtensionEngine {
         logger.info(`[ext.Engine.start]: tswebextension is started. Rules count: ${rulesCount}`);
         // TODO: remove after frontend refactoring
         notifier.notifyListeners(NotifierType.RequestFilterUpdated);
+
+        // The engine is already running without the unavailable filters, so
+        // restore them in the background instead of delaying the startup.
+        if (unavailableFilterIds.length > 0) {
+            this.restoreUnavailableFilters(unavailableFilterIds);
+        }
+    }
+
+    /**
+     * Downloads the rules of the filters that could not be read from the
+     * storage and applies them to the running engine.
+     *
+     * Never throws: a failure is logged and the engine keeps working with the
+     * filters it has.
+     *
+     * @param filterIds Ids of the unavailable filters.
+     */
+    private async restoreUnavailableFilters(filterIds: number[]): Promise<void> {
+        try {
+            logger.info(`[ext.Engine.restoreUnavailableFilters]: Restoring filters with unavailable rules: ${filterIds.join(', ')}`);
+
+            const restoredFilterIds = await FiltersApi.restoreFilters(filterIds);
+
+            if (restoredFilterIds.length === 0) {
+                logger.error('[ext.Engine.restoreUnavailableFilters]: None of the filters could be restored');
+                return;
+            }
+
+            await this.update();
+        } catch (e) {
+            logger.error('[ext.Engine.restoreUnavailableFilters]: Failed to restore filters', e);
+        }
     }
 
     /**
@@ -105,7 +153,7 @@ export class Engine implements TsWebExtensionEngine {
      * of active rules.
      */
     async update(): Promise<void> {
-        const configuration = await Engine.getConfiguration();
+        const { configuration } = await Engine.getConfiguration();
 
         logger.info('[ext.Engine.update]: Update tswebextension configuration...');
         const { conversionErrors, canvasProtection } = await this.api.configure(configuration);
@@ -122,12 +170,14 @@ export class Engine implements TsWebExtensionEngine {
     /**
      * Creates tswebextension configuration based on current app state.
      *
-     * @returns Configuration for tswebextension.
+     * @returns Configuration for tswebextension and ids of the enabled filters
+     * that were left out of it because their rules are unavailable.
      */
-    private static async getConfiguration(): Promise<ConfigurationMV2> {
+    private static async getConfiguration(): Promise<EngineConfiguration> {
         const enabledFilters = FiltersApi.getEnabledFilters();
 
         const filters: ConfigurationMV2['filters'] = [];
+        const unavailableFilterIds: number[] = [];
 
         const tasks = enabledFilters.map(async (filterId) => {
             try {
@@ -135,6 +185,7 @@ export class Engine implements TsWebExtensionEngine {
 
                 if (!filter) {
                     logger.error(`[ext.Engine.getConfiguration]: Failed to get filter ${filterId}`);
+                    unavailableFilterIds.push(filterId);
                     return;
                 }
 
@@ -148,6 +199,7 @@ export class Engine implements TsWebExtensionEngine {
                 });
             } catch (e) {
                 logger.error(`[ext.Engine.getConfiguration]: Failed to get filter ${filterId}`, e);
+                unavailableFilterIds.push(filterId);
             }
         });
 
@@ -188,7 +240,7 @@ export class Engine implements TsWebExtensionEngine {
             trustedDomains,
         };
 
-        return result;
+        return { configuration: result, unavailableFilterIds };
     }
 
     /**

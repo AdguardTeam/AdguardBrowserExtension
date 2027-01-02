@@ -378,6 +378,24 @@ export abstract class FiltersApiCommon {
     }
 
     /**
+     * Downloads the rules of the specified common filters again and stores them.
+     *
+     * Used to restore filters that are enabled but whose stored rules cannot be
+     * read. If the method is called in offline mode, some filters may not be
+     * restored, because we have local copies only for our built-in filters.
+     * Custom filters are ignored: they are updated from their own URLs.
+     *
+     * @param filterIds Ids of the filters to restore.
+     *
+     * @returns Ids of the filters that were restored.
+     */
+    public static async restoreFilters(filterIds: number[]): Promise<number[]> {
+        const commonFiltersIds = filterIds.filter((id) => CommonFilterUtils.isCommonFilter(id));
+
+        return FiltersApiCommon.loadFilters(commonFiltersIds, true);
+    }
+
+    /**
      * Returns filter metadata from correct storage.
      *
      * Common filters metadata is stored in {@link metadataStorage.data.filters}.

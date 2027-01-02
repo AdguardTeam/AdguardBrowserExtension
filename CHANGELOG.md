@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the extension getting stuck on the loading screen with no rules applied
+  after a browser or system crash. Filters that could not be read are now
+  downloaded again automatically.
+
 ## [5.6.4.15] - 2026-12-22
 
 [5.6.4.15]: https://github.com/AdguardTeam/AdguardBrowserExtension/compare/v5.6.3...v5.6.4
