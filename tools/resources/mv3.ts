@@ -20,6 +20,7 @@
 
 import { excludeUnsafeRules, type BrowserFilters } from '@adguard/dnr-rulesets';
 
+import { cliLog } from '../cli-log';
 import {
     DECLARATIVE_FILTERS_DEST,
     MV3_ASSETS_FILTERS_BROWSERS,
@@ -176,8 +177,12 @@ export const updateAllMv3LocalResources = async (): Promise<void> => {
 
 /** Extracts unsafe rules into ruleset metadata within the session-rule budget. */
 export const excludeAllMv3UnsafeRules = async (): Promise<void> => {
-    await Promise.all(MV3_ASSETS_FILTERS_BROWSERS.map((browser) => excludeUnsafeRules({
-        dir: DECLARATIVE_FILTERS_DEST.replace('%browser', browser),
-        limit: UNSAFE_RULES_LIMIT,
-    })));
+    // Process browsers sequentially because extracting one ruleset already requires substantial memory.
+    for (const browser of MV3_ASSETS_FILTERS_BROWSERS) {
+        cliLog.info(`Excluding unsafe rules for ${browser}...`);
+        await excludeUnsafeRules({
+            dir: DECLARATIVE_FILTERS_DEST.replace('%browser', browser),
+            limit: UNSAFE_RULES_LIMIT,
+        });
+    }
 };
